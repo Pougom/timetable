@@ -1,0 +1,11 @@
+version: '3'
+
+services:
+  frontend:
+    build:
+      context: .
+    image: swt2-group2/whs-timetable-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+      
