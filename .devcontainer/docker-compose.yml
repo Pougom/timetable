@@ -7,7 +7,7 @@ services:
       context: .
 
     volumes:
-      - ..:/workspaces:cached
+      - ..:/workspaces/backend:cached
       # Docker socket to access Docker server
       - /var/run/docker.sock:/var/run/docker.sock
 
