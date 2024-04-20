@@ -23,6 +23,11 @@ SET row_security = off;
 -- Name: splan; Type: SCHEMA; Schema: -; Owner: sa
 --
 
+-- CREATE USED GROUP postgres
+CREATE ROLE postgres;
+-- Give Group to sa
+GRANT postgres TO sa;
+
 CREATE SCHEMA splan;
 
 
