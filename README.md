@@ -23,3 +23,9 @@ Note that the development container will create the empty directories `~/.docker
 2. **For Docker on Windows without WSL:** if you want to use SSH keys, bind mount your host `~/.ssh` to `/tmp/.ssh` instead of `~/.ssh` by changing the `volumes` section in the [docker-compose.yml](docker-compose.yml).
 3. Open the command palette in Visual Studio Code (**CTRL+SHIFT+P**).
 4. Select `Remote-Containers: Open Folder in Container...` and choose the project directory.
+
+#### Debugging
+
+1. Start the node server with `npm run dev`.
+2. Open the _Run and Debug_ section of vscode and run **Debug Program**.
+3. Now you can place breakpoints
