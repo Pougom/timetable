@@ -14,7 +14,8 @@
                 "yzhang.markdown-all-in-one",
                 "ms-azuretools.vscode-docker",
                 "bradlc.vscode-tailwindcss",
-                "antfu.vite"
+                "antfu.vite",
+                "esbenp.prettier-vscode"
             ],
             "settings": {
                 // General settings
