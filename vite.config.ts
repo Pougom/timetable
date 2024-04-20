@@ -9,7 +9,7 @@ export default defineConfig({
     },
     host: true, // needed for the DC port mapping to work
     strictPort: true,
-    port: 3333,
+    port: 8080,
   },
   plugins: [react()],
 })
