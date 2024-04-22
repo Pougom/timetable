@@ -19,7 +19,8 @@ services:
     env_file:
       - ../db/app_db.env
     volumes:
-      - ../db/app_db.init.sql:/docker-entrypoint-initdb.d/10-init.sql
+      - app_db_data:/var/lib/postgresql/data
+      - ../db/app_db.init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
     ports:
       - '5432:5432'
 
@@ -29,6 +30,11 @@ services:
     env_file:
       - ../db/splan_db.env
     volumes:
-      - ../db/splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql
+      - splan_db_data:/var/lib/postgresql/data
+      - ../db/splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
     ports:
       - '5433:5432'
+
+volumes:
+  app_db_data:
+  splan_db_data:
