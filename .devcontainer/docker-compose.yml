@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  # Update this to the name of the service you want to work with in your docker-compose.yml file
+  frontend_dev:
+    build:
+      context: .
+    volumes:
+      - ..:/workspaces/frontend:cached
+      # Docker socket to access Docker server
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=Europe/Berlin
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      # host.docker.internal is localhost of the host machine
+      - "host.docker.internal:host-gateway"
