@@ -1,0 +1,6 @@
+.devcontainer/
+.vscode/
+db/
+.gitignore
+node_modules/
+README.md
