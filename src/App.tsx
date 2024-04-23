@@ -1,32 +1,13 @@
-import axios from "axios";
 import TimeIndicator from "./TimeIndicator";
+import Latency from "./components/Latency";
 import Schedule from "./timetable/Schedule";
-import { useEffect, useState } from "react";
 
 export default function App() {
-  const [latency, setLatency] = useState(-1);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const timestamp = new Date().valueOf();
-      axios
-        .get("/api/ping")
-        .then(() => {
-          // handle success
-          setLatency(new Date().valueOf() - timestamp);
-        })
-        .catch(function (error) {
-          // handle error
-          setLatency(-1);
-          console.log(error);
-        });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <>
-      <div className="absolute right-1 bottom-1 text-white">{latency}</div>
+      <div className="absolute right-1 bottom-1 text-gray-500">
+        <Latency />
+      </div>
       <div className="flex flex-col md:flex-row h-full">
         <div className="flex-grow">
           <Schedule />
