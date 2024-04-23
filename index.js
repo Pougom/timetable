@@ -12,8 +12,8 @@ app.use(cors({
     origin: '*', methods: ['GET', 'POST']
 }));
 
-app.post('/ping', (req, res) => {
-    res.send({message: 'pong', timestamp: req.body?.timestamp});
+app.get('/ping', (req, res) => {
+    res.send({message: 'pong'});
 });
 
 app.listen(app.get('port'), () => {
