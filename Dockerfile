@@ -1,4 +1,4 @@
-FROM node:19.2 as BUILD_IMAGE
+FROM node:21 as BUILD_IMAGE
 # SET work dir in container
 WORKDIR /app
 # copy packages files
@@ -14,8 +14,12 @@ COPY . .
 RUN npm run build
 
 # production environment
-FROM nginx:stable-alpine
+FROM nginx:stable-bookworm
 COPY --from=BUILD_IMAGE /app/dist /usr/share/nginx/html
+
+# Copy Nginx configuration file template
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 
 WORKDIR /usr/share/nginx/html
 EXPOSE 80

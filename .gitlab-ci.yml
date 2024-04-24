@@ -1,0 +1,17 @@
+stages:
+  - test
+  - build
+  - deploy
+
+# SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
+
+run_build:
+  stage: deploy
+  image: docker:dind
+  services:
+    - docker:dind
+  before_script:
+    # LOGIN [EXAMPLE FOR GITLAB](https://docs.gitlab.com/ee/user/packages/container_registry/authenticate_with_container_registry.html#use-gitlab-cicd-to-authenticate)
+    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin <<<$CI_REGISTRY_PASSWORD
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:latest --push .
