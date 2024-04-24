@@ -10,6 +10,20 @@ RUN npm ci --only=production
 # COPY APP (without .dockerignore)
 COPY . .
 
+# Environment Variables
+## App-DB
+ENV DB_APP_HOST=app_db
+ENV DB_APP_PORT=5432
+ENV DB_APP_NAME=swt
+ENV DB_APP_USER=swt
+ENV DB_APP_PASSWORD=changeme
+## Splan-DB
+ENV DB_SPLAN_HOST=splan_db
+ENV DB_SPLAN_PORT=5432
+ENV DB_SPLAN_NAME=splan
+ENV DB_SPLAN_USER=sa
+ENV DB_SPLAN_PASSWORD=changeme
+
 # RUN the App
 EXPOSE 8081
 CMD ["node", "index.js"]
