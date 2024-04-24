@@ -6,6 +6,9 @@ services:
       context: .
     image: gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend:latest
     restart: unless-stopped
+    environment:
+      - BACKEND_HOST=BACKEND
+      - BACKEND_PORT=8081
     ports:
       - "8080:80"
 
@@ -16,7 +19,7 @@ services:
   app_db:
     image: postgres:16-bookworm
     restart: unless-stopped
-    emvironment:
+    environment:
       - POSTGRES_USER=swt
       - POSTGRES_PASSWORD=changeme
       - POSTGRES_DB=swt

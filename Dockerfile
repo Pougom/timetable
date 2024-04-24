@@ -19,7 +19,11 @@ COPY --from=BUILD_IMAGE /app/dist /usr/share/nginx/html
 
 # Copy Nginx configuration file template
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/default.conf /etc/nginx/templates/default.conf.template
+
+# Environment variables
+ENV BACKEND_HOST=BACKEND
+ENV BACKEND_PORT=8081
 
 WORKDIR /usr/share/nginx/html
 EXPOSE 80
