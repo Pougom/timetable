@@ -11,13 +11,13 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - TZ=Europe/Berlin
-      
+      # APP_DB
       - DB_APP_HOST=app_db
       - DB_APP_PORT=5432
       - DB_APP_NAME=swt
       - DB_APP_USER=swt
       - DB_APP_PASSWORD=changeme
-
+      # SPLAN_DB
       - DB_SPLAN_HOST=splan_db
       - DB_SPLAN_PORT=5432
       - DB_SPLAN_NAME=splan
