@@ -2,7 +2,7 @@
 
 ![Architektur Diagramm](./Architektur.drawio.svg)
 
-## Beschreibung:
+## Beschreibung
 
 Wir arbeiten mit einer containerisierten Infrastruktur.
 Dabei ruft der Client/Raspberry Pi das Frontend über den NGINX Service auf.
