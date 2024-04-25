@@ -16,13 +16,13 @@ services:
       - DB_APP_PORT=5432
       - DB_APP_NAME=swt
       - DB_APP_USER=swt
-      - DB_APP_PASSWORD=changeme
+      - DB_APP_PASS=changeme
       # SPLAN_DB
       - DB_SPLAN_HOST=splan_db
       - DB_SPLAN_PORT=5432
       - DB_SPLAN_NAME=splan
       - DB_SPLAN_USER=sa
-      - DB_SPLAN_PASSWORD=changeme
+      - DB_SPLAN_PASS=changeme
     command: sleep infinity
     ports:
       - '8081:8081'
@@ -36,7 +36,7 @@ services:
       - app_db_data:/var/lib/postgresql/data
       - ../db/app_db.init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
     ports:
-      - '5432:5432'
+      - '5434:5432'
 
   splan_db:
     image: postgres:16-bookworm

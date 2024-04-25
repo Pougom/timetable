@@ -1,5 +1,3 @@
--- create swt schema in DB
-CREATE SCHEMA swt;
 --
 -- PostgreSQL database dump
 --
