@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
-import { Pool } from "pg";
+import pg from 'pg';
+
+
+const { Pool } = pg;
 
 // PostgreSQL Pool-Konfiguration
 const pool = new Pool({
@@ -37,7 +40,7 @@ app.get("/course/today", async (req, res) => {
     //console.log(currentDate);
     const query =
       "select * \
-        from timetable.public.timetable t \
+        from timetable t \
         where t.date = current_date ";
     //const data = await pool.query(query, [currentDate]);
     const data = await pool.query(query);
