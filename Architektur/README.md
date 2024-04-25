@@ -3,11 +3,13 @@
 ![Architektur Diagramm](./Architektur.drawio.svg)
 
 ## Beschreibung:
-Der Client interagiert über die Virtuelle Maschine mit den Diensten, die auf dem lokalen Photon OS Server liegen.
-Beim ausführen des Projektes werden Docker Container intiiert. Eins für den NGINX Service mit dem Frontend und eins fürs Backend, wobei das Backend aus zwei weiteren Docker Container entsteht.  
-Der Aufruf von außen erreicht den NGINX Service, welcher das React Projekt baut.  
-Die Docker Container im Backend werden unterteilt in das Backend und die APP DB, der lokale Speicher.    
-Das Backend verarbeitet Daten mit der Middleware Express, welche über die `/api`-Route erreichbar ist.  
-Das Backend übernimmt also die Business Logik.  
-Der andere Docker Container dient als Persistence Layer oder auch Datenzugriffsschicht, welcher mit der lokalen innenliegenden Datenbank PostgreSQL kommuniziert und Daten zurück an das Backend schickt. Das Backend schickt diese bei Abfrage an das Frontend. 
-Das Backend bestehend aus NodeJs und Express und fungiert als Bindeglied zwischen der Splan Datenbank und der lokalen App Datenbank.
+
+Wir arbeiten mit einer containerisierten Infrastruktur.
+Dabei ruft der Client/Raspberry Pi das Frontend über den NGINX Service auf.
+Als Frontend haben wir uns für React entschieden, da es ein sehr umfangreiches und dennoch einfach zu erlernendes Framework ist.
+Zusätzlich wird auf dem Nginx Server eine `/api` Route definiert, die dann einen Proxy zum Backend macht.
+Das Backend ist ein Express Server, der in NodeJS läuft.
+Das Backend übernimmt also die Geschäftslogik.  
+Der andere Docker Container dient als Persistence Layer oder auch Data Access Layer, welcher mit der lokalen internen Datenbank PostgreSQL kommuniziert und Daten an das Backend zurückschickt. Das Backend sendet diese auf Anfrage an das Frontend.
+Dieses verwaltet dann z.B. Logins oder Abfragen des Frontends in Form von normalen HTML-Abfragen.
+Da die SPLAN Datenbank eine PostgreSQL Datenbank ist, verwenden wir auch eine PostgreSQL Datenbank für unsere Daten.
