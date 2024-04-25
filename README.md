@@ -3,5 +3,3 @@
 1. [Programm Architektur](./Architektur/README.md)
 
 ## Getting started
-
-
