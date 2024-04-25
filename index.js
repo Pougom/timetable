@@ -39,9 +39,10 @@ app.get("/course/today", async (req, res) => {
     //const currentDate = new Date().toISOString().slice(0, 10); // Datum im YYYY-MM-DD Format
     //console.log(currentDate);
     const query =
-      "select * \
+      "select start_time, start_date, end_time, end_date, event_name, lecturer, teaching_semester, room, comment \
         from timetable t \
-        where t.date = current_date ";
+          JOIN course c ON t.course_id = c.id \
+        WHERE t.start_date = current_date;";
     //const data = await pool.query(query, [currentDate]);
     const data = await pool.query(query);
 

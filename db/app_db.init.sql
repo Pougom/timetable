@@ -1,31 +1,44 @@
---
--- Name: swt; Type: TABLE; Schema: public; Owner: swt
---
-
-CREATE TABLE public.timetable (
-    "time" time without time zone NOT NULL,
-    event character varying(255) NOT NULL,
-    lecturer character varying(255),
-    semester character varying(100) NOT NULL,
-    room character varying(100),
-    comment text,
-    date date NOT NULL
+CREATE TABLE course
+(
+    id                SERIAL PRIMARY KEY,
+    event_name        character varying(255) NOT NULL,
+    lecturer          character varying(255) NOT NULL,
+    teaching_semester integer                NOT NULL,
+    room              character varying(100) NOT NULL,
+    comment           text
 );
 
---
--- Data for Name: timetable; Type: TABLE DATA; Schema: public; Owner: swt
---
+CREATE TABLE timetable
+(
+    id         SERIAL PRIMARY KEY,
+    start_time time without time zone NOT NULL,
+    start_date date                   NOT NULL,
+    end_time   time without time zone NOT NULL,
+    end_date   date                   NOT NULL,
+    course_id  integer                NOT NULL REFERENCES course (id)
+);
 
-COPY public.timetable ("time", event, lecturer, semester, room, comment, date) FROM stdin;
-10:00:00	Datenbanken Grundlagen	Prof. Maria Musterfrau	SoSe 2024	Raum 202	Keine Vorkenntnisse benötigt	2024-04-22
-12:00:00	Theoretische Informatik	Dr. Emil Beispiel	SoSe 2024	Raum 105	Vorlesung findet alle zwei Wochen statt	2024-04-22
-14:00:00	Webentwicklung	Dr. Anna Beispielhaft	SoSe 2024	Raum 304	Projektarbeit wird benötigt	2024-04-22
-16:00:00	Künstliche Intelligenz	Prof. Julian Klarname	SoSe 2024	Raum 201	Teilnahme am KI-Wettbewerb möglich	2024-04-24
-08:00:00	Einführung in die Informatik	Dr. Max Mustermann	SoSe 2024	Raum 101	Bitte Laptop mitbringen	2024-04-23
-\.
+--- TEST DATEN
+INSERT INTO course (event_name, lecturer, teaching_semester, room, comment)
+VALUES ('Mathematik', 'Prof. Dr. Müller', 1, 'A 101', 'Keine Kommentare'),
+       ('Informatik', 'Prof. Dr. Schmidt', 1, 'A 102', 'Keine Kommentare'),
+       ('Physik', 'Prof. Dr. Meier', 1, 'A 103', 'Keine Kommentare'),
+       ('Chemie', 'Prof. Dr. Schulz', 1, 'A 104', 'Keine Kommentare'),
+       ('Biologie', 'Prof. Dr. Fischer', 1, 'A 105', 'Keine Kommentare'),
+       ('Geschichte', 'Prof. Dr. Weber', 1, 'A 106', 'Keine Kommentare'),
+       ('Geographie', 'Prof. Dr. Wagner', 1, 'A 107', 'Keine Kommentare'),
+       ('Sport', 'Prof. Dr. Hoffmann', 1, 'A 108', 'Keine Kommentare'),
+       ('Kunst', 'Prof. Dr. Schäfer', 1, 'A 109', 'Keine Kommentare'),
+       ('Musik', 'Prof. Dr. Richter', 1, 'A 110', 'Keine Kommentare');
 
---
--- Name: swt swt_pkey; Type: CONSTRAINT; Schema: public; Owner: wilfried
---
-ALTER TABLE ONLY public.timetable
-    ADD CONSTRAINT swt_pkey PRIMARY KEY (event, "time", semester);
+DO $$
+DECLARE
+    start_date DATE := CURRENT_DATE;
+    end_date DATE := CURRENT_DATE;
+    course INT;
+BEGIN
+        FOR course IN 1..10 LOOP
+            INSERT INTO timetable (start_date, start_time, end_date, end_time, course_id)
+            VALUES (current_date, '09:00:00', current_date, '10:00:00', course);
+        END LOOP;
+END $$;
