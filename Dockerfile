@@ -19,7 +19,7 @@ COPY --from=BUILD_IMAGE /app/dist /usr/share/nginx/html
 
 # Copy Nginx configuration file template
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
-COPY nginx/default.conf /etc/nginx/templates/default.conf.template
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 # Environment variables
 ENV BACKEND_HOST=BACKEND
