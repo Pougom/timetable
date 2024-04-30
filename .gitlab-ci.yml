@@ -6,6 +6,8 @@ stages:
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
 run_build:
+  tag:
+    - Shared-runner-2
   stage: deploy
   image: docker:dind
   services:
