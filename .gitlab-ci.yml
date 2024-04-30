@@ -13,7 +13,6 @@ run_build:
   image: docker:dind
   services:
     - docker:dind
-      alias: docker
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
