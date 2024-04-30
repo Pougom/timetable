@@ -15,6 +15,6 @@ run_build:
     - docker:dind
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
-    - echo $CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" --password-stdin
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:latest --push .
+    - docker build -t $CI_REGISTRY_IMAGE:latest --push .
