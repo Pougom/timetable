@@ -7,6 +7,7 @@ stages:
 
 run_build:
   tags:
+    # Need this tag to run on the shared runner of WHS GitLab
     - Shared-runner-2
   stage: deploy
   image: docker:dind
