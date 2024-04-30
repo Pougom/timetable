@@ -11,13 +11,13 @@ run_build:
     - Shared-runner-2
   stage: deploy
   image: docker:dind
-  # services:
-  #  - name: docker:dind
-  #    alias: docker
+  services:
+   - docker:dind
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
+    - unset DOCKER_HOST
     - echo $CI_REGISTRY_IMAGE
     - docker build -t gitlab.w-hs.de:5050/swt-timetable/whs-timetable-backend --push .
    # - docker build -t $CI_REGISTRY_IMAGE:latest .
