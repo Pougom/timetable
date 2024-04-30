@@ -1,23 +1,20 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
-default:
-  image: docker:latest
-  services:
-    - name: docker:dind
-      alias: docker
-
-variables:
-  DOCKER_TLS_CERTDIR: "/certs"
+stages:
+  - build
 
 build:
   tags:
     # Need this tag to run on the shared runner of WHS GitLab
     - Shared-runner-2
+  stage: build
+  image: docker:latest
+  services:
+    - name: docker:dind
+      alias: docker
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - echo $CI_REGISTRY_IMAGE
-    - docker build -t gitlab.w-hs.de:5050/swt-timetable/whs-timetable-backend --push .
-    # - docker build -t $CI_REGISTRY_IMAGE:latest .
-    # - docker push $CI_REGISTRY_IMAGE:latest
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE:latest
