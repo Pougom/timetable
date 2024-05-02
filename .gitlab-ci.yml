@@ -4,9 +4,9 @@ stages:
   - build
 
 build:
-  tags:
+#  tags:
     # Need this tag to run on the shared runner of WHS GitLab
-    - Shared-runner-2
+#    - Shared-runner-2
   stage: build
   image: docker:26.1.0
   services:
