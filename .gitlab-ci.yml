@@ -1,33 +1,10 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
 default:
-  image: docker:19
+  image: docker:24.0.5
   services:
-    - name: docker:19-dind
+    - name: docker:24.0.5-dind
       alias: docker
-
-stages:
-  - test
-  - build
-
-test1:
-  stage: test
-  services:
-    - name: docker:19-dind
-      alias: thedockerhost
-  variables:
-    # Tell docker CLI how to talk to Docker daemon; see
-    # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
-    DOCKER_HOST: tcp://thedockerhost:2375/
-    # Use the overlayfs driver for improved performance:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
-  script:
-    - echo "Test1"
-    - docker info
-
-test2:
-  stage: test
   variables:
     # Tell docker CLI how to talk to Docker daemon; see
     # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
@@ -35,6 +12,15 @@ test2:
     # Use the overlayfs driver for improved performance:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+
+stages:
+  - test
+  - build
+
+test2:
+  stage: test
   script:
     - echo "Test2"
     - docker info
@@ -44,10 +30,6 @@ build:
     # Need this tag to run on the shared runner of WHS GitLab
 #    - Shared-runner-2
   stage: build
-  image: docker:19
-  services:
-    - name: docker:19-dind
-      alias: docker
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
