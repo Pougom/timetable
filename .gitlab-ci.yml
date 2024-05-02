@@ -1,5 +1,9 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
+stages:
+  - test
+  - build
+
 default:
   image: docker:24.0.5
   services:
@@ -15,9 +19,7 @@ default:
   before_script:
     - docker info
 
-stages:
-  - test
-  - build
+## Test Stage
 
 test2:
   stage: test
@@ -25,10 +27,12 @@ test2:
     - echo "Test2"
     - docker info
 
+## Build Stage
+
 build:
-#  tags:
-    # Need this tag to run on the shared runner of WHS GitLab
-#    - Shared-runner-2
+  #  tags:
+  # Need this tag to run on the shared runner of WHS GitLab
+  #    - Shared-runner-2
   stage: build
   before_script:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
