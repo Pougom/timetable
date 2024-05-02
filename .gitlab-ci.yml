@@ -1,7 +1,28 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
+default:
+  image: docker:19
+  services:
+    - name: docker:19-dind
+      alias: docker
+
 stages:
+  - test
   - build
+
+test1:
+  stage: test
+  script:
+    - echo "Test1"
+    - docker info
+
+test2:
+  stage: test
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+  script:
+    - echo "Test2"
+    - docker info
 
 build:
 #  tags:
@@ -13,10 +34,8 @@ build:
     - name: docker:19-dind
       alias: docker
   before_script:
-    - export DOCKER_HOST=tcp://localhost:2375
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker info
     - docker build -t $CI_REGISTRY_IMAGE:latest .
     - docker push $CI_REGISTRY_IMAGE:latest
