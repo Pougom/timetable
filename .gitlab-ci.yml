@@ -13,7 +13,7 @@ build:
     - name: docker:19-dind
 #      alias: docker
   before_script:
-    - export DOCKER_HOST=tcp://172.17.0.1:2375
+    - export DOCKER_HOST=tcp://localhost:2375
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
