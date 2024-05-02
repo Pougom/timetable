@@ -11,7 +11,7 @@ build:
   image: docker:19
   services:
     - name: docker:19-dind
-#      alias: docker
+      alias: docker
   before_script:
     - export DOCKER_HOST=tcp://localhost:2375
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
