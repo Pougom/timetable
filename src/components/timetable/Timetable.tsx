@@ -1,20 +1,20 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import ScheduleRow from "../timetable/ScheduleRow";
-import ScheduleData from "../timetable/ScheduleData";
+import TimetableEntry from "./TimetableEntry";
+import TimetableData from "./TimetableData";
 
 // Polling interval in milliseconds for newer data
 const pollingInterval = 10000;
 
-export default function ScheduleFetcher() {
-  const [scheduleData, setScheduleData] = useState<ScheduleData[]>();
+export default function Timetable() {
+  const [timetableData, setTimetableData] = useState<TimetableData[]>();
 
   useEffect(() => {
     // Function to fetch data
     const fetchData = async () => {
       try {
         const response = await axios.get("/api/course/today");
-        setScheduleData(response.data);
+        setTimetableData(response.data);
       } catch (error) {
         console.error("Error fetching schedule data:", error);
       }
@@ -54,9 +54,9 @@ export default function ScheduleFetcher() {
           <tbody>
             {
               // Render the schedule data
-              scheduleData &&
-                scheduleData.map((row, index) => (
-                  <ScheduleRow key={index} data={row} />
+              timetableData &&
+                timetableData.map((row, index) => (
+                  <TimetableEntry key={index} data={row} />
                 ))
             }
           </tbody>

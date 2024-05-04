@@ -1,8 +1,9 @@
-import ScheduleData from "./ScheduleData";
+import TimetableData from "./TimetableData";
+import "./timetable.css";
 
-export default function ScheduleRow({
+export default function TimetableEntry({
   data,
-}: Readonly<{ data: ScheduleData }>) {
+}: Readonly<{ data: TimetableData }>) {
   return (
     <tr className="bg-white border-b">
       <td id="table-cell">{data.start_time}</td>

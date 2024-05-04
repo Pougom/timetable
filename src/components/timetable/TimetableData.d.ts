@@ -1,4 +1,4 @@
-export default interface ScheduleData {
+export default interface TimetableData {
   start_time: string;
   start_date: string;
   end_time: string;

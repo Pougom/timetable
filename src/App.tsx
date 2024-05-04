@@ -1,6 +1,6 @@
 import TimeIndicator from "./TimeIndicator";
 import Latency from "./components/Latency";
-import Schedule from "./timetable/Schedule";
+import Timetable from "./components/timetable/Timetable";
 
 export default function App() {
   return (
@@ -10,7 +10,7 @@ export default function App() {
       </div>
       <div className="flex flex-col sm:flex-col lg:flex-row w-full h-full">
         <div className="flex flex-col lg:w-3/4 w-full">
-          <Schedule />
+          <Timetable />
         </div>
         <div className="flex flex-col lg:w-1/4 w-full">
           <TimeIndicator />
