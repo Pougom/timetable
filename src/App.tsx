@@ -14,6 +14,7 @@ export default function App() {
         </div>
         <div className="mt-auto md:mt-0 md:flex-grow-0 md:flex-shrink">
           <TimeIndicator />
+          <img src="../src/assets/images/asta_party.jpeg" alt="Image from URL" className="w-full h-full" />
         </div>
       </div>
     </>
