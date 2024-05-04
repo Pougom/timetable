@@ -1,7 +1,6 @@
 import TimeIndicator from "./TimeIndicator";
 import Latency from "./components/Latency";
 import ScheduleFetcher from "./components/ScheduleFetcher";
-import Schedule from "./timetable/Schedule";
 
 export default function App() {
   return (
