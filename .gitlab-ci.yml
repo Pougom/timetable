@@ -1,8 +1,13 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 
+variables:
+  CI_DOCKER_CLI_IMAGE: docker:26.1.1-cli
+  CI_DOCKER_DIND_IMAGE: docker:26.1.1-dind
+
 stages:
   - test
   - build
+  - push
 
 #  tags:
 # Need this tag to run on the shared runner of WHS GitLab
@@ -12,9 +17,9 @@ stages:
 
 build:
   stage: build
-  image: docker:26.1.1-cli
+  image: $CI_DOCKER_CLI_IMAGE
   services:
-    - name: docker:26.1.1-dind
+    - name: $CI_DOCKER_DIND_IMAGE
       alias: docker-dind
   variables:
     # Tell docker CLI how to talk to Docker daemon; see
@@ -27,5 +32,15 @@ build:
     # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_MERGE_REQUEST_MILESTONE .
+    - docker tag $CI_REGISTRY_IMAGE:$CI_MERGE_REQUEST_MILESTONE $CI_REGISTRY_IMAGE:latest
+
+push:
+  stage: push
+  image: $CI_DOCKER_CLI_IMAGE
+  services:
+    - name: $CI_DOCKER_DIND_IMAGE
+      alias: docker-dind
+  script:
     - docker push $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_MERGE_REQUEST_MILESTONE
