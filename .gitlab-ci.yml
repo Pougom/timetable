@@ -9,6 +9,7 @@ variables:
   # Use the overlayfs driver for improved performance:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
+  CI_PROJECT_VERSION: 0.0.1
 
 stages:
   - test
@@ -20,7 +21,7 @@ stages:
 
 ## Build Stage
 
-build:
+docker_build:
   stage: build
   image: $CI_DOCKER_CLI_IMAGE
   services:
@@ -28,6 +29,14 @@ build:
       alias: docker
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - wget -O /usr/bin/docker-buildx
+      https://github.com/docker/buildx/releases/download/${BUILDX_VERSION}/buildx-${BUILDX_VERSION}.${BUILDX_ARCH}
+    - chmod +x /usr/bin/docker-buildx
   script:
-    - docker build -t $CI_REGISTRY_IMAGE:latest .
-    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker-buildx create --use
+    - docker-buildx build
+      --platform linux/amd64,linux/arm/v7,linux/arm64/v8
+      --tag ${CI_REGISTRY_IMAGE}:latest
+      --tag ${CI_REGISTRY_IMAGE}:${CI_PROJECT_VERSION}
+      --push
+      .
