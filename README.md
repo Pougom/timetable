@@ -1,7 +1,5 @@
 # Whs Timetable Documentation
 
+1. [Programm Architektur](./Architektur/README.md)
+
 ## Getting started
-
-## Programm Architektur
-
-![Architektur Diagramm](./Architektur.drawio.svg)
