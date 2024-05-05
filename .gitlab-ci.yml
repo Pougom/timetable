@@ -1,30 +1,9 @@
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
+
 stages:
   - test
   - build
-
-default:
-  image: docker:24.0.5-cli
-  services:
-    - name: docker:24.0.5-dind
-      alias: docker-dind
-  before_script:
-    - docker info
-
-## Test Stage
-
-test:
-  stage: test
-  variables:
-    # Tell docker CLI how to talk to Docker daemon; see
-    # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
-    DOCKER_HOST: tcp://docker-dind:2375/
-    # Use the overlayfs driver for improved performance:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
-  script:
-    - echo "Test2"
-    - docker info
+  - deploy
 
 ## Build Stage
 
@@ -33,6 +12,10 @@ build:
   # Need this tag to run on the shared runner of WHS GitLab
   #    - Shared-runner-2
   stage: build
+  image: docker:24.0.5-cli
+  services:
+    - name: docker:24.0.5-dind
+      alias: docker-dind
   variables:
     # Tell docker CLI how to talk to Docker daemon; see
     # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
