@@ -36,8 +36,8 @@ docker_build:
     #  https://github.com/docker/buildx/releases/download/${BUILDX_VERSION}/buildx-${BUILDX_VERSION}.${BUILDX_ARCH}
     #- chmod +x /usr/bin/docker-buildx
   script:
-    - docker-buildx create --use
-    - docker-buildx build
+    - docker buildx create --use
+    - docker buildx build
       --platform linux/amd64,linux/arm/v7,linux/arm64/v8
       --tag ${CI_REGISTRY_IMAGE}:latest
       --tag ${CI_REGISTRY_IMAGE}:${CI_PROJECT_VERSION}
