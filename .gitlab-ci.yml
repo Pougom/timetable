@@ -9,6 +9,8 @@ variables:
   # Use the overlayfs driver for improved performance:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
+  BUILDX_VERSION: v0.14.0
+  BUILDX_ARCH: linux-amd64
   CI_PROJECT_VERSION: 0.0.1
 
 stages:
@@ -29,6 +31,7 @@ docker_build:
       alias: docker
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    # Download and install buildx
     - wget -O /usr/bin/docker-buildx
       https://github.com/docker/buildx/releases/download/${BUILDX_VERSION}/buildx-${BUILDX_VERSION}.${BUILDX_ARCH}
     - chmod +x /usr/bin/docker-buildx
