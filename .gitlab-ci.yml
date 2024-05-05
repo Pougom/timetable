@@ -13,7 +13,6 @@ variables:
 stages:
   - test
   - build
-  - push
 
 #  tags:
 # Need this tag to run on the shared runner of WHS GitLab
@@ -28,19 +27,9 @@ build:
     - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
   before_script:
-    # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - docker build -t $CI_REGISTRY_IMAGE:latest .
-
-push:
-  stage: push
-  image: $CI_DOCKER_CLI_IMAGE
-  services:
-    - name: $CI_DOCKER_DIND_IMAGE
-      alias: docker
-  before_script:
-    # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
     - docker push $CI_REGISTRY_IMAGE:latest
+    - docker tag $CI_REGISTRY_IMAGE:latest $CI_REGISTRY_IMAGE:$CI_MERGE_REQUEST_MILESTONE
+    - docker push $CI_REGISTRY_IMAGE:$CI_MERGE_REQUEST_MILESTONE
