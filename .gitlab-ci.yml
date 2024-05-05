@@ -39,5 +39,8 @@ push:
   services:
     - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
+  before_script:
+    # LOGIN [IN DIND](https://docs.gitlab.com/ee/ci/docker/authenticate_registry.html)
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - docker push $CI_REGISTRY_IMAGE:latest
