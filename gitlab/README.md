@@ -2,6 +2,10 @@
 
 ## CI/CD
 
+### Deploy Process
+
+Beispiel für automatisches Deployment über SSH Zugriff auf [Medium](https://karol-filipczuk.medium.com/gitlab-ci-cd-pipeline-run-script-via-ssh-to-remote-server-9594f326bc2f).
+
 ### Gitlab Runner
 
 Wir benutzten den Gitlab-runner in einem Container.
