@@ -31,8 +31,13 @@ volumes:
 
 ```
 
-Die **config.toml** muss richtig angepasst sein.
-Wichtig ist dabei der executer, privileged und das keine Volumes definiert sind.
+1. Wenn der Container gestartet ist muss sich mit einem Docker **execute** in die Shell des Container verbunden werden. 
+2. Aus dieser Shell wird der Container dann mit *gitlab-runner register* 
+  1. Dabei werden Gitlab Server URL und name des Runner gewählt 
+  2. wird der executer auf **docker** gesetzt
+  3. wird das image auf **docker:edge-git** gesetzt
+3. Die **config.toml** muss danach nochmal richtig angepasst werden.
+   Wichtig ist dabei der *executer*, *privileged* und das *keine Volumes* definiert sind.
 
 ```toml
 # config.toml
