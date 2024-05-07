@@ -1,7 +1,36 @@
 # WHS Timetable - Frontend
+
 React + TypeScript + Vite
 
+## Getting Started
+
+1. Login into GitLab Container Registry
+
+```bash
+docker login gitlab.w-hs.de:5050
+```
+
+2. Pull and start image:
+
+```bash
+docker run --name timetable-frontend -p '8080:80' -d gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend:latest
+```
+
 ## Development Environment
+
+### Build
+
+1. Login into GitLab Container Registry
+
+```bash
+docker login gitlab.w-hs.de:5050
+```
+
+2. Build and Push Image
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend --push .
+```
 
 ### DEV CONTAINERS
 

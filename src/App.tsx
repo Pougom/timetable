@@ -1,6 +1,6 @@
 import TimeIndicator from "./TimeIndicator";
 import Latency from "./components/Latency";
-import Schedule from "./timetable/Schedule";
+import Timetable from "./components/timetable/Timetable";
 
 export default function App() {
   return (
@@ -12,7 +12,7 @@ export default function App() {
         <div className='flex flex-col lg:w-3/4 w-full'>
           <Schedule />
         </div>
-        <div className='flex flex-col lg:w-1/4 w-full'>
+        <div className="mt-auto md:mt-0 md:flex-grow-0 md:flex-shrink">
           <TimeIndicator />
           <div className="hidden lg:flex">
             <img src="../src/assets/images/asta_party_vertikal.jpeg" alt="Image from URL" className="w-full h-full" />

@@ -1,0 +1,39 @@
+# SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
+
+variables:
+  CI_DOCKER_CLI_IMAGE: docker:26.1.1-cli
+  CI_DOCKER_DIND_IMAGE: docker:26.1.1-dind
+  # Tell docker CLI how to talk to Docker daemon; see
+  # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
+  DOCKER_HOST: tcp://docker:2375/
+  # Use the overlayfs driver for improved performance:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  CI_PROJECT_VERSION: 0.0.1
+
+stages:
+  - test
+  - build
+
+#  tags:
+# Need this tag to run on the shared runner of WHS GitLab
+#    - Shared-runner-2
+
+## Build Stage
+
+docker_build:
+  stage: build
+  image: $CI_DOCKER_CLI_IMAGE
+  services:
+    - name: $CI_DOCKER_DIND_IMAGE
+      alias: docker
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker buildx create --use
+    - docker buildx build
+      --platform linux/amd64,linux/arm/v7,linux/arm64/v8
+      --tag ${CI_REGISTRY_IMAGE}:latest
+      --tag ${CI_REGISTRY_IMAGE}:${CI_PROJECT_VERSION}
+      --push
+      .
