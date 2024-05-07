@@ -5,3 +5,4 @@ Kernkonzept sind folgende Bilder:
 ![für Mobil](<Anzeige_Mobil.png>)  
 
 Wir haben uns für die Bildschirmformate bei Computer von 300x600px und bei Mobilgeräten von 300x100 entschieden.
+Bedeutet ein 1:2 Format für die breite Darstellungsart (Computer) und 3:1 für Tablet und Mobil.
