@@ -14,7 +14,7 @@ export default function TimeIndicator() {
   }, []);
 
   return (
-    <div className="p-3 bg-black">
+    <div className="p-3 bg-slate-700">
       <p className='w-40 text-white mx-auto text-center'>{currentTime.toLocaleTimeString()} - {currentTime.toLocaleDateString()}</p>
     </div>
   );
