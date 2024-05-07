@@ -8,13 +8,18 @@ export default function App() {
       <div className="absolute right-1 bottom-1 text-gray-500">
         <Latency />
       </div>
-      <div className="flex flex-col md:flex-row h-full">
-        <div className="flex-grow">
+      <div className='flex flex-col sm:flex-col lg:flex-row w-full h-full'>
+        <div className='flex flex-col lg:w-3/4 w-full'>
           <Schedule />
         </div>
-        <div className="mt-auto md:mt-0 md:flex-grow-0 md:flex-shrink">
+        <div className='flex flex-col lg:w-1/4 w-full'>
           <TimeIndicator />
-          <img src="../src/assets/images/asta_party.jpeg" alt="Image from URL" className="w-full h-full" />
+          <div className="hidden lg:flex">
+            <img src="../src/assets/images/asta_party_vertikal.jpeg" alt="Image from URL" className="w-full h-full" />
+          </div>
+          <div className="lg:hidden">
+            <img src="../src/assets/images/asta_party_horizontal.png" alt="Image from URL" className="w-full h-full" />
+          </div>
         </div>
       </div>
     </>
