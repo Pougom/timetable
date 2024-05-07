@@ -9,8 +9,17 @@ body {
     font-family: 'Raleway', Verdana, monospace;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    
 }
 
 #root {
     @apply w-screen h-screen;
 }
+
+.smallMonitoring {
+	@media (max-width: 1023px) {
+    position: absolute;
+    bottom: 0;
+	}
+}
+

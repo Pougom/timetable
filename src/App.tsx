@@ -12,7 +12,7 @@ export default function App() {
         <div className='flex flex-col lg:w-3/4 w-full'>
           <Timetable />
         </div>
-        <div className="flex flex-col lg:w-1/4 w-full">
+        <div className="flex flex-col lg:w-1/4 w-full smallMonitoring">
           <TimeIndicator />
           <div className="hidden lg:flex">
             <img src="../src/assets/images/asta_party_vertikal.jpeg" alt="Image from URL" className="w-full h-full" />
