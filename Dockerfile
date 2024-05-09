@@ -14,8 +14,8 @@ COPY . .
 ## App-DB
 ENV DB_APP_HOST=app_db
 ENV DB_APP_PORT=5432
-ENV DB_APP_NAME=swt
-ENV DB_APP_USER=swt
+ENV DB_APP_NAME=postgres
+ENV DB_APP_USER=postgres
 ENV DB_APP_PASS=changeme
 ## Splan-DB
 ENV DB_SPLAN_HOST=splan_db
