@@ -1,0 +1,38 @@
+#version: '3.8'
+
+services:
+  frontend:
+    image: gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend:${FRONTEND_VERSION}
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Berlin
+      - BACKEND_HOST=BACKEND
+      - BACKEND_PORT=8081
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  backend:
+    image: gitlab.w-hs.de:5050/swt-timetable/whs-timetable-backend:${BACKEND_VERSION}
+    restart: unless-stopped
+    env_file:
+      - env_vars/.env_app_db
+      - env_vars/.env_splan_db
+    environment:
+      - TZ=Europe/Berlin
+    depends_on:
+      - app_db
+      
+  app_db:
+    image: postgres:${POSTGRES_VERSION}
+    restart: unless-stopped
+    env_file:
+      - env_vars/.env_app_db
+    volumes:
+      - app_db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
+volumes:
+  app_db-data:
