@@ -1,28 +1,68 @@
-# SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
+workflow:
+  rules:
+    - when: always
 
+## Templates
+# [Security Scanning](https://docs.gitlab.co.jp/ee/user/application_security/)
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+
+# SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 variables:
   CI_DOCKER_CLI_IMAGE: docker:26.1.1-cli
   CI_DOCKER_DIND_IMAGE: docker:26.1.1-dind
+  CI_NODE_IMAGE: node:21
+  CI_ALPINE_IMAGE: alpine:3.19
   # Tell docker CLI how to talk to Docker daemon; see
   # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
   DOCKER_HOST: tcp://docker:2375/
   # Use the overlayfs driver for improved performance:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  CI_PROJECT_VERSION: 0.0.1
+  SERVICE_NAME: frontend
 
 stages:
-  - test
   - build
-
-#  tags:
-# Need this tag to run on the shared runner of WHS GitLab
-#    - Shared-runner-2
+  - test
+  - release
+  - deploy:staging
+  - deploy:prod
 
 ## Build Stage
+.non-release: &non-release
+  #tags:
+  #  # Need this tag to run on the shared runner of WHS GitLab
+  #  - Shared-runner-2
+  rules:
+    # Soll nicht ausgeführt werden, wenn ein Tag vorhanden ist
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: always
+cache:
+  paths:
+    - node_modules/
 
-docker_build:
+"Build Application":
+  <<: *non-release
+  image: $CI_NODE_IMAGE
   stage: build
+  script:
+    - npm install
+
+## Tests
+#"Test Application":
+#  <<: *non-release
+#  stage: test
+#  image: $CI_NODE_IMAGE
+#  script:
+#    - echo "npm run test"
+
+## Release Stage
+"Build Docker Image":
+  stage: release
+  rules:
+    - if: $CI_COMMIT_TAG
   image: $CI_DOCKER_CLI_IMAGE
   services:
     - name: $CI_DOCKER_DIND_IMAGE
@@ -33,7 +73,57 @@ docker_build:
     - docker buildx create --use
     - docker buildx build
       --platform linux/amd64,linux/arm/v7,linux/arm64/v8
-      --tag ${CI_REGISTRY_IMAGE}:latest
-      --tag ${CI_REGISTRY_IMAGE}:${CI_PROJECT_VERSION}
+      --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
       --push
       .
+
+## Deploy Stage
+.deploy-template:
+  image: alpine:3.19
+  before_script:
+    - echo "Deploying to $DEPLOY_ENVIRONMENT environment"
+    - "command -v ssh-agent >/dev/null || ( apk add --update openssh )"
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $SSH_IP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - echo "Stopping existing Docker container..."
+    - ssh -v $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose stop $SERVICE_NAME || true"
+    - echo "Removing existing Docker container..."
+    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose rm -f $SERVICE_NAME || true"
+    - echo "Logging into Docker Registry..."
+    - ssh $SSH_USER@$SSH_IP "echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"
+    - echo "Pull newest Image..."
+    - ssh $SSH_USER@$SSH_IP "docker pull ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}"
+    - echo "Change version in .env file..."
+    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && sed -i "s/^FRONTEND_VERSION=.*/FRONTEND_VERSION=${CI_COMMIT_TAG}/" .env"
+    - echo "Running new Docker container..."
+    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose up -d"
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+    - if: '$FORCE_DEPLOY == "true"'
+      when: manual
+
+"Deploy To Staging":
+  extends: .deploy-template
+  stage: deploy:staging
+  variables:
+    DEPLOY_ENVIRONMENT: "Staging"
+    STACK_DIR: $STAG_STACK_DIR
+    SSH_IP: $STAG_SSH_IP
+    SSH_USER: $STAG_SSH_USER
+    SSH_PRIVATE_KEY: $STAG_SSH_PRIVATE_KEY
+
+"Deploy To Production":
+  extends: .deploy-template
+  stage: deploy:prod
+  variables:
+    DEPLOY_ENVIRONMENT: "Production"
+    STACK_DIR: $PROD_STACK_DIR
+    SSH_IP: $PROD_SSH_IP
+    SSH_USER: $PROD_SSH_USER
+    SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
