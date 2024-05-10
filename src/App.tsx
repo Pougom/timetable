@@ -9,10 +9,10 @@ export default function App() {
         <Latency />
       </div>
       <div className='flex flex-col sm:flex-col xl:flex-row w-full h-full overflow-auto'>
-        <div className='flex flex-col xl:w-4/5 w-full'>
+        <div className='flex flex-col xl:w-4/5 2xl:w-5/6 w-full'>
           <Timetable />
         </div>
-        <div className="flex flex-col sm:flex-row xl:flex-col xl:w-1/5 w-full smallMonitoring">
+        <div className="flex flex-col sm:flex-row xl:flex-col xl:w-1/5 2xl:w-1/6 w-full smallMonitoring">
           <div className="sm:w-1/3 h-full xl:w-full">
             <TimeIndicator />
             <div className="hidden sm:flex">
