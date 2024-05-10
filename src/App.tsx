@@ -8,8 +8,8 @@ export default function App() {
       <div className="absolute right-1 bottom-1 text-gray-500">
         <Latency />
       </div>
-      <div className='flex flex-col sm:flex-col xl:flex-row w-full h-full overflow-auto'>
-        <div className='flex flex-col xl:w-4/5 2xl:w-5/6 w-full'>
+      <div className='flex flex-col sm:flex-col xl:flex-row w-full h-full'>
+        <div className='flex flex-col xl:w-4/5 2xl:w-5/6 w-full grow overflow-auto'>
           <Timetable />
         </div>
         <div className="flex flex-col xl:items-center sm:flex-row xl:flex-col xl:w-1/5 2xl:w-1/6 w-full smallMonitoring">
@@ -17,7 +17,7 @@ export default function App() {
             <div>
               <TimeIndicator />
             </div>
-            <div className="hidden sm:flex grow xl:items-center">
+            <div className="hidden sm:flex grow h-auto w-full xl:w-auto xl:h-full items-center">
               <img src="../src/assets/images/whs-logo.png" alt="Image from URL" className="w-full" />
             </div>
           </div>
