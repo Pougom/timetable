@@ -44,6 +44,9 @@ export default function Timetable() {
                 Dozent
               </th>
               <th scope="col" id="table-cell">
+                Semester
+              </th>
+              <th scope="col" id="table-cell">
                 Raum
               </th>
               <th scope="col" id="table-cell">
