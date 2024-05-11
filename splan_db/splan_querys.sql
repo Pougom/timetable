@@ -11,7 +11,7 @@ SELECT ph.id,
        a.end_date,
        a.end_time / 60               AS "End Time",
        r.short_name                  AS "Room Name",
-       (SELECT string_agg(p.name, ', ')
+       (SELECT string_agg(p.title || ' ' || p.name, ', ')
         FROM splan.share_of_lecture sl
                  JOIN splan.person p
                       ON sl.person_id = p.id
