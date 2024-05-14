@@ -1,5 +1,8 @@
 workflow:
   rules:
+    # DONT EXECUTE IF IN MERGE REQUEST
+    - if: $CI_MERGE_REQUEST_ID
+      when: never
     - when: always
 
 ## Templates
@@ -50,17 +53,8 @@ cache:
   script:
     - npm install
 
-## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
-
-## Release Stage
 "Build Docker Image":
-  stage: release
+  stage: build
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -70,11 +64,17 @@ cache:
     - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
   script:
-    - docker buildx create --use
-    - docker buildx build
-      --platform linux/amd64,linux/arm/v7,linux/arm64/v8
-      .
+    - docker build .
 
+## Tests
+#"Test Application":
+#  <<: *non-release
+#  stage: test
+#  image: $CI_NODE_IMAGE
+#  script:
+#    - echo "npm run test"
+
+## Release Stage
 "Build & Push Docker Image":
   stage: release
   rules:
