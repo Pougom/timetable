@@ -18,15 +18,15 @@ export default function App() {
               <TimeIndicator />
             </div>
             <div className="hidden sm:flex grow h-auto w-full xl:w-auto xl:h-full items-center">
-              <img src="../src/assets/images/whs-logo.png" alt="Image from URL" className="w-full" />
+              <img src="/images/whs-logo.png" alt="Image from URL" className="w-full" />
             </div>
           </div>
           <div className="flex xl:items-center w-full">
             <div className="hidden xl:flex w-full">
-              <img src="../src/assets/images/asta-hz.png" alt="Image from URL" className="w-full" />
+              <img src="/images/asta-hz.png" alt="Image from URL" className="w-full" />
             </div>
             <div className="xl:hidden sm:flex-col w-full">
-              <img src="../src/assets/images/asta-vk.png" alt="Image from URL" className="w-full" />
+              <img src="/images/asta-vk.png" alt="Image from URL" className="w-full" />
             </div>
           </div>
         </div>
