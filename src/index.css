@@ -9,8 +9,10 @@ body {
     font-family: 'Raleway', Verdana, monospace;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    
 }
 
 #root {
     @apply w-screen h-screen;
 }
+

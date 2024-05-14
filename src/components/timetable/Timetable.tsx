@@ -30,7 +30,7 @@ export default function Timetable() {
 
   return (
     <div className="bg-gray-100 p-4">
-      <div className="overflow-x-auto relative shadow-md sm:rounded-lg">
+      <div className="sm:h-420 lg:h-400 xl:h-full relative shadow-md sm:rounded-lg">
         <table className="w-full text-sm text-left text-gray-500">
           <thead className="text-xs text-gray-700 uppercase bg-gray-50">
             <tr>
