@@ -20,7 +20,16 @@ CREATE TABLE timetable
     course_id  integer                NOT NULL REFERENCES course (id)
 );
 
+CREATE TABLE app_user 
+(
+    id SERIAL PRIMARY KEY,
+    app_email varchar(100) NOT NULL,
+    app_password varchar(255) NOT NULL
+);
+
 --- TEST DATEN
+Insert Into app_user (app_email, app_password) Values ('e@mail', 'asd123');
+
 INSERT INTO course (short_name, name, lecturer, teaching_semester, room, comment)
 VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlich'),
        ('BLB2', 'Leichtbau für Bionik 2', 'Prof. Dr. Sauer', 5, '1.0.07 LB', 'mündlich'),
