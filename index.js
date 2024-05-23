@@ -1,7 +1,8 @@
 import express from "express";
 import cors from "cors";
-import pg from 'pg';
+import pg from "pg";
 
+import { login } from "./src/login.js";
 
 const { Pool } = pg;
 
@@ -32,6 +33,8 @@ app.use(
 app.get("/ping", (req, res) => {
   res.send({ message: "pong" });
 });
+
+app.post("/login", login);
 
 // Route für die Abfrage der Daten
 app.get("/course/today", async (req, res) => {
