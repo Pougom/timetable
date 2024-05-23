@@ -1,5 +1,5 @@
 --- CREATE TABLES
-CREATE TABLE course
+CREATE TABLE courses
 (
     id                SERIAL PRIMARY KEY,
     short_name        varchar(25)  NOT NULL,
@@ -20,17 +20,18 @@ CREATE TABLE timetable
     course_id  integer                NOT NULL REFERENCES course (id)
 );
 
-CREATE TABLE app_user 
+CREATE TABLE users 
 (
     id SERIAL PRIMARY KEY,
     email varchar(100) NOT NULL,
-    password_hash varchar(255) NOT NULL
+    username varchar(100) NOT NULL,
+    password_hash varchar(64) NOT NULL
 );
 
 --- TEST DATEN
-Insert Into app_user (email, password_hash) Values ('e@mail', 'asd123');
+Insert Into users (email, username, password_hash) Values ('e@mail', 'user', 'asd123');
 
-INSERT INTO course (short_name, name, lecturer, teaching_semester, room, comment)
+INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, comment)
 VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlich'),
        ('BLB2', 'Leichtbau für Bionik 2', 'Prof. Dr. Sauer', 5, '1.0.07 LB', 'mündlich'),
        ('BOS', 'Betriebsorganisation', 'Prof. Dr. Brast', 3, '5.0.12', 'mündlich'),
@@ -139,7 +140,7 @@ $$
     DECLARE
         all_course_ids      INT[];
         selected_course_ids INT[];
-        num_courses         INT;
+        num_course          INT;
         start_day           DATE := CURRENT_DATE;
         end_day             DATE := start_day + INTERVAL '1 month';
         iterator_date       DATE;
@@ -149,7 +150,7 @@ $$
         course_id           INT;
     BEGIN
         -- Load all course IDs into an array
-        SELECT array_agg(id) INTO all_course_ids FROM course;
+        SELECT array_agg(id) INTO all_course_ids FROM courses;
 
         FOR iterator_date IN SELECT generate_series(start_day, end_day, '1 day'::interval)::date
             LOOP
