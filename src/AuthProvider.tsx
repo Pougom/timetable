@@ -1,6 +1,8 @@
 import { useEffect, useState, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
+import CircularProgress from '@mui/material/CircularProgress';
+
 import { checkAuth } from "./utils/auth";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
@@ -23,7 +25,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, navigate]);
 
   if (isAuthenticated === null) {
-    return <div>Loading...</div>;
+    return (
+      <div className="h-full flex items-center justify-center">
+          <CircularProgress color="secondary"  />
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

@@ -19,6 +19,6 @@ body {
   @apply py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md text-white text-sm;
 }
 
-#text-h1 {
+h1 {
   @apply text-2xl font-semibold;
 }

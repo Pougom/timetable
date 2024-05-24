@@ -1,7 +1,36 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import TimetableEntry from "./TimetableEntry";
+
+import { styled } from "@mui/material/styles";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+
 import TimetableData from "./TimetableData";
+
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+  [`&.${tableCellClasses.head}`]: {
+    backgroundColor: theme.palette.common.black,
+    color: theme.palette.common.white,
+  },
+  [`&.${tableCellClasses.body}`]: {
+    fontSize: 14,
+  },
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  "&:nth-of-type(odd)": {
+    backgroundColor: theme.palette.action.hover,
+  },
+  // hide last border
+  "&:last-child td, &:last-child th": {
+    border: 0,
+  },
+}));
 
 // Polling interval in milliseconds for newer data
 const pollingInterval = 10000;
@@ -29,42 +58,35 @@ export default function Timetable() {
   }, []); // Empty dependency array to ensure this runs only once on mount
 
   return (
-    <div className="bg-gray-100 p-4">
-      <div className="sm:h-420 lg:h-400 xl:h-full relative shadow-md sm:rounded-lg">
-        <table className="w-full text-sm text-left text-gray-500">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-            <tr>
-              <th scope="col" id="table-cell">
-                Beginn
-              </th>
-              <th scope="col" id="table-cell">
-                Veranstaltung
-              </th>
-              <th scope="col" id="table-cell">
-                Dozent
-              </th>
-              <th scope="col" id="table-cell">
-                Semester
-              </th>
-              <th scope="col" id="table-cell">
-                Raum
-              </th>
-              <th scope="col" id="table-cell">
-                Bemerkung
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              // Render the schedule data
-              timetableData &&
-                timetableData.map((row, index) => (
-                  <TimetableEntry key={index} data={row} />
-                ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <TableContainer component={Paper}>
+      <Table sx={{ minWidth: 700 }} aria-label="customized table">
+        <TableHead>
+          <TableRow>
+            <StyledTableCell>Beginn</StyledTableCell>
+            <StyledTableCell>Veranstaltung</StyledTableCell>
+            <StyledTableCell>Dozent</StyledTableCell>
+            <StyledTableCell>Semester</StyledTableCell>
+            <StyledTableCell>Raum</StyledTableCell>
+            <StyledTableCell>Bemerkung</StyledTableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {
+            // Render the schedule data
+            timetableData &&
+              timetableData.map((row: TimetableData, index) => (
+                <StyledTableRow key={index}>
+                  <StyledTableCell> {row.start_time} </StyledTableCell>
+                  <StyledTableCell> {row.event_name} </StyledTableCell>
+                  <StyledTableCell> {row.lecturer} </StyledTableCell>
+                  <StyledTableCell> {row.teaching_semester} </StyledTableCell>
+                  <StyledTableCell> {row.room} </StyledTableCell>
+                  <StyledTableCell> {row.comment} </StyledTableCell>
+                </StyledTableRow>
+              ))
+          }
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }

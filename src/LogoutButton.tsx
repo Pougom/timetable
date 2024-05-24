@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Button from "@mui/material/Button";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
@@ -20,8 +21,12 @@ export default function LogoutButton() {
   }
 
   return (
-    <button id="button-submit" className="w-full" onClick={handleLogout}>
+    <Button
+      variant="contained"
+      className="w-full"
+      onClick={handleLogout}
+    >
       Logout
-    </button>
+    </Button>
   );
 }
