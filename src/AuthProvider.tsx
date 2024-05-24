@@ -1,18 +1,7 @@
 import { useEffect, useState, ReactNode } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-export async function checkAuth(): Promise<boolean> {
-  try {
-    const response = await axios.get("/api/checkAuth");
-    if (response.status === 200 && response.data.authenticated) {
-      return true;
-    }
-  } catch (error) {
-    return false;
-  }
-  return false;
-}
+import { checkAuth } from "./utils/auth";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);

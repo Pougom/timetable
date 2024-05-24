@@ -1,22 +1,25 @@
-import axios from "axios";
+import axios, { AxiosResponse, AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { checkAuth } from "./utils/auth";
 
-import { checkAuth } from "./AuthProvider";
+// Define the type for the login response
+interface LoginResponse {
+  message: string;
+}
 
 export default function Login() {
-  const [idString, setIdString] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  // Define the types for the state variables
+  const [idString, setIdString] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Already logged in
     const isLoggedIn = async () => {
-      const authStatus = await checkAuth();
+      const authStatus: boolean = await checkAuth();
       if (authStatus) {
-        alert("Already logged in!");
         navigate("/");
       }
     };
@@ -24,20 +27,24 @@ export default function Login() {
     isLoggedIn();
   }, [navigate]);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ): Promise<void> {
     event.preventDefault();
 
     try {
-      const response = await axios.post("/api/login", { idString, password });
+      const response: AxiosResponse<LoginResponse> = await axios.post(
+        "/api/login",
+        { idString, password }
+      );
 
       if (response.status === 200) {
         navigate("/user");
       } else {
         setError("Login failed: " + response.data.message);
       }
-    } catch (error) {
-      console.error("Login error:", error);
-      setError(error.response?.data?.message || "Login error!");
+    } catch (err) {
+      console.error(err);
     }
   }
 
@@ -56,32 +63,34 @@ export default function Login() {
           <form onSubmit={handleSubmit}>
             <div>
               <label
-                htmlFor=""
+                htmlFor="username"
                 className="text-sm font-bold text-gray-600 block"
               >
                 Username or Email:
               </label>
               <input
+                id="username"
                 type="text"
                 className="w-full p-2 border border-gray-300 rounded mt-1"
                 value={idString}
-                onChange={(event) => {
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   setIdString(event.target.value);
                 }}
               />
             </div>
             <div className="my-3">
               <label
-                htmlFor=""
+                htmlFor="password"
                 className="text-sm font-bold text-gray-600 block"
               >
                 Password:
               </label>
               <input
-                type="Password"
+                id="password"
+                type="password"
                 className="w-full p-2 border border-gray-300 rounded mt-1"
                 value={password}
-                onChange={(event) => {
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   setPassword(event.target.value);
                 }}
               />
