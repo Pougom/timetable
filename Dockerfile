@@ -11,6 +11,12 @@ RUN npm ci --only=production
 COPY . .
 
 # Environment Variables
+## SMTP Server (for Reset Password)
+ENV SMTP_HOST=smtp.gmail.de
+ENV SNMP_MAIL=mail@domain.de
+ENV SMTP_PORT=587
+ENV SMTP_USER=user
+ENV SMTP_PASS=password
 ## App-DB
 ENV DB_APP_HOST=app_db
 ENV DB_APP_PORT=5432

@@ -4,7 +4,7 @@ import pkg from "connect-pg-simple";
 import cors from "cors";
 
 import pool from "./src/db.js";
-import { login, register, logout } from "./src/auth.js";
+import { login, register, logout, resetPassword} from "./src/auth.js";
 
 const pgSession = pkg(session);
 
@@ -54,6 +54,8 @@ app.post("/login", login);
 app.post("/register", register);
 // Logout
 app.post("/logout", logout);
+
+app.post("/reset-password", resetPassword);
 
 app.get("/checkAuth", authMiddleware, (req, res) => {
   res.json({ authenticated: true, userId: req.session.userId });
