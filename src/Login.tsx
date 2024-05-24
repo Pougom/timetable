@@ -12,7 +12,7 @@ export default function Login() {
   useEffect(() => {
     // Already logged in
     if (localStorage.getItem("token") || sessionStorage.getItem("token")) {
-      // TODO: Redirect to logout
+      alert("You are already logged in!");
       return navigate("/logout");
     }
   }, [navigate]);
@@ -24,24 +24,24 @@ export default function Login() {
       .post("/api/login", { username, password, rememberMe })
       .then((response) => {
         if (rememberMe) {
-          localStorage.setItem("token", response.data.token);
+          localStorage.setItem("token", JSON.stringify(response.data.token));
         } else {
-          sessionStorage.setItem("token", response.data.token);
+          sessionStorage.setItem("token", JSON.stringify(response.data.token));
         }
       })
       .catch((error) => {
         console.error(error);
       });
 
-    alert("Daten: " + username + " " + password + " " + rememberMe);
-    console.log(rememberMe);
+    alert("Logged in!");
+    navigate("/");
   }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
-          <h3 className="text-2xl font-semibold mb-4">Login</h3>
+          <h1 id="text-h1" className="mb-4">Login</h1>
           <p className="text-sm mb-2">
             Welcome Back! Please enter your details
           </p>
@@ -96,7 +96,7 @@ export default function Login() {
               </div>
             </div>
             <div>
-              <button className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md text-white text-sm">
+              <button id="button-submit" className="w-full">
                 Submit
               </button>
             </div>

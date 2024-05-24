@@ -1,18 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,800;0,900;1,100;1,200;1,300;1,400;1,900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,800;0,900;1,100;1,200;1,300;1,400;1,900&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-    @apply text-black w-screen h-screen overflow-hidden;
-    font-family: 'Raleway', Verdana, monospace;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    
+  @apply text-black w-screen h-screen overflow-hidden;
+  font-family: "Raleway", Verdana, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
-    @apply w-screen h-screen;
+  @apply w-screen h-screen;
 }
 
+#button-submit {
+  @apply py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md text-white text-sm;
+}
+
+#text-h1 {
+  @apply text-2xl font-semibold;
+}
