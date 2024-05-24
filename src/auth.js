@@ -12,25 +12,22 @@ import {
 export async function login(req, res) {
   const { idString, password } = req.body;
   try {
-    let user = undefined;
+    let result = undefined;
 
     // Check if provided idString is an email or username
     if (checkEmail(idString) === undefined) {
-      const result = await pool.query("SELECT * FROM users WHERE email = $1", [
+      result = await pool.query("SELECT * FROM users WHERE email = $1", [
         idString,
       ]);
-      user = result.rows[0];
     } else {
-      const result = await pool.query(
-        "SELECT * FROM users WHERE username = $1",
-        [idString]
-      );
-      user = result.rows[0];
+      result = await pool.query("SELECT * FROM users WHERE username = $1", [
+        idString,
+      ]);
     }
-    
+    const user = result.rows[0];
+
     if (user && (await bcrypt.compare(password, user.password))) {
       req.session.userId = user.id;
-      req.session.secret = randomBytes(64).toString("hex"); // Generiere ein eigenes Secret für die Session
 
       res.json({ message: "Logged in", userId: user.id });
     } else {
@@ -42,28 +39,42 @@ export async function login(req, res) {
 }
 
 export async function register(req, res) {
-  const { username, email, password } = req.body;
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  if (!username || !email || !password) {
-    return res.status(400).send("Missing fields");
-  }
-  if (checkEmail(email)) {
-    return res.status(400).send(checkEmail(email));
-  } else if (checkPassword(password)) {
-    return res.status(400).send(checkPassword(password));
-  } else if (checkUsername(username)) {
-    return res.status(400).send(checkUsername(username));
+  // Check if User is admin User
+  try {
+    const sqlResult = await pool.query("SELECT * FROM users WHERE id = $1", [
+      req.session.userId,
+    ]);
+    const user = sqlResult.rows[0];
+    if (user.isAdmin === false) {
+      return res.status(401).send({ message: "Unauthorized" });
+    }
+  } catch (err) {
+    return res.status(500).send({ message: "Error checking user" });
   }
 
   try {
-    await pool.query(
+    const { username, email, password } = req.body;
+
+    if (checkEmail(email)) {
+      return res.status(400).send(checkEmail(email));
+    } else if (checkPassword(password)) {
+      return res.status(400).send(checkPassword(password));
+    } else if (checkUsername(username)) {
+      return res.status(400).send(checkUsername(username));
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const sqlResult = await pool.query(
       "INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id",
       [username, email, hashedPassword]
     );
-    res
-      .status(201)
-      .send({ message: "User registered", userId: result.rows[0].id });
+
+    if (sqlResult.rowCount === 1) {
+      return res
+        .status(201)
+        .json({ message: "User registered", userId: result.rows[0].id });
+    }
   } catch (err) {
     res.status(500).send("Error registering user");
   }
@@ -87,10 +98,10 @@ export async function resetPassword(req, res) {
 
     // Update the password in the database (you might want to hash it first)
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    const sqlResult = await pool.query("UPDATE users SET password = $1 WHERE email = $2 RETURNING id", [
-      hashedPassword,
-      email,
-    ]);
+    const sqlResult = await pool.query(
+      "UPDATE users SET password = $1 WHERE email = $2 RETURNING id",
+      [hashedPassword, email]
+    );
 
     if (sqlResult.rowCount === 0) {
       return res.status(404).send({ message: "User not found!" });

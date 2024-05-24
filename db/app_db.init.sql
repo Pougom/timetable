@@ -25,11 +25,12 @@ CREATE TABLE users
     id         SERIAL PRIMARY KEY,
     email      varchar(100) NOT NULL UNIQUE,
     username   varchar(100) NOT NULL UNIQUE,
-    "password" varchar(64)  NOT NULL
+    "password" varchar(64)  NOT NULL,
+    isAdmin    BOOLEAN      NOT NULL DEFAULT FALSE
 );
 --- ADMIN USER (admin:admin)
-INSERT INTO users (email, username, password)
-VALUES ('swt.fb5@w-hs.de', 'admin', '$2b$10$qH/LajiFoJMQA/sN41j66ezc6bx3/L0KJrT9x1WKySfw/68C2GHzG');
+INSERT INTO users (email, username, password, isAdmin)
+VALUES ('swt.fb5@w-hs.de', 'admin', '$2b$10$qH/LajiFoJMQA/sN41j66ezc6bx3/L0KJrT9x1WKySfw/68C2GHzG', true);
 
 CREATE TABLE sessions
 (

@@ -4,7 +4,7 @@ import pkg from "connect-pg-simple";
 import cors from "cors";
 
 import pool from "./src/db.js";
-import { login, register, logout, resetPassword} from "./src/auth.js";
+import { login, register, logout, resetPassword } from "./src/auth.js";
 
 const pgSession = pkg(session);
 
@@ -51,9 +51,9 @@ app.get("/ping", (req, res) => {
 
 app.post("/login", login);
 
-app.post("/register", register);
+app.post("/register", authMiddleware, register);
 // Logout
-app.post("/logout", logout);
+app.post("/logout", authMiddleware, logout);
 
 app.post("/reset-password", resetPassword);
 
