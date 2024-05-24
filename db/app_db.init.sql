@@ -1,5 +1,5 @@
 --- CREATE TABLES
-CREATE TABLE course
+CREATE TABLE courses
 (
     id                SERIAL PRIMARY KEY,
     short_name        varchar(25)  NOT NULL,
@@ -17,11 +17,30 @@ CREATE TABLE timetable
     start_date date                   NOT NULL,
     end_time   time without time zone NOT NULL,
     end_date   date                   NOT NULL,
-    course_id  integer                NOT NULL REFERENCES course (id)
+    course_id  integer                NOT NULL REFERENCES courses (id)
 );
 
---- TEST DATEN
-INSERT INTO course (short_name, name, lecturer, teaching_semester, room, comment)
+CREATE TABLE users
+(
+    id         SERIAL PRIMARY KEY,
+    email      varchar(100) NOT NULL UNIQUE,
+    username   varchar(100) NOT NULL UNIQUE,
+    "password" varchar(64)  NOT NULL,
+    isAdmin    BOOLEAN      NOT NULL DEFAULT FALSE
+);
+--- ADMIN USER (admin:admin)
+INSERT INTO users (email, username, password, isAdmin)
+VALUES ('swt.fb5@w-hs.de', 'admin', '$2b$10$qH/LajiFoJMQA/sN41j66ezc6bx3/L0KJrT9x1WKySfw/68C2GHzG', true);
+
+CREATE TABLE sessions
+(
+    sid    VARCHAR      NOT NULL COLLATE "default",
+    sess   JSON         NOT NULL,
+    expire TIMESTAMP(6) NOT NULL,
+    PRIMARY KEY (sid)
+);
+
+INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, comment)
 VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlich'),
        ('BLB2', 'Leichtbau für Bionik 2', 'Prof. Dr. Sauer', 5, '1.0.07 LB', 'mündlich'),
        ('BOS', 'Betriebsorganisation', 'Prof. Dr. Brast', 3, '5.0.12', 'mündlich'),
@@ -53,7 +72,8 @@ VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlic
        ('GFE_P', 'Praktikum Grundlagen der Finiten Element Methode', 'Prof. Dr. Sauer', 4, '6.1.01 CAx', 'P'),
        ('GFT', 'Grundlagen der Fertigungstechnik', 'Prof.Dr. Ibach', 3, '5.0.08', 'mündlich'),
        ('GIP 2', 'Grundlagen der Informatik und Programmierung 2', 'Prof. Dr. Vierjahn', 2, 'HS2', 'V'),
-       ('GrundzügeManagement', 'Grundzüge des Managements', 'Prof.Dr. Figura', 4, '2.2.07 WiPool', 'Anmeld. in Moodle Gr. A / B'),
+       ('GrundzügeManagement', 'Grundzüge des Managements', 'Prof.Dr. Figura', 4, '2.2.07 WiPool',
+        'Anmeld. in Moodle Gr. A / B'),
        ('GRW', 'Grundlagen Rechnungswesen', 'Prof. Dr. Pietschmann', 2, '3.1.02 SWT1', 'Onlinetest 1 '),
        ('GWI', 'Wirtschaftsinformatik', 'Prof.Dr. Pulst', 2, 'HS2', 'V am 25.4 -HS3!'),
        ('GWK1 Bionik', 'Grundlagen der Werkstoffkunde 1', 'Prof.Dr. Ibach', 1, '5.0.08', 'mündlich'),
@@ -63,7 +83,8 @@ VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlic
        ('IM', 'Informationsmanagement', 'Prof.Dr. Kruse', 5, '2.1.07 WI', 'mündlich'),
        ('INA1', 'Internetanwendungen', 'Prof.Dr. Schulten', 4, '3.1.03 SWT2', 'ab 8.5'),
        ('INF', 'Informatik', 'Prof.Dr. Guddat', 2, 'HS4', 'V'),
-       ('INF2', 'Grundlagen der Informatik und Programmierung 2', 'Prof. Dr. Vierjahn', 2, '3.1.02 SWT1', 'P/4 Gr. B + Dual '),
+       ('INF2', 'Grundlagen der Informatik und Programmierung 2', 'Prof. Dr. Vierjahn', 2, '3.1.02 SWT1',
+        'P/4 Gr. B + Dual '),
        ('INF_P', 'Praktikum Informatik für Wirtschaftsingenieurwesen', 'Prof.Dr. Guddat', 2, '1.1.10 ET', 'P/2'),
        ('IR', 'Internes Rechnungswesen', 'Prof. Dr. Sejdija', 2, '2.2.07 WiPool', 'Onlintests IR '),
        ('ISYS', 'Intelligente Systeme', 'Prof. Dr. Kaufmann', 5, '1.1.10 ET', 'mündlich'),
@@ -71,7 +92,8 @@ VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlic
        ('KLR', 'Kosten- und Leistungsrechnung', 'Prof. Dr. Brast', 5, '5.0.12', 'mündlich'),
        ('KMR', 'Keramik und Metallwerkstoffe', 'Prof.Dr. Ibach', 2, '1.2.08 MA', 'V'),
        ('KRE', 'Kostenrechnung', 'Prof. Dr. Brast', 2, '5.0.12', 'mündlich'),
-       ('MaCo', 'Marketing und Controlling', 'Prof.Dr. Richelsen, Prof. Dr. Pietschmann', 3, '1.1.09 ET', 'IM+Winfo+Winfodual'),
+       ('MaCo', 'Marketing und Controlling', 'Prof.Dr. Richelsen, Prof. Dr. Pietschmann', 3, '1.1.09 ET',
+        'IM+Winfo+Winfodual'),
        ('MAK', 'Makroökonomik', 'Prof.Dr. Erke', 3, 'HS2', 'WI A-M'),
        ('MAT2', 'Mathematik für Ingenieurwissenschaft 2', 'Prof. Dr. Kiel', 2, '1.2.11 MA', 'Ü'),
        ('MDY', 'Maschinendynamik', 'Prof.Dr. Kerstiens', 4, '1.2.12 MA', 'V '),
@@ -115,7 +137,8 @@ VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlic
        ('WMS2', 'Wirtschaftsmathematik und Statistik 2', 'Prof.Dr. Christof', 2, 'HS1', 'V'),
        ('WM SCHAD', 'WM Schadensanalyse', 'Prof.Dr. Ibach', 0, '5.0.08', 'mündlich'),
        ('WM SDS', 'WM Sondergebiete der Simulation', 'Prof.Dr. Kerstiens', 0, '5.1.03 MTK2', 'V'),
-       ('WM TPM', 'WM Technisches Projektmanagement für Entwicklungsprojekte', 'Prof. Dr. Wendland', 0, '1.0.03 KT', 'V'),
+       ('WM TPM', 'WM Technisches Projektmanagement für Entwicklungsprojekte', 'Prof. Dr. Wendland', 0, '1.0.03 KT',
+        'V'),
        ('WM TRE', 'WM Turbomaschinen für regenerative Energien', 'Prof. Dr. Seiler', 0, '1.2.05 ET', 'mündlich'),
        ('WM WPP', 'WM Wirtschaftspsychologie und Persönlichkeit', 'Prof. Dr. Naber', 0, '1.2.11 MA', 'P'),
        ('WPM B RA', 'WPM Rechnerarchitektur', 'Prof. Dr. Kaufmann', 4, '4.1.01 TI 1', 'V/P'),
@@ -140,7 +163,7 @@ $$
         course_id           INT;
     BEGIN
         -- Load all course IDs into an array
-        SELECT array_agg(id) INTO all_course_ids FROM course;
+        SELECT array_agg(id) INTO all_course_ids FROM courses;
 
         FOR iterator_date IN SELECT generate_series(start_day, end_day, '1 day'::interval)::date
             LOOP
