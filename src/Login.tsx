@@ -1,19 +1,63 @@
-import { useState } from "react";
+import axios, { AxiosResponse } from "axios";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { checkAuth } from "./utils/auth";
+
+// Define the type for the login response
+interface LoginResponse {
+  message: string;
+}
 
 export default function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  // Define the types for the state variables
+  const [idString, setIdString] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    alert("Daten: " + username + " " + password);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const isLoggedIn = async () => {
+      const authStatus: boolean = await checkAuth();
+      if (authStatus) {
+        navigate("/");
+      }
+    };
+
+    isLoggedIn();
+  }, [navigate]);
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ): Promise<void> {
     event.preventDefault();
+
+    try {
+      const response: AxiosResponse<LoginResponse> = await axios.post(
+        "/api/login",
+        { idString, password }
+      );
+
+      if (response.status === 200) {
+        navigate("/user");
+      } else {
+        setError("Login failed: " + response.data.message);
+      }
+    } catch (err) {
+      console.error(err);
+      if (axios.isAxiosError(err)) {
+        setError("Login failed: " + err.response?.data.message);
+      }
+    }
   }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
-          <h3 className="text-2xl font-semibold mb-4">Login</h3>
+          <h1 id="text-h1" className="mb-4">
+            Login
+          </h1>
           <p className="text-sm mb-2">
             Welcome Back! Please enter your details
           </p>
@@ -22,54 +66,50 @@ export default function Login() {
           <form onSubmit={handleSubmit}>
             <div>
               <label
-                htmlFor=""
+                htmlFor="username"
                 className="text-sm font-bold text-gray-600 block"
               >
-                Username:
+                Username or Email:
               </label>
               <input
+                id="username"
                 type="text"
                 className="w-full p-2 border border-gray-300 rounded mt-1"
-                value={username}
-                onChange={(event) => {
-                  setUsername(event.target.value);
+                value={idString}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  setIdString(event.target.value);
                 }}
               />
             </div>
-            <div>
+            <div className="my-3">
               <label
-                htmlFor=""
+                htmlFor="password"
                 className="text-sm font-bold text-gray-600 block"
               >
                 Password:
               </label>
               <input
-                type="Password"
+                id="password"
+                type="password"
                 className="w-full p-2 border border-gray-300 rounded mt-1"
                 value={password}
-                onChange={(event) => {
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   setPassword(event.target.value);
                 }}
               />
             </div>
-            <div className="flex items-center justify-between my-3">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 text-blue-300 rounded"
-                />
-                <label htmlFor="" className="ml-2 text-sm text-gray-600">
-                  Remember me
-                </label>
-              </div>
+            <div className="mb-3 text-sm underline">
+              <Link to="/reset-password">Reset Password</Link>
             </div>
             <div>
-              <button className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md text-white text-sm">
+              <button id="button-submit" className="w-full">
                 Submit
               </button>
             </div>
             <input type="submit" value="login" className="w-10 h-1" />
           </form>
+
+          {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
         </div>
       </div>
     </div>
