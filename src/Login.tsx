@@ -1,6 +1,6 @@
 import axios, { AxiosResponse } from "axios";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { checkAuth } from "./utils/auth";
 
 // Define the type for the login response
@@ -45,6 +45,9 @@ export default function Login() {
       }
     } catch (err) {
       console.error(err);
+      if (axios.isAxiosError(err)) {
+        setError("Login failed: " + err.response?.data.message);
+      }
     }
   }
 
@@ -94,6 +97,9 @@ export default function Login() {
                   setPassword(event.target.value);
                 }}
               />
+            </div>
+            <div className="mb-3 text-sm underline">
+              <Link to="/reset-password">Reset Password</Link>
             </div>
             <div>
               <button id="button-submit" className="w-full">

@@ -5,6 +5,7 @@ import Login from "./Login";
 import Logout from "./Logout";
 import UserPage from "./UserPage";
 import AuthProvider from "./AuthProvider";
+import ResetPassword from "./components/ResetPassword";
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
             </AuthProvider>
           }
         />
+        <Route path="reset-password" element={<ResetPassword />} />
         <Route path="*" element={<NoPage />} />
       </Routes>
     </BrowserRouter>
