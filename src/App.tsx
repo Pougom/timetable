@@ -14,7 +14,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route index element={<Home />} />
-        <Route path="/Login" element={<Login />} />
+        <Route path="login" element={<Login />} />
         <Route
           path="logout"
           element={
