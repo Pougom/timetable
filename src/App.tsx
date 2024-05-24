@@ -6,6 +6,8 @@ import Logout from "./Logout";
 import UserPage from "./UserPage";
 import AuthProvider from "./AuthProvider";
 import ResetPassword from "./components/ResetPassword";
+import Layout from "./components/settings/SettingsLayout";
+import Allgemein from "./components/settings/Allgemein";
 
 export default function App() {
   return (
@@ -30,6 +32,16 @@ export default function App() {
           }
         />
         <Route path="reset-password" element={<ResetPassword />} />
+        <Route
+          path="settings"
+          element={
+            <AuthProvider>
+              <Layout />
+            </AuthProvider>
+          }
+        >
+          <Route index element={<Allgemein />} />
+        </Route>
         <Route path="*" element={<NoPage />} />
       </Routes>
     </BrowserRouter>
