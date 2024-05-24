@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const [username, setUsername] = useState("");
+  const [idString, setIdString] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
 
@@ -11,31 +11,30 @@ export default function Login() {
 
   useEffect(() => {
     // Already logged in
-    if (localStorage.getItem("token") || sessionStorage.getItem("token")) {
-      alert("You are already logged in!");
-      return navigate("/logout");
-    }
+    // TODO: Check if logged in
   }, [navigate]);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    axios
-      .post("/api/login", { username, password, rememberMe })
-      .then((response) => {
-        if (rememberMe) {
-          localStorage.setItem("token", JSON.stringify(response.data.token));
-        } else {
-          sessionStorage.setItem("token", JSON.stringify(response.data.token));
-        }
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    try {
+      const response = await axios.post("/api/login", { idString, password });
 
-    alert("Logged in!");
-    navigate("/");
-  }
+      if (response.status === 200) {
+        if (rememberMe) {
+          // TODO: Implement remember me
+        }
+        
+        alert("Logged in!");
+        navigate("/");
+      } else {
+        alert("Login failed: " + response.data.message);
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Login error!");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
@@ -53,14 +52,14 @@ export default function Login() {
                 htmlFor=""
                 className="text-sm font-bold text-gray-600 block"
               >
-                Username:
+                Username or Email:
               </label>
               <input
                 type="text"
                 className="w-full p-2 border border-gray-300 rounded mt-1"
-                value={username}
+                value={idString}
                 onChange={(event) => {
-                  setUsername(event.target.value);
+                  setIdString(event.target.value);
                 }}
               />
             </div>
