@@ -1,19 +1,12 @@
 import express from "express";
+import session from "express-session";
+import pkg from "connect-pg-simple";
 import cors from "cors";
-import pg from "pg";
 
-import { login } from "./src/login.js";
+import pool from "./src/db.js";
+import { login, register, logout } from "./src/auth.js";
 
-const { Pool } = pg;
-
-// PostgreSQL Pool-Konfiguration
-const pool = new Pool({
-  user: process.env.DB_APP_USER,
-  host: process.env.DB_APP_HOST,
-  database: process.env.DB_APP_NAME,
-  password: process.env.DB_APP_PASS,
-  port: process.env.DB_APP_PORT,
-});
+const pgSession = pkg(session);
 
 const app = express();
 
@@ -30,11 +23,37 @@ app.use(
   })
 );
 
+app.use(
+  session({
+    store: new pgSession({
+      pool: pool, // Verwendet den bestehenden Pool
+      tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
+    }),
+    secret: "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 }, // 30 Tage
+  })
+);
+
+// Middleware zum Schutz geschützter Routen
+function authMiddleware(req, res, next) {
+  if (req.session.userId) {
+    next();
+  } else {
+    res.status(401).json({ message: "Unauthorized" });
+  }
+}
+
 app.get("/ping", (req, res) => {
   res.send({ message: "pong" });
 });
 
 app.post("/login", login);
+
+app.post("/register", register);
+// Logout
+app.post("/logout", logout);
 
 // Route für die Abfrage der Daten
 app.get("/course/today", async (req, res) => {
@@ -44,7 +63,7 @@ app.get("/course/today", async (req, res) => {
     const query =
       "select start_time, start_date, end_time, end_date, name as event_name, lecturer, teaching_semester, room, comment \
         from timetable t \
-          JOIN course c ON t.course_id = c.id \
+          JOIN courses c ON t.course_id = c.id \
         WHERE t.start_date = current_date;";
     //const data = await pool.query(query, [currentDate]);
     const data = await pool.query(query);
@@ -53,6 +72,19 @@ app.get("/course/today", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).send("Server error");
+  }
+});
+
+app.get("/userinfo", authMiddleware, async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users WHERE id = $1", [
+      req.session.userId,
+    ]);
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 });
 
