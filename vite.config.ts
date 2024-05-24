@@ -10,6 +10,7 @@ export default defineConfig({
     host: true, // needed for the DC port mapping to work
     strictPort: true,
     port: 8080,
+
     proxy: {
       "/api": {
         target: "http://host.docker.internal:8081",
@@ -17,6 +18,10 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
+  },
+  preview: {
+    port: 8080,
+    strictPort: true,
   },
   plugins: [react()],
 });

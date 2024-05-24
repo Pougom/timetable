@@ -1,6 +1,8 @@
 import axios from "axios";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
 
 export default function ResetPassword() {
   const [email, setEmail] = useState<string>("");
@@ -31,40 +33,32 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
-          <h1 id="text-h1" className="mb-4">
-            Reset Password
-          </h1>
+          <h1 className="mb-1">Reset Password</h1>
           <p className="text-sm mb-2">
             Enter your email to reset your password
           </p>
         </div>
-        <div className="max-w-md w-full mx-auto mt-4 bg-white p-8 border border-gray-300 rounded">
+        <div className="max-w-md w-full mx-auto mt-4 bg-white p-8 border border-gray-300 rounded-xl">
           <form onSubmit={handleResetPassword}>
-            <div>
-              <label
-                htmlFor="email"
-                className="text-sm font-bold text-gray-600 block"
-              >
-                Email:
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="w-full p-2 border border-gray-300 rounded mt-1"
-                value={email}
-                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                  setEmail(event.target.value);
-                }}
-              />
-            </div>
-            <div className="mt-3 text-sm underline">
-              <Link to="/login">Back to Login</Link>
-            </div>
+            <TextField
+              id="standard-basic"
+              variant="standard"
+              label="email"
+              fullWidth
+              value={email}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                setEmail(event.target.value);
+              }}
+            />
             <div className="my-3">
-              <button id="button-submit" className="w-full">
+              <Button type="submit" variant="contained" className="w-full">
                 Reset Password
-              </button>
+              </Button>
             </div>
+
+            <Link className="text-sm underline" to="/login">
+              Back to Login
+            </Link>
           </form>
 
           {message && (
