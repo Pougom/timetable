@@ -19,6 +19,7 @@ services:
     env_file:
       - env_vars/.env_app_db
       - env_vars/.env_splan_db
+      - env_vars/.env_smtp
     environment:
       - TZ=Europe/Berlin
     depends_on:
