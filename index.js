@@ -32,7 +32,7 @@ app.use(
     secret: "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 }, // 30 Tage
+    cookie: { maxAge: 24 * 60 * 60 * 1000 }, // 1 Tage
   })
 );
 
