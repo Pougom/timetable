@@ -55,6 +55,10 @@ app.post("/register", register);
 // Logout
 app.post("/logout", logout);
 
+app.get("/checkAuth", authMiddleware, (req, res) => {
+  res.json({ authenticated: true, userId: req.session.userId });
+});
+
 // Route für die Abfrage der Daten
 app.get("/course/today", async (req, res) => {
   try {
