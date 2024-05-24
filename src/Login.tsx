@@ -2,16 +2,26 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { checkAuth } from "./AuthProvider";
+
 export default function Login() {
   const [idString, setIdString] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   useEffect(() => {
     // Already logged in
-    // TODO: Check if logged in
+    const isLoggedIn = async () => {
+      const authStatus = await checkAuth();
+      if (authStatus) {
+        alert("Already logged in!");
+        navigate("/");
+      }
+    };
+
+    isLoggedIn();
   }, [navigate]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -21,26 +31,23 @@ export default function Login() {
       const response = await axios.post("/api/login", { idString, password });
 
       if (response.status === 200) {
-        if (rememberMe) {
-          // TODO: Implement remember me
-        }
-        
-        alert("Logged in!");
-        navigate("/");
+        navigate("/user");
       } else {
-        alert("Login failed: " + response.data.message);
+        setError("Login failed: " + response.data.message);
       }
     } catch (error) {
       console.error("Login error:", error);
-      alert("Login error!");
+      setError(error.response?.data?.message || "Login error!");
     }
-  };
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
-          <h1 id="text-h1" className="mb-4">Login</h1>
+          <h1 id="text-h1" className="mb-4">
+            Login
+          </h1>
           <p className="text-sm mb-2">
             Welcome Back! Please enter your details
           </p>
@@ -63,7 +70,7 @@ export default function Login() {
                 }}
               />
             </div>
-            <div>
+            <div className="my-3">
               <label
                 htmlFor=""
                 className="text-sm font-bold text-gray-600 block"
@@ -79,21 +86,6 @@ export default function Login() {
                 }}
               />
             </div>
-            <div className="flex items-center justify-between my-3">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 text-blue-300 rounded"
-                  checked={rememberMe}
-                  onChange={(event) => {
-                    setRememberMe(event.target.checked);
-                  }}
-                />
-                <label htmlFor="" className="ml-2 text-sm text-gray-600">
-                  Remember me
-                </label>
-              </div>
-            </div>
             <div>
               <button id="button-submit" className="w-full">
                 Submit
@@ -101,6 +93,8 @@ export default function Login() {
             </div>
             <input type="submit" value="login" className="w-10 h-1" />
           </form>
+
+          {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
         </div>
       </div>
     </div>

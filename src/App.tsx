@@ -4,6 +4,7 @@ import NoPage from "./NoPage";
 import Login from "./Login";
 import Logout from "./Logout";
 import UserPage from "./UserPage";
+import AuthProvider from "./AuthProvider";
 
 export default function App() {
   return (
@@ -11,8 +12,22 @@ export default function App() {
       <Routes>
         <Route index element={<Home />} />
         <Route path="/Login" element={<Login />} />
-        <Route path="logout" element={<Logout />} />
-        <Route path="user" element={<UserPage />} />
+        <Route
+          path="logout"
+          element={
+            <AuthProvider>
+              <Logout />
+            </AuthProvider>
+          }
+        />
+        <Route
+          path="user"
+          element={
+            <AuthProvider>
+              <UserPage />
+            </AuthProvider>
+          }
+        />
         <Route path="*" element={<NoPage />} />
       </Routes>
     </BrowserRouter>

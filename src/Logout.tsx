@@ -1,8 +1,6 @@
 import LogoutButton from "./LogoutButton";
 
 export default function Logout() {
-  // TODO: Check if not logged in
-
   return (
     <div className="h-full bg-gray-50 flex justify-center items-center">
       <div>
