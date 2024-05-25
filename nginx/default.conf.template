@@ -6,6 +6,7 @@ server {
         # REACT APP (FRONTEND)
         root /usr/share/nginx/html;
         index index.html;
+        try_files $uri $uri/ /index.html;
     }
 
     location /api/ {
