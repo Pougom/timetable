@@ -8,6 +8,7 @@ import AuthProvider from "./AuthProvider";
 import ResetPassword from "./components/ResetPassword";
 import Layout from "./components/settings/SettingsLayout";
 import Allgemein from "./components/settings/Allgemein";
+import Users from "./components/settings/Users";
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           }
         >
           <Route index element={<Allgemein />} />
+          <Route path="users" element={<Users />} />
         </Route>
         <Route path="*" element={<NoPage />} />
       </Routes>
