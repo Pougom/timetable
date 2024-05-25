@@ -3,12 +3,15 @@ import session from "express-session";
 import pkg from "connect-pg-simple";
 import cors from "cors";
 
-import pool from "./src/db.js";
+import pool, { initDB } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
 
 const pgSession = pkg(session);
 
 const app = express();
+
+// Initialisierung
+initDB();
 
 app.set("port", 8081);
 

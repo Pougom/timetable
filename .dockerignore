@@ -1,6 +1,7 @@
 .devcontainer/
 .vscode/
 db/
+!db/app_db-*.init.sql
 .gitignore
 node_modules/
 README.md

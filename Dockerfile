@@ -10,6 +10,10 @@ RUN npm ci --only=production
 # COPY APP (without .dockerignore)
 COPY . .
 
+# Database
+## SQL Init Scripts
+COPY ./db/app_db-*.init.sql ./db/
+
 # Environment Variables
 ## SMTP Server (for Reset Password)
 ENV SMTP_HOST=smtp.gmail.de

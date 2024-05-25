@@ -1,45 +1,6 @@
---- CREATE TABLES
-CREATE TABLE courses
-(
-    id                SERIAL PRIMARY KEY,
-    short_name        varchar(25)  NOT NULL,
-    name              varchar(100) NOT NULL,
-    lecturer          varchar(255) NOT NULL,
-    teaching_semester integer      NOT NULL,
-    room              varchar(15)  NOT NULL,
-    comment           text
-);
+--- Test Data
 
-CREATE TABLE timetable
-(
-    id         SERIAL PRIMARY KEY,
-    start_time time without time zone NOT NULL,
-    start_date date                   NOT NULL,
-    end_time   time without time zone NOT NULL,
-    end_date   date                   NOT NULL,
-    course_id  integer                NOT NULL REFERENCES courses (id)
-);
-
-CREATE TABLE users
-(
-    id         SERIAL PRIMARY KEY,
-    email      varchar(100) NOT NULL UNIQUE,
-    username   varchar(100) NOT NULL UNIQUE,
-    "password" varchar(64)  NOT NULL,
-    isAdmin    BOOLEAN      NOT NULL DEFAULT FALSE
-);
---- ADMIN USER (admin:admin)
-INSERT INTO users (email, username, password, isAdmin)
-VALUES ('swt.fb5@w-hs.de', 'admin', '$2b$10$qH/LajiFoJMQA/sN41j66ezc6bx3/L0KJrT9x1WKySfw/68C2GHzG', true);
-
-CREATE TABLE sessions
-(
-    sid    VARCHAR      NOT NULL COLLATE "default",
-    sess   JSON         NOT NULL,
-    expire TIMESTAMP(6) NOT NULL,
-    PRIMARY KEY (sid)
-);
-
+--- Insert Test Course
 INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, comment)
 VALUES ('ANR', 'Angewandte Robotik', 'Prof. Dr. Naber', 1, 'Innocent', 'mündlich'),
        ('BLB2', 'Leichtbau für Bionik 2', 'Prof. Dr. Sauer', 5, '1.0.07 LB', 'mündlich'),
