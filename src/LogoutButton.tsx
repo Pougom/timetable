@@ -12,19 +12,17 @@ export default function LogoutButton() {
       if (response.status === 200) {
         alert("Logged out!");
         navigate("/login");
-        return;
       }
     } catch (error) {
       console.error("Logout error:", error);
       alert("Logout error!");
     }
+    sessionStorage.clear();
+    localStorage.clear();
   }
 
   return (
-    <Button
-      variant="contained"
-      onClick={handleLogout}
-    >
+    <Button variant="contained" onClick={handleLogout}>
       Logout
     </Button>
   );
