@@ -43,7 +43,7 @@ export default function Login() {
       );
 
       if (response.status === 200) {
-        navigate("/user");
+        navigate("/settings");
       } else {
         setError("Login failed: " + response.data.message);
       }

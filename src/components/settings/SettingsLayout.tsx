@@ -17,12 +17,11 @@ import ListItem from "@mui/material/ListItem";
 import { Link } from "react-router-dom";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from "react";
+import LogoutButton from "../../LogoutButton";
+import { colors } from "@mui/material";
 
 const drawerWidth = 240;
 
@@ -76,6 +75,7 @@ const AppBar = styled(MuiAppBar, {
       duration: theme.transitions.duration.enteringScreen,
     }),
   }),
+  backgroundColor: colors.grey[700], // Change the color of the AppBar to Gray
 }));
 
 const Drawer = styled(MuiDrawer, {
@@ -129,9 +129,10 @@ export default function MiniDrawer() {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap component="div">
+          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
             Settings
           </Typography>
+          <LogoutButton />
         </Toolbar>
       </AppBar>
       <Drawer variant="permanent" open={open}>

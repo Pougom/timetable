@@ -23,7 +23,6 @@ export default function LogoutButton() {
   return (
     <Button
       variant="contained"
-      className="w-full"
       onClick={handleLogout}
     >
       Logout
