@@ -24,14 +24,6 @@ export default function App() {
             </AuthProvider>
           }
         />
-        <Route
-          path="user"
-          element={
-            <AuthProvider>
-              <UserPage />
-            </AuthProvider>
-          }
-        />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route
           path="settings"
