@@ -21,6 +21,7 @@ import ListItemText from "@mui/material/ListItemText";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from "react";
 import LogoutButton from "../../LogoutButton";
+import Username from "../Username";
 import { colors } from "@mui/material";
 
 const drawerWidth = 240;
@@ -137,6 +138,15 @@ export default function MiniDrawer() {
       </AppBar>
       <Drawer variant="permanent" open={open}>
         <DrawerHeader>
+          <Box sx={{ display: "flex", flexGrow: 1 }}>
+            <Typography
+              variant="h6"
+              noWrap
+              sx={{ fontWeight: "bold", marginRight: "auto", pl: 2.5 }}
+            >
+              <Username />
+            </Typography>
+          </Box>
           <IconButton onClick={handleDrawerClose}>
             {theme.direction === "rtl" ? (
               <ChevronRightIcon />
