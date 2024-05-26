@@ -84,13 +84,16 @@ app.get("/course/today", async (req, res) => {
   }
 });
 
-app.get("/userinfo", authMiddleware, async (req, res) => {
+app.get("/user", authMiddleware, async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM users WHERE id = $1", [
       req.session.userId,
     ]);
 
-    res.json(result.rows[0]);
+    let user = result.rows[0];
+    delete user.password;
+
+    res.json(user);
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
