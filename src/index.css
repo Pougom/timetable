@@ -15,10 +15,9 @@ body {
   @apply w-screen h-screen;
 }
 
-#button-submit {
-  @apply py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md text-white text-sm;
-}
-
-h1 {
-  @apply text-2xl font-semibold;
+/* CSS-Reset für padding und margin */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }

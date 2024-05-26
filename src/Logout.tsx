@@ -5,7 +5,9 @@ export default function Logout() {
     <div className="h-full bg-gray-50 flex justify-center items-center">
       <div>
         <h1 className="text-center mb-3">Log Out</h1>
-        <LogoutButton />
+        <div className="flex justify-center">
+          <LogoutButton />
+        </div>
       </div>
     </div>
   );

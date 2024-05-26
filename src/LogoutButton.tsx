@@ -10,22 +10,18 @@ export default function LogoutButton() {
       const response = await axios.post("/api/logout");
 
       if (response.status === 200) {
-        alert("Logged out!");
         navigate("/login");
-        return;
       }
     } catch (error) {
       console.error("Logout error:", error);
       alert("Logout error!");
     }
+    sessionStorage.clear();
+    localStorage.clear();
   }
 
   return (
-    <Button
-      variant="contained"
-      className="w-full"
-      onClick={handleLogout}
-    >
+    <Button variant="contained" onClick={handleLogout}>
       Logout
     </Button>
   );
