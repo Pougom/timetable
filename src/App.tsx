@@ -3,7 +3,6 @@ import Home from "./Home";
 import NoPage from "./NoPage";
 import Login from "./Login";
 import Logout from "./Logout";
-import UserPage from "./UserPage";
 import AuthProvider from "./AuthProvider";
 import ResetPassword from "./components/ResetPassword";
 import Layout from "./components/settings/SettingsLayout";
