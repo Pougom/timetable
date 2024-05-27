@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
-import PasswordInput from "./components/PasswordInput";
+import PasswordInput from "../components/input/PasswordInput";
 
-import { checkAuth } from "./utils/auth";
+import { checkAuth } from "../services/auth";
 
 // Define the type for the login response
 interface LoginResponse {

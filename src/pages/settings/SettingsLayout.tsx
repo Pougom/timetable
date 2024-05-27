@@ -20,8 +20,8 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from "react";
-import LogoutButton from "../../LogoutButton";
-import Username from "../Username";
+import LogoutButton from "../../components/button/LogoutButton";
+import Username from "../../components/text/Username";
 import { colors } from "@mui/material";
 
 const drawerWidth = 240;

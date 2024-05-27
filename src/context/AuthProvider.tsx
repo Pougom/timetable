@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { checkAuth } from "./utils/auth";
+import { checkAuth } from "../services/auth";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);

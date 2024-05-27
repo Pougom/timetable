@@ -1,13 +1,13 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Home from "./Home";
-import NoPage from "./NoPage";
-import Login from "./Login";
-import Logout from "./Logout";
-import AuthProvider from "./AuthProvider";
-import ResetPassword from "./components/ResetPassword";
-import Layout from "./components/settings/SettingsLayout";
-import Allgemein from "./components/settings/Allgemein";
-import Users from "./components/settings/Users";
+import Home from "./pages/Home";
+import NoPage from "./pages/NoPage";
+import Login from "./pages/Login";
+import Logout from "./pages/Logout";
+import AuthProvider from "./context/AuthProvider";
+import ResetPassword from "./pages/ResetPassword";
+import Layout from "./pages/settings/SettingsLayout";
+import Allgemein from "./pages/settings/Allgemein";
+import Users from "./pages/settings/Users";
 
 export default function App() {
   return (

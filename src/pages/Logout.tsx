@@ -1,4 +1,4 @@
-import LogoutButton from "./LogoutButton";
+import LogoutButton from "../components/button/LogoutButton";
 
 export default function Logout() {
   return (
