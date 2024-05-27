@@ -17,7 +17,8 @@ const splan_db = new Pool({
   password: process.env.DB_SPLAN_PASS,
   port: process.env.DB_SPLAN_PORT,
 });
-export {app_db, splan_db};
+
+export { app_db, splan_db };
 
 /**
  * Execute a SQL file
@@ -47,14 +48,9 @@ async function tableHasData(tableName) {
 
 async function initTables() {
   try {
-    const res = await executeSqlFile("db/app_db-tables.init.sql");
-    if (res.command === "CREATE") {
-      console.log("Tables initialized.");
-      return true;
-    } else {
-      console.log("Tables already exist. Skipping table initialization.");
-      return false;
-    }
+    await executeSqlFile("db/app_db-tables.init.sql");
+    console.log("Table initialisation executed.");
+    return true;
   } catch (err) {
     throw new Error("Error initializing tables:", err);
   }
@@ -62,7 +58,7 @@ async function initTables() {
 
 async function initData() {
   try {
-    const tablesToCheck = ["courses", "timetable", "users"];
+    const tablesToCheck = ["courses", "appointments", "users"];
     let tablesHaveData = false;
 
     for (const table of tablesToCheck) {
@@ -75,9 +71,6 @@ async function initData() {
     if (!tablesHaveData) {
       await executeSqlFile("db/app_db-data.init.sql");
       console.log("Default Data initialized");
-
-      await executeSqlFile("db/app_db-test.init.sql");
-      console.log("Test Data initialized");
     } else {
       console.log("Tables already contain data. Skipping data initialization.");
     }
