@@ -59,7 +59,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
-      <div className="max-w-md w-full mx-auto">
+      <div className="p-5 max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
           <h1 className="mb-1">Login</h1>
           <p className="text-sm mb-2">
