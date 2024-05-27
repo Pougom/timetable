@@ -20,7 +20,7 @@ services:
       # SPLAN_DB
       - DB_SPLAN_HOST=splan_db
       - DB_SPLAN_PORT=5432
-      - DB_SPLAN_NAME=splan
+      - DB_SPLAN_NAME=SPLAN
       - DB_SPLAN_USER=sa
       - DB_SPLAN_PASS=changeme
       # SMTP Server
