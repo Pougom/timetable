@@ -1,130 +1,114 @@
-//import pkg from "pg"; // modul Syntax Importiere die Client-Klasse aus dem pg-Modul (PostgreSQL)
-//const { Client } = pkg;
 import { app_db, splan_db } from "./db.js";
-//const { Client } = require('pg'); // nur cjs Syntax
 
 export default async function createAppontmentInstans(req, res) {
   try {
-    // Verbindung zur SPLAN-DB herstellen
-    // await splanClient.connect();
-
-    // Verbindung zur SWT-DB herstellen
-    //await swtClient.connect();
-   // const QueryResult = await splan_db.query("SELECT * FROM splan.appointment"); 
-    // Erstelle die Tabelle in der SWT-DB
-    const createTableQuery = `DO $$
+    // Clear the Tables
+    await app_db.query(`
+    DO $$
     BEGIN
-        -- Prüfen, ob die Tabelle existiert
-        IF NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'termine') THEN
-            -- Tabelle erstellen, wenn sie nicht existiert
-            CREATE TABLE termine (
-                id SERIAL PRIMARY KEY,
-                start_date DATE,
-                start_time TIME,
-                end_date DATE,
-                end_time TIME,
-                short_name VARCHAR(255),
-                name VARCHAR(255),
-                lecturer VARCHAR(255),
-                teaching_semester VARCHAR(255),
-                room VARCHAR(255),
-                extended_info VARCHAR(255)
-            );
-        ELSE
-            -- Alle Zeilen in der vorhandenen Tabelle löschen
-            EXECUTE 'DELETE FROM termine';
-        END IF;
-    END $$;`;
-    await app_db.query(createTableQuery);
+        EXECUTE 'truncate table appointments cascade';
+        EXECUTE 'truncate table courses cascade';
+    END $$;
+    `);
 
     // Hole die Daten aus der SPLAN-DB
-    const splanQuery = `SELECT DISTINCT
-    a.start_date,
-    to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as start_time,
-    a.end_date,
-    to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as end_time,
-    concat(p.name,' ',p.first_name) as lecture,
-    p.title ,
-    ol.name ,
-    ph.short_name ,
-    a.extended_info ,
-    
-    --splan.person.name ,
-    CASE 
-        WHEN r.short_name LIKE 'HS%' THEN r.short_name
-        ELSE textcat(b.short_name, r.short_name)
-    END as room,
-
-    -- org_group.short_name ,
-    pg.teaching_semester ,
-    a.repeats ,
-    a.exceptions 
-	FROM splan.appointment a
-	JOIN splan.room r ON r.id = a.room_id
-	JOIN splan.building b ON r.building_id = b.id
-	JOIN splan.physical_happening ph ON ph.id = a.physical_happening_id
-	JOIN splan.share_of_lecture sol ON sol.physical_happening_id = ph.id
-	JOIN splan.person p ON sol.person_id = p.id
-	JOIN splan.physical_happening_belongs_to_planning_group_and_org_lecture phpgo ON phpgo.physical_happening_id = ph.id
-	JOIN splan.org_lecture ol ON phpgo.org_lecture_id = ol.id
-	JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
-	JOIN splan.org_group og ON pg.org_group_id = og.id
-	JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
-	WHERE ph.planning_unit_id = 87;`;
+    const splanQuery = `
+    SELECT DISTINCT a.start_date,
+                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as start_time,
+                a.end_date,
+                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as end_time,
+                (SELECT string_agg((CASE
+                                        WHEN p.title IS NOT NULL THEN
+                                            concat(p.title, ' ', p.name)
+                                        ELSE concat(p.name, ' ', p.first_name)
+                    END), ', ')
+                 FROM splan.share_of_lecture sl
+                          JOIN splan.person p
+                               ON sl.person_id = p.id
+                 WHERE sl.physical_happening_id = ph.id
+                   AND sl.responsible = true)                         AS lecture,
+                ol.name,
+                ph.short_name,
+                a.extended_info,
+                CASE
+                    WHEN r.short_name LIKE 'HS%' THEN r.short_name
+                    ELSE concat(b.short_name, ' ', r.short_name)
+                    END                                               as room,
+                pg.teaching_semester,
+                a.repeats,
+                a.exceptions
+FROM splan.appointment a
+         JOIN splan.room r ON r.id = a.room_id
+         JOIN splan.building b ON r.building_id = b.id
+         JOIN splan.physical_happening ph ON ph.id = a.physical_happening_id
+         JOIN splan.physical_happening_belongs_to_planning_group_and_org_lecture phpgo
+              ON phpgo.physical_happening_id = ph.id
+         JOIN splan.org_lecture ol ON phpgo.org_lecture_id = ol.id
+         JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
+         JOIN splan.org_group og ON pg.org_group_id = og.id
+         JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
+WHERE ph.planning_unit_id = 87
+  AND a.start_date >= pu.begin_of_lecture_date
+  AND a.start_date <= pu.end_of_lecture_date;
+    `;
     const res = await splan_db.query(splanQuery);
-
-    // Funktion zum Konvertieren von Minuten in das TIME-Format HH:MM
-    function minutesToTime(minutes) {
-      const hours = Math.floor(minutes / 60);
-      const mins = minutes % 60;
-      return `${String(hours).padStart(2, "0")}:${String(mins).padStart(
-        2,
-        "0"
-      )}:00`;
-    }
 
     // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
     for (const row of res.rows) {
-      let { start_date,end_date, repeats, exceptions } = row;
+      let { start_date, end_date, repeats, exceptions } = row;
       start_date = new Date(start_date);
       end_date = new Date(end_date);
-     // start_time = minutesToTime(parseInt(start_time)); 
-     // end_time = minutesToTime(parseInt(end_time));// Konvertiere start_time in das TIME-Format
+
       const auslassungenSet = exceptions
         ? new Set(exceptions.split(",").map(Number))
         : new Set();
 
+      const insertCourseResult = await app_db.query(
+        `
+      INSERT INTO courses ( short_name, name, lecturer, teaching_semester, room, extended_info)
+      VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;
+      `,
+        [
+          row.short_name,
+          row.name,
+          row.lecture,
+          row.teaching_semester,
+          row.room,
+          row.extended_info,
+        ]
+      );
+
+      if (insertCourseResult.rowCount === 0) {
+        throw new Error(
+          `Error inserting course ${row.short_name} - ${row.name} into courses table.`
+        );
+      }
+      const courseId = insertCourseResult.rows[0].id;
+
       for (let i = 0; i < repeats; i++) {
         if (!auslassungenSet.has(i)) {
-          const insertQuery = `INSERT INTO termine ( start_date, start_time, end_date,
-                end_time, short_name, name, lecturer, teaching_semester, room, extended_info)
-              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);`;
+          const insertQuery = `
+          INSERT INTO appointments ( start_date, start_time, 
+            end_date, end_time,
+             course_id)
+              VALUES ($1, $2, $3, $4, $5);
+              `;
           await app_db.query(insertQuery, [
-            start_date ,
+            start_date,
             row.start_time,
-            end_date ,
+            end_date,
             row.end_time,
-            row.short_name,
-            row.name,
-            row.lecture,
-            row.teaching_semester,
-            row.room,
-            row.extended_info,
-            
+            courseId,
           ]);
         }
         // Erhöhe das Startdatum um 7 Tage
         start_date.setDate(start_date.getDate() + 7);
         end_date.setDate(end_date.getDate() + 7);
-
       }
     }
   } catch (err) {
     console.error("Error executing query", err.stack);
-  } finally {
-    // Schließe die Verbindungen
-    //await splan_db.end();
-    // await app_db.end();
+    res.status(500).json({ message: "Server error", error: err });
   }
   res.json({ message: "Termine erfolgreich erstellt" });
 }

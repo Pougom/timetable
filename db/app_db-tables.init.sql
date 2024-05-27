@@ -4,25 +4,14 @@ CREATE TABLE IF NOT EXISTS courses
     id                SERIAL PRIMARY KEY,
     short_name        varchar(25)  NOT NULL,
     name              varchar(100) NOT NULL,
-    lecturer          varchar(255) NOT NULL,
+    lecturer          varchar(255),
     teaching_semester integer      NOT NULL,
     room              varchar(15)  NOT NULL,
-    comment           text
+    extended_info     varchar(100)
 );
 
-/* 
--- Add or modify columns for courses if necessary for version update
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'courses' AND column_name = 'short_name') THEN
-        ALTER TABLE courses ADD COLUMN short_name varchar(25) NOT NULL;
-    END IF;
-    -- Repeat similar blocks for other columns if needed
-END $$;
-*/
-
--- CREATE OR UPDATE TABLE timetable
-CREATE TABLE IF NOT EXISTS timetable
+-- CREATE OR UPDATE TABLE appointments
+CREATE TABLE IF NOT EXISTS appointments
 (
     id         SERIAL PRIMARY KEY,
     start_time time without time zone NOT NULL,

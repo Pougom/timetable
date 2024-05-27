@@ -70,11 +70,20 @@ app.get("/course/today", async (req, res) => {
   try {
     //const currentDate = new Date().toISOString().slice(0, 10); // Datum im YYYY-MM-DD Format
     //console.log(currentDate);
-    const query =
-      "select start_time, start_date, end_time, end_date, name as event_name, lecturer, teaching_semester, room, comment \
-        from timetable t \
-          JOIN courses c ON t.course_id = c.id \
-        WHERE t.start_date = current_date;";
+    const query = `
+    SELECT start_time,
+       start_date,
+       end_time,
+       end_date,
+       c.name          AS event_name,
+       c.lecturer,
+       c.teaching_semester,
+       c.room,
+       c.extended_info AS comment
+FROM appointments a
+         JOIN courses c ON a.course_id = c.id
+WHERE a.start_date = current_date;
+        `;
     //const data = await app_db.query(query, [currentDate]);
     const data = await app_db.query(query);
 
