@@ -70,43 +70,7 @@ export default async function createAppontmentInstans(req, res) {
 	JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
 	JOIN splan.org_group og ON pg.org_group_id = og.id
 	JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
-	WHERE
-    ph.planning_unit_id = 87 --'".$planungseinheit."'
-    --and p."name" = 'Netze'
-    and a.start_date >= pu.begin_of_lecture_date
-    and a.start_date <= pu.end_of_lecture_date 
-    AND og.id IN (
-        '23',   -- Wi
-        '252',  -- Wi Dual
-        '32',   -- SP M
-        '34',   -- SP RC
-        '22',   -- IM
-        '24',   -- Winfo
-        '285',  -- Winfo Dual
-        '272',  -- EA
-        '273',  -- EA Dual
-        '269',  -- IS
-        '270',  -- IS Dual
-        '317',  -- DS
-        '318',  -- DS Dual
-        '28',   -- Master DM
-        '268',  -- Master IIS
-        '286',  -- Master UR
-        '244',  -- MTK
-        '57',   -- Bionik
-        '202',  -- Bionik Dual
-        '35',   -- Wing
-        '303',  -- MB
-        '304',  -- MB Dual
-        '260',  -- Master BE
-        '262',  -- Master MB
-        '264',  -- Wahlmodule MB
-        '329',  -- Sustainable Engineering and Management
-        '330',  -- Robotik und Automatisierung
-        '331',  -- Robotik und Automatisierung dual
-        '245',  -- Externe
-        '10000'
-    )`;
+	WHERE ph.planning_unit_id = 87;`;
     const res = await splan_db.query(splanQuery);
 
     // Funktion zum Konvertieren von Minuten in das TIME-Format HH:MM
