@@ -9,7 +9,7 @@ services:
       - BACKEND_HOST=BACKEND
       - BACKEND_PORT=8081
     ports:
-      - "8080:80"
+      - "${WEB_EXTERNAL_PORT}:80"
     depends_on:
       - backend
 
@@ -33,7 +33,7 @@ services:
     volumes:
       - app_db-data:/var/lib/postgresql/data
     ports:
-      - '5432:5432'
+      - '${DB_EXTERNAL_PORT}:5432'
 
 volumes:
   app_db-data:
