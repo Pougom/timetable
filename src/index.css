@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 body {
-  @apply text-black w-screen h-screen overflow-hidden;
+  @apply text-black dark:text-white bg-gray-50 dark:bg-black/80 w-screen h-screen overflow-hidden;
   font-family: "Raleway", Verdana, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -8,35 +8,38 @@ import ResetPassword from "./pages/ResetPassword";
 import Layout from "./pages/settings/SettingsLayout";
 import Allgemein from "./pages/settings/Allgemein";
 import Users from "./pages/settings/Users";
+import DarkModeProvider from "./context/DarkModeProvider";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route index element={<Home />} />
-        <Route path="login" element={<Login />} />
-        <Route
-          path="logout"
-          element={
-            <AuthProvider>
-              <Logout />
-            </AuthProvider>
-          }
-        />
-        <Route path="reset-password" element={<ResetPassword />} />
-        <Route
-          path="settings"
-          element={
-            <AuthProvider>
-              <Layout />
-            </AuthProvider>
-          }
-        >
-          <Route index element={<Allgemein />} />
-          <Route path="users" element={<Users />} />
-        </Route>
-        <Route path="*" element={<NoPage />} />
-      </Routes>
-    </BrowserRouter>
+    <DarkModeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route index element={<Home />} />
+          <Route path="login" element={<Login />} />
+          <Route
+            path="logout"
+            element={
+              <AuthProvider>
+                <Logout />
+              </AuthProvider>
+            }
+          />
+          <Route path="reset-password" element={<ResetPassword />} />
+          <Route
+            path="settings"
+            element={
+              <AuthProvider>
+                <Layout />
+              </AuthProvider>
+            }
+          >
+            <Route index element={<Allgemein />} />
+            <Route path="users" element={<Users />} />
+          </Route>
+          <Route path="*" element={<NoPage />} />
+        </Routes>
+      </BrowserRouter>
+    </DarkModeProvider>
   );
 }

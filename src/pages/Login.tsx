@@ -1,6 +1,7 @@
 import axios, { AxiosResponse } from "axios";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import MuiLink from "@mui/material/Link";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import PasswordInput from "../components/input/PasswordInput";
@@ -58,7 +59,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
+    <div className="min-h-screen flex flex-col justify-center">
       <div className="p-5 max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
           <h1 className="mb-1">Login</h1>
@@ -66,7 +67,7 @@ export default function Login() {
             Welcome Back! Please enter your details
           </p>
         </div>
-        <div className="max-w-md w-full mx-auto mt-4 bg-white p-8 border border-gray-300 rounded-xl">
+        <div className="max-w-md w-full mx-auto mt-4 bg-white dark:bg-black/90 p-8 border border-gray-300 rounded-xl">
           <form onSubmit={handleSubmit} className="space-y-4">
             <TextField
               id="standard-basic"
@@ -89,9 +90,9 @@ export default function Login() {
             </Button>
 
             <div>
-              <Link className="text-sm underline" to="/reset-password">
+              <MuiLink component={Link} to="/reset-password">
                 Reset Password
-              </Link>
+              </MuiLink>
             </div>
           </form>
 

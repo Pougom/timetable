@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import MuiLink from "@mui/material/Link";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 
@@ -30,7 +31,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center">
+    <div className="min-h-screen flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
           <h1 className="mb-1">Reset Password</h1>
@@ -38,7 +39,7 @@ export default function ResetPassword() {
             Enter your email to reset your password
           </p>
         </div>
-        <div className="max-w-md w-full mx-auto mt-4 bg-white p-8 border border-gray-300 rounded-xl">
+        <div className="max-w-md w-full mx-auto mt-4 bg-white dark:bg-black/90 p-8 border border-gray-300 rounded-xl">
           <form onSubmit={handleResetPassword}>
             <TextField
               id="standard-basic"
@@ -56,9 +57,9 @@ export default function ResetPassword() {
               </Button>
             </div>
 
-            <Link className="text-sm underline" to="/login">
+            <MuiLink component={Link} to="/login">
               Back to Login
-            </Link>
+            </MuiLink>
           </form>
 
           {message && (
