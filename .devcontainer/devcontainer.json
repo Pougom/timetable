@@ -22,11 +22,13 @@
       "settings": {
         // General settings
         "files.eol": "\n"
+      },
+      "vite": {
+        "port": 8080,
+        "autoStart": false,
+        "browserType": "system",
+        "devCommand": "npm run dev"
       }
-    },
-    "vite": {
-      "port": 8080,
-      "autoStart": false
     }
   },
   "forwardPorts": [8080],
