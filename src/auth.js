@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
 
-import pool from "./db.js";
+import { app_db } from "./db.js";
 import transporter from "./mail.js";
 import {
   checkEmail,
@@ -16,11 +16,11 @@ export async function login(req, res) {
 
     // Check if provided idString is an email or username
     if (checkEmail(idString) === undefined) {
-      result = await pool.query("SELECT * FROM users WHERE email = $1", [
+      result = await app_db.query("SELECT * FROM users WHERE email = $1", [
         idString,
       ]);
     } else {
-      result = await pool.query("SELECT * FROM users WHERE username = $1", [
+      result = await app_db.query("SELECT * FROM users WHERE username = $1", [
         idString,
       ]);
     }
@@ -41,7 +41,7 @@ export async function login(req, res) {
 export async function register(req, res) {
   // Check if User is admin User
   try {
-    const sqlResult = await pool.query("SELECT * FROM users WHERE id = $1", [
+    const sqlResult = await app_db.query("SELECT * FROM users WHERE id = $1", [
       req.session.userId,
     ]);
     const user = sqlResult.rows[0];
@@ -65,7 +65,7 @@ export async function register(req, res) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const sqlResult = await pool.query(
+    const sqlResult = await app_db.query(
       "INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id",
       [username, email, hashedPassword]
     );
@@ -98,7 +98,7 @@ export async function resetPassword(req, res) {
 
     // Update the password in the database (you might want to hash it first)
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    const sqlResult = await pool.query(
+    const sqlResult = await app_db.query(
       "UPDATE users SET password = $1 WHERE email = $2 RETURNING id",
       [hashedPassword, email]
     );

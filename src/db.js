@@ -3,15 +3,21 @@ import fs from "fs";
 
 const { Pool } = pg;
 
-const pool = new Pool({
+const app_db = new Pool({
   user: process.env.DB_APP_USER,
   host: process.env.DB_APP_HOST,
   database: process.env.DB_APP_NAME,
   password: process.env.DB_APP_PASS,
   port: process.env.DB_APP_PORT,
 });
-
-export default pool;
+const splan_db = new Pool({
+  user: process.env.DB_SPLAN_USER,
+  host: process.env.DB_SPLAN_HOST,
+  database: process.env.DB_SPLAN_NAME,
+  password: process.env.DB_SPLAN_PASS,
+  port: process.env.DB_SPLAN_PORT,
+});
+export {app_db, splan_db};
 
 /**
  * Execute a SQL file
@@ -20,7 +26,7 @@ export default pool;
  */
 async function executeSqlFile(filePath) {
   const migrationSQL = fs.readFileSync(filePath, "utf-8");
-  const res = await pool.query(migrationSQL);
+  const res = await app_db.query(migrationSQL);
   return res;
 }
 
@@ -31,7 +37,7 @@ async function executeSqlFile(filePath) {
  */
 async function tableHasData(tableName) {
   try {
-    const res = await pool.query(`SELECT COUNT(*) FROM ${tableName}`);
+    const res = await app_db.query(`SELECT COUNT(*) FROM ${tableName}`);
     return res.rows[0].count > 0;
   } catch (err) {
     console.error(`Error checking data in table ${tableName}:`, err);
