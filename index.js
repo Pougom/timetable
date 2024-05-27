@@ -5,6 +5,7 @@ import cors from "cors";
 
 import { app_db, initDB } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
+import createAppontmentInstans from "./src/createAppointmentInstans.js";
 
 const pgSession = pkg(session);
 
@@ -83,6 +84,8 @@ app.get("/course/today", async (req, res) => {
     res.status(500).send("Server error");
   }
 });
+
+app.post("/createInstance", createAppontmentInstans);
 
 app.get("/user", authMiddleware, async (req, res) => {
   try {
