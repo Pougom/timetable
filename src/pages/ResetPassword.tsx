@@ -32,7 +32,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center">
-      <div className="max-w-md w-full mx-auto">
+      <div className="p-5 max-w-md w-full mx-auto">
         <div className="w-full flex flex-col mb-5">
           <h1 className="mb-1">Reset Password</h1>
           <p className="text-sm mb-2">
