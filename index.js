@@ -82,7 +82,8 @@ app.get("/course/today", async (req, res) => {
        c.extended_info AS comment
 FROM appointments a
          JOIN courses c ON a.course_id = c.id
-WHERE a.start_date = current_date;
+WHERE a.start_date = current_date
+ORDER BY start_time;
         `;
     //const data = await app_db.query(query, [currentDate]);
     const data = await app_db.query(query);

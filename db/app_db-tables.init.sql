@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS courses
     short_name        varchar(25)  NOT NULL,
     name              varchar(100) NOT NULL,
     lecturer          varchar(255),
-    teaching_semester integer      NOT NULL,
+    teaching_semester varchar(25)  NOT NULL,
     room              varchar(15)  NOT NULL,
     extended_info     varchar(100)
 );

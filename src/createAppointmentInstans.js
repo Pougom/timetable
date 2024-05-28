@@ -14,9 +14,9 @@ export default async function createAppontmentInstans(req, res) {
     // Hole die Daten aus der SPLAN-DB
     const splanQuery = `
     SELECT DISTINCT a.start_date,
-                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as start_time,
+                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI')   as start_time,
                 a.end_date,
-                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI') as end_time,
+                to_char(to_timestamp((a.start_time * 60)), 'HH24:MI')   as end_time,
                 (SELECT string_agg((CASE
                                         WHEN p.title IS NOT NULL THEN
                                             concat(p.title, ' ', p.name)
@@ -26,15 +26,15 @@ export default async function createAppontmentInstans(req, res) {
                           JOIN splan.person p
                                ON sl.person_id = p.id
                  WHERE sl.physical_happening_id = ph.id
-                   AND sl.responsible = true)                         AS lecture,
+                   AND sl.responsible = true)                           AS lecture,
                 ol.name,
                 ph.short_name,
                 a.extended_info,
                 CASE
                     WHEN r.short_name LIKE 'HS%' THEN r.short_name
                     ELSE concat(b.short_name, ' ', r.short_name)
-                    END                                               as room,
-                pg.teaching_semester,
+                    END                                                 as room,
+                string_agg(DISTINCT CAST(pg.teaching_semester AS VARCHAR), ', ') as teaching_semester,
                 a.repeats,
                 a.exceptions
 FROM splan.appointment a
@@ -45,11 +45,12 @@ FROM splan.appointment a
               ON phpgo.physical_happening_id = ph.id
          JOIN splan.org_lecture ol ON phpgo.org_lecture_id = ol.id
          JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
-         JOIN splan.org_group og ON pg.org_group_id = og.id
          JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
 WHERE ph.planning_unit_id = 87
   AND a.start_date >= pu.begin_of_lecture_date
-  AND a.start_date <= pu.end_of_lecture_date;
+  AND a.start_date <= pu.end_of_lecture_date
+GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_name, a.extended_info, a.repeats,
+         a.exceptions, ph.id, r.short_name, b.short_name;
     `;
     const res = await splan_db.query(splanQuery);
 
@@ -60,7 +61,7 @@ WHERE ph.planning_unit_id = 87
       end_date = new Date(end_date);
 
       const auslassungenSet = exceptions
-        ? new Set(exceptions.split(",").map(Number))
+        ? new Set(exceptions.split(";").map(Number))
         : new Set();
 
       const insertCourseResult = await app_db.query(
