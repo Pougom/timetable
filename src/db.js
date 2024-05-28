@@ -45,22 +45,24 @@ export async function executeSqlFile(pg_pool, filePath) {
 export async function tableHasData(tableName) {
   try {
     // Check if the table exists
-    const tableExistsRes = await app_db.query(`
+    const tableExistsRes = await app_db.query(
+      `
       SELECT EXISTS (
         SELECT 1
         FROM information_schema.tables
         WHERE table_schema = 'public'
         AND table_name = $1
       )
-    `, [tableName]);
-    
+    `,
+      [tableName]
+    );
+
     const tableExists = tableExistsRes.rows[0].exists;
-    
+
     if (!tableExists) {
-      console.log(`Table ${tableName} does not exist`);
       return false;
     }
-    
+
     // Check if the table has data
     const res = await app_db.query(`SELECT COUNT(*) FROM ${tableName}`);
     return res.rows[0].count > 0;
