@@ -5,15 +5,20 @@ import cors from "cors";
 
 import { app_db, initDB } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
-import createAppontmentInstans from "./src/createAppointmentInstans.js";
+import syncAppointmentsRoute, { syncAppointments } from "./src/syncAppointments.js";
 
 const pgSession = pkg(session);
 
 const app = express();
 
 // Initialisierung
-initDB();
-createAppontmentInstans();
+await initDB();
+try {
+  await syncAppointments();
+  console.log("Termine erfolgreich geladen.");
+} catch(err){
+  console.error("Fehler beim Laden der Termine", err);
+}
 
 app.set("port", 8081);
 
@@ -96,7 +101,7 @@ ORDER BY start_time, c.name;
   }
 });
 
-app.post("/createInstance", createAppontmentInstans);
+app.post("/createInstance", syncAppointmentsRoute);
 
 app.get("/user", authMiddleware, async (req, res) => {
   try {
