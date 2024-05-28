@@ -1,6 +1,10 @@
 server {
+    # HTTP
     listen 80;
+    listen [::]:80;
+    
     server_name WHS-Timetable;
+    server_tokens off;
 
     location / {
         # REACT APP (FRONTEND)
