@@ -3,15 +3,22 @@ import session from "express-session";
 import pkg from "connect-pg-simple";
 import cors from "cors";
 
-import pool, { initDB } from "./src/db.js";
+import { app_db, initDB } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
+import syncAppointmentsRoute, { syncAppointments } from "./src/syncAppointments.js";
 
 const pgSession = pkg(session);
 
 const app = express();
 
 // Initialisierung
-initDB();
+await initDB();
+try {
+  await syncAppointments();
+  console.log("Termine erfolgreich geladen.");
+} catch(err){
+  console.error("Fehler beim Laden der Termine", err);
+}
 
 app.set("port", 8081);
 
@@ -29,7 +36,7 @@ app.use(
 app.use(
   session({
     store: new pgSession({
-      pool: pool, // Verwendet den bestehenden Pool
+      pool: app_db, // Verwendet den bestehenden Pool
       tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
     }),
     secret: "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
@@ -69,13 +76,23 @@ app.get("/course/today", async (req, res) => {
   try {
     //const currentDate = new Date().toISOString().slice(0, 10); // Datum im YYYY-MM-DD Format
     //console.log(currentDate);
-    const query =
-      "select start_time, start_date, end_time, end_date, name as event_name, lecturer, teaching_semester, room, comment \
-        from timetable t \
-          JOIN courses c ON t.course_id = c.id \
-        WHERE t.start_date = current_date;";
-    //const data = await pool.query(query, [currentDate]);
-    const data = await pool.query(query);
+    const query = `
+    SELECT start_time,
+       start_date,
+       end_time,
+       end_date,
+       c.name          AS event_name,
+       c.lecturer,
+       c.teaching_semester,
+       c.room,
+       c.extended_info AS comment
+FROM appointments a
+         JOIN courses c ON a.course_id = c.id
+WHERE a.start_date = current_date
+ORDER BY start_time, c.name;
+        `;
+    //const data = await app_db.query(query, [currentDate]);
+    const data = await app_db.query(query);
 
     res.json(data.rows);
   } catch (err) {
@@ -84,9 +101,11 @@ app.get("/course/today", async (req, res) => {
   }
 });
 
+app.post("/createInstance", syncAppointmentsRoute);
+
 app.get("/user", authMiddleware, async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM users WHERE id = $1", [
+    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [
       req.session.userId,
     ]);
 

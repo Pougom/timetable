@@ -3,15 +3,22 @@ import fs from "fs";
 
 const { Pool } = pg;
 
-const pool = new Pool({
+const app_db = new Pool({
   user: process.env.DB_APP_USER,
   host: process.env.DB_APP_HOST,
   database: process.env.DB_APP_NAME,
   password: process.env.DB_APP_PASS,
   port: process.env.DB_APP_PORT,
 });
+const splan_db = new Pool({
+  user: process.env.DB_SPLAN_USER,
+  host: process.env.DB_SPLAN_HOST,
+  database: process.env.DB_SPLAN_NAME,
+  password: process.env.DB_SPLAN_PASS,
+  port: process.env.DB_SPLAN_PORT,
+});
 
-export default pool;
+export { app_db, splan_db };
 
 /**
  * Execute a SQL file
@@ -20,7 +27,7 @@ export default pool;
  */
 async function executeSqlFile(filePath) {
   const migrationSQL = fs.readFileSync(filePath, "utf-8");
-  const res = await pool.query(migrationSQL);
+  const res = await app_db.query(migrationSQL);
   return res;
 }
 
@@ -31,7 +38,7 @@ async function executeSqlFile(filePath) {
  */
 async function tableHasData(tableName) {
   try {
-    const res = await pool.query(`SELECT COUNT(*) FROM ${tableName}`);
+    const res = await app_db.query(`SELECT COUNT(*) FROM ${tableName}`);
     return res.rows[0].count > 0;
   } catch (err) {
     console.error(`Error checking data in table ${tableName}:`, err);
@@ -41,14 +48,9 @@ async function tableHasData(tableName) {
 
 async function initTables() {
   try {
-    const res = await executeSqlFile("db/app_db-tables.init.sql");
-    if (res.command === "CREATE") {
-      console.log("Tables initialized.");
-      return true;
-    } else {
-      console.log("Tables already exist. Skipping table initialization.");
-      return false;
-    }
+    await executeSqlFile("db/app_db-tables.init.sql");
+    console.log("Table initialisation executed.");
+    return true;
   } catch (err) {
     throw new Error("Error initializing tables:", err);
   }
@@ -56,7 +58,7 @@ async function initTables() {
 
 async function initData() {
   try {
-    const tablesToCheck = ["courses", "timetable", "users"];
+    const tablesToCheck = ["courses", "appointments", "users"];
     let tablesHaveData = false;
 
     for (const table of tablesToCheck) {
@@ -69,9 +71,6 @@ async function initData() {
     if (!tablesHaveData) {
       await executeSqlFile("db/app_db-data.init.sql");
       console.log("Default Data initialized");
-
-      await executeSqlFile("db/app_db-test.init.sql");
-      console.log("Test Data initialized");
     } else {
       console.log("Tables already contain data. Skipping data initialization.");
     }
