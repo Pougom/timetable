@@ -1,12 +1,48 @@
 # RASPBERRY PI Anzeige
 
-Opening our Project Hosted under https://foyeranzeige.swt.w-hs.de/
+## System Information
+- **Hostname:** foyer-anzeige
+- **User:** daily
+- **Model:** Raspberry 4 Model B Rev 1.5
+- **OS:** Raspberry Pi OS [Debian GNU/Linux 12 (Bookworm)]
 
-USING [FullPageOS](https://github.com/guysoft/FullPageOS)
+## Features
+- **Autostart:** Chromium and [http://anzeige2.swt.w-hs.de/](http://anzeige2.swt.w-hs.de/)
+- **Ports:** Not locked
+- **SSH:** Activated for the user `daily`
 
-## How to use it?
+## Kiosk Mode Setup
 
-1. Unzip the image and install it to an SD card `like any other Raspberry Pi image <https://www.raspberrypi.org/documentation/installation/installing-images/README.md>`_
-2. Configure your WiFi by editing ``fullpageos-wpa-supplicant.txt`` on the first partition of the flashed card when using it like a flash drive
-3. Boot the Pi from the SD card
-4. Log into your Pi via SSH (it is located at ``fullpageos.local`` `if your computer supports bonjour <https://learn.adafruit.com/bonjour-zeroconf-networking-for-windows-and-linux/overview>`_ or the IP address assigned by your router), default username is "pi", default password is "raspberry" and change the password using the ``passwd`` command. Consider also changing the vnc password as well by `x11vnc -storepasswd`.
+### Using `raspi-config`
+1. Run `sudo raspi-config`
+2. Navigate to `System Options > Boot / Auto Login > B4 Desktop Autologin Desktop GUI`
+
+### Autostart Configuration
+1. Edit the Wayfire configuration file:
+    ```sh
+    sudo nano ~/.config/wayfire.ini
+    ```
+2. Add the following section:
+    ```ini
+    [autostart]
+    panel = wfrespawn wf-panel-pi
+    background = wfrespawn pcmanfm --desktop --profile LXDE-pi
+    xdg-autostart = lxsession-xdg-autostart
+    chromium = chromium-browser http://anzeige2.swt.w-hs.de/ --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platform=wayland --enable-features=OverlayScrollbar --start-maximized
+    screensaver = false
+    dpms = false
+    ```
+
+### Chromium Browser Flags
+- `--noerrdialogs`
+    - Suppresses error messages.
+- `--disable-infobars`
+    - Disables notification infobars.
+- `--no-first-run`
+    - Skips the first-run setup experience that typically appears when launching for the first time.
+- `--ozone-platform=wayland`
+    - Uses a Wayland-compatible Ozone platform.
+- `--enable-features=OverlayScrollbar`
+    - Scrollbars appear only when necessary and overlay content instead of using a dedicated scroll gutter.
+- `--start-maximized`
+    - Starts the browser in maximized fullscreen mode.
