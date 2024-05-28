@@ -3,22 +3,18 @@ import session from "express-session";
 import pkg from "connect-pg-simple";
 import cors from "cors";
 
-import { app_db, initDB } from "./src/db.js";
+import { app_db } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
-import syncAppointmentsRoute, { syncAppointments } from "./src/syncAppointments.js";
+import syncAppointmentsRoute from "./src/syncAppointments.js";
+import init from "./src/init.js";
 
 const pgSession = pkg(session);
 
 const app = express();
+export { app };
 
-// Initialisierung
-await initDB();
-try {
-  await syncAppointments();
-  console.log("Termine erfolgreich geladen.");
-} catch(err){
-  console.error("Fehler beim Laden der Termine", err);
-}
+// Initialisation
+await init();
 
 app.set("port", 8081);
 
