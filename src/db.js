@@ -22,13 +22,19 @@ export { app_db, splan_db };
 
 /**
  * Execute a SQL file
- * @param {string} filePath
+ * @param {pg.Pool} pg_pool pool to execute the SQL file
+ * @param {string} filePath is the path to the SQL file
  * @returns {Promise<pg.QueryResult>} The result of the query
+ * @throws {Error} If the file could not be read or the query could not be executed
  */
-async function executeSqlFile(filePath) {
-  const migrationSQL = fs.readFileSync(filePath, "utf-8");
-  const res = await app_db.query(migrationSQL);
-  return res;
+export async function executeSqlFile(pg_pool, filePath) {
+  try {
+    const migrationSQL = fs.readFileSync(filePath, "utf-8");
+    const res = await pg_pool.query(migrationSQL);
+    return res;
+  } catch (err) {
+    throw new Error(`Error executing "${filePath}" file:`, err);
+  }
 }
 
 /**
@@ -36,54 +42,12 @@ async function executeSqlFile(filePath) {
  * @param {string} tableName that will be checked
  * @returns {Promise<boolean>} True if the table has data, false otherwise
  */
-async function tableHasData(tableName) {
+export async function tableHasData(tableName) {
   try {
     const res = await app_db.query(`SELECT COUNT(*) FROM ${tableName}`);
     return res.rows[0].count > 0;
   } catch (err) {
     console.error(`Error checking data in table ${tableName}:`, err);
     return false;
-  }
-}
-
-async function initTables() {
-  try {
-    await executeSqlFile("db/app_db-tables.init.sql");
-    console.log("Table initialisation executed.");
-    return true;
-  } catch (err) {
-    throw new Error("Error initializing tables:", err);
-  }
-}
-
-async function initData() {
-  try {
-    const tablesToCheck = ["courses", "appointments", "users"];
-    let tablesHaveData = false;
-
-    for (const table of tablesToCheck) {
-      if (await tableHasData(table)) {
-        tablesHaveData = true;
-        break;
-      }
-    }
-
-    if (!tablesHaveData) {
-      await executeSqlFile("db/app_db-data.init.sql");
-      console.log("Default Data initialized");
-    } else {
-      console.log("Tables already contain data. Skipping data initialization.");
-    }
-  } catch (err) {
-    throw new Error("Error initializing Data:", err);
-  }
-}
-
-export async function initDB() {
-  try {
-    await initTables();
-    await initData();
-  } catch (err) {
-    console.error(err);
   }
 }

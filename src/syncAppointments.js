@@ -111,9 +111,9 @@ GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_n
 export default async function syncAppointmentsRoute(req, res) {
   try {
     syncAppointments();
-    res.json({ message: "Termine erfolgreich erstellt" });
+    res.json({ message: "Termine erfolgreich geladen." });
   } catch (err) {
-    console.error("Error executing query", err.stack);
+    console.error("Error executing query", err.message || err);
     res.status(500).json({ message: "Server error", error: err });
   }
 }
