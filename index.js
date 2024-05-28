@@ -13,6 +13,7 @@ const app = express();
 
 // Initialisierung
 initDB();
+createAppontmentInstans();
 
 app.set("port", 8081);
 
