@@ -9,7 +9,7 @@ services:
       - BACKEND_HOST=BACKEND
       - BACKEND_PORT=8081
     ports:
-      - "${WEB_EXTERNAL_PORT}:80"
+      - "${WEB_HTTP_PORT}:80"
     depends_on:
       - backend
 
@@ -22,6 +22,10 @@ services:
       - env_vars/.env_smtp
     environment:
       - TZ=Europe/Berlin
+    # NETWORKS ONLY NEEDED BECAUSE OF SELF HOSTED SPLAN DB
+    networks:
+      - default
+      - splan_db_default
     depends_on:
       - app_db
       
@@ -37,3 +41,7 @@ services:
 
 volumes:
   app_db-data:
+
+networks:
+  splan_db_default:
+    external: true
