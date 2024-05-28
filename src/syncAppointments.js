@@ -1,6 +1,7 @@
 import { app_db, splan_db } from "./db.js";
 
 export async function syncAppointments() {
+  console.log("Syncing appointments...");
   // Clear the Tables
   await app_db.query(`
   DO $$
@@ -106,6 +107,7 @@ GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_n
       end_date.setDate(end_date.getDate() + 7);
     }
   }
+  console.log("Appointments synced.");
 }
 
 export default async function syncAppointmentsRoute(req, res) {

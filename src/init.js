@@ -29,10 +29,7 @@ export default async function init() {
   try {
     await splan_db.connect();
   } catch (err) {
-    console.error(
-      "SPLAN_DB: Fehler beim Verbinden: ",
-      err.message || err
-    );
+    console.error("SPLAN_DB: Fehler beim Verbinden: ", err.message || err);
   }
 
   try {
@@ -40,7 +37,6 @@ export default async function init() {
     await initDefaults();
 
     await syncAppointments();
-    console.log("Termine erfolgreich geladen");
   } catch (err) {
     console.error(
       "Fehler beim initialisieren der Datenbanken: ",
@@ -52,6 +48,7 @@ export default async function init() {
 async function initTables() {
   try {
     await executeSqlFile(app_db, "db/app_db-tables.init.sql");
+    console.log("APP_DB: Tables initialized if not exists.");
   } catch (err) {
     console.error("APP_DB: Error initializing tables:", err);
   }
@@ -70,10 +67,10 @@ async function initDefaults() {
     }
 
     if (!tablesHaveData) {
-      await executeSqlFile("db/app_db-data.init.sql");
+      await executeSqlFile(app_db, "db/app_db-data.init.sql");
       console.log("APP_DB: Default Data initialized.");
     } else {
-      console.log("APP_DB: Skipping data initialization.");
+      console.log("APP_DB: Skipping defaults initialization.");
     }
   } catch (err) {
     throw new Error("APP_DB: Error initializing Defaults:", err);
