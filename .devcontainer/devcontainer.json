@@ -17,7 +17,8 @@
         "ms-azuretools.vscode-docker",
         "bradlc.vscode-tailwindcss",
         "antfu.vite",
-        "esbenp.prettier-vscode"
+        "esbenp.prettier-vscode",
+        "million.million-lint"
       ],
       "settings": {
         // General settings
@@ -28,6 +29,9 @@
         "autoStart": false,
         "browserType": "system",
         "devCommand": "npm run dev"
+      },
+      "millionLint": {
+        "showWelcomeMessage": false,
       }
     }
   },
