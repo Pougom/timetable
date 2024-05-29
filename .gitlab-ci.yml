@@ -10,6 +10,7 @@ workflow:
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
 
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 variables:
@@ -53,35 +54,7 @@ cache:
   script:
     - npm install
 
-"Build Docker Image":
-  stage: build
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - when: always
-  image: $CI_DOCKER_CLI_IMAGE
-  services:
-    - name: $CI_DOCKER_DIND_IMAGE
-      alias: docker
-  script:
-    - docker buildx create --use
-    - docker buildx build
-      --platform linux/amd64,linux/arm64/v8
-      .
-
-## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
-
-## Release Stage
-"Build & Push Docker Image":
-  stage: release
-  rules:
-    - if: $CI_COMMIT_TAG
+.build_image:
   image: $CI_DOCKER_CLI_IMAGE
   services:
     - name: $CI_DOCKER_DIND_IMAGE
@@ -92,9 +65,44 @@ cache:
     - docker buildx create --use
     - docker buildx build
       --platform linux/amd64,linux/arm64/v8
-      --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+      --tag ${IMAGE_TAG}
       --push
       .
+
+"Build & Push Test Image":
+  extends: .build_image
+  stage: build
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: always
+  variables:
+    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+
+## Container Scanning Stage
+container_scanning:
+  stage: test
+  dependencies:
+    - "Build & Push Test Image"
+  variables:
+    CS_IMAGE: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+
+## Tests
+#"Test Application":
+#  <<: *non-release
+#  stage: test
+#  image: $CI_NODE_IMAGE
+#  script:
+#    - echo "npm run test"
+
+## Release Stage
+"Build & Push Release Image":
+  extends: .build_image
+  stage: release
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
 
 ## Deploy Stage
 .prepare_ssh_key:
@@ -159,7 +167,6 @@ cache:
     SSH_IP: $PROD_SSH_IP
     SSH_USER: $PROD_SSH_USER
     SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
-
 
 ### Cleanup Environment
 .stop-template:
