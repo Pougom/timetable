@@ -1,1 +1,1 @@
-# WHS Timetable Docker
+# WHS Timetable Environment
