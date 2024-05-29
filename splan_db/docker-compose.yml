@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  splan_db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - splan_db_data:/var/lib/postgresql/data
+      - ./splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
+    ports:
+      - '5433:5432'
+
+volumes:
+  splan_db_data:
+

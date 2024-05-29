@@ -1,0 +1,37 @@
+{
+    email {$CADDY_EMAIL}
+}
+
+(adminer_auth) {
+    basicauth {
+            {$ADMINER_LOGIN_USER} {$ADMINER_LOGIN_PASS}
+    }
+}
+
+anzeige2.swt.w-hs.de {
+    encode gzip
+
+    handle /adminer {
+        import adminer_auth
+ 
+        reverse_proxy whs-timetable-production-adminer-1:8080
+    }
+
+    handle {
+        reverse_proxy whs-timetable-production-frontend-1
+    }
+}
+
+anzeige2.swt.w-hs.de:8080 {
+    encode gzip
+
+    handle /adminer {
+        import adminer_auth        
+
+        reverse_proxy whs-timetable-staging-adminer-1:8080
+    }
+
+    handle {
+        reverse_proxy whs-timetable-staging-frontend-1
+    }
+}
