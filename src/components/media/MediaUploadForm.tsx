@@ -1,18 +1,7 @@
-import {
-  useState,
-  BaseSyntheticEvent,
-  FormEvent,
-  ChangeEvent,
-  useEffect,
-} from "react";
+import { useState, BaseSyntheticEvent, FormEvent, ChangeEvent, useEffect } from "react";
 import axios from "axios";
 
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import FormControl from "@mui/material/FormControl";
-import NativeSelect from "@mui/material/NativeSelect";
-import TextField from "@mui/material/TextField";
-import { Button } from "@mui/material";
+import { Button, TextField, NativeSelect, FormControl, InputLabel, Box } from "@mui/material";
 
 import UploadFile from "../input/UploadFile";
 import MediaPreview from "./MediaPreview";
@@ -55,9 +44,7 @@ export default function UploadMediaForm() {
   };
 
   useEffect(() => {
-    const option = displayOptions[
-      displayOption as keyof typeof displayOptions
-    ] as DisplayOption;
+    const option = displayOptions[displayOption as keyof typeof displayOptions] as DisplayOption;
 
     if (option) {
       setMediaWidth(option.width);
@@ -70,10 +57,7 @@ export default function UploadMediaForm() {
 
   return (
     <div className="space-y-10 w-full flex flex-col">
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col space-y-5 justify-center"
-      >
+      <form onSubmit={handleSubmit} className="flex flex-col space-y-5 justify-center">
         <UploadFile
           onChange={(e: BaseSyntheticEvent) => {
             if (e.target?.files?.length > 0) {

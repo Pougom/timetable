@@ -39,15 +39,7 @@ export default function MediaPreview({
       />
     );
   } else if (file?.type.startsWith("image")) {
-    return (
-      <img
-        src={preview}
-        alt="Preview"
-        className="w-full h-full object-cover"
-        width={width}
-        height={height}
-      />
-    );
+    return <img src={preview} alt="Preview" className="w-full h-full object-cover" width={width} height={height} />;
   } else {
     return <p>Unsupported file type</p>;
   }

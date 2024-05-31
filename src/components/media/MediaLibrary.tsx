@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import FormControl from "@mui/material/FormControl";
-import NativeSelect from "@mui/material/NativeSelect";
+import { Button, Box, InputLabel, FormControl, NativeSelect } from "@mui/material";
 
 import LoadingPage from "../../pages/LoadingPage";
 import MediaPreview from "./MediaPreview";
+import { fetchMedia, fetchMediaList } from "../../services/media";
 import Media from "./Media";
-import { Button } from "@mui/material";
 
 export default function MediaLibrary() {
   const [mediaList, setMediaList] = useState<Media[] | null>(null);
@@ -17,44 +14,20 @@ export default function MediaLibrary() {
   const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
-    const fetchMediaList = async () => {
-      try {
-        const res = await axios.get("/api/media");
-        setMediaList(res.data);
-      } catch (error) {
-        console.error("Error fetching media list:", error);
-      }
-    };
-
-    fetchMediaList();
+    fetchMediaList().then((mediaList) => {
+      setMediaList(mediaList);
+    });
   }, []);
 
   useEffect(() => {
-    const fetchMedia = async () => {
-      if (selectedMediaId === -1 || !mediaList) return;
-
-      if (selectedMediaId) {
-        const media = mediaList.find((m) => m.id === selectedMediaId) as Media;
-        try {
-          const res = await axios.get(`/api/media/${media.id}`, {
-            responseType: "blob",
-          });
-          const file = new File([res.data], media.file_name, {
-            type: res.data.type,
-          });
-          setFile(file);
-        } catch (error) {
-          console.error("Error fetching media:", error);
-        }
-      }
-    };
-
-    if (selectedMediaId === -1 || !mediaList) {
+    if (selectedMediaId === -1) {
       setFile(null);
       return;
     }
 
-    fetchMedia();
+    fetchMedia(selectedMediaId).then((media) => {
+      if (media) setFile(media);
+    });
   }, [selectedMediaId]);
 
   async function handleDelete() {
@@ -76,10 +49,6 @@ export default function MediaLibrary() {
     return <LoadingPage />;
   }
 
-  function handleChange(e) {
-    setSelectedMediaId(Number(e.target.value));
-  }
-
   return (
     <div className="space-y-5">
       <div className="flex space-x-5">
@@ -94,7 +63,7 @@ export default function MediaLibrary() {
                 id: "uncontrolled-native",
               }}
               value={selectedMediaId}
-              onChange={handleChange}
+              onChange={(e) => setSelectedMediaId(Number(e.target.value))}
             >
               <option value={-1}>None</option>
               {mediaList.map((media) => (
