@@ -6,7 +6,7 @@ import transporter from "./mail.js";
 import {
   checkEmail,
   checkPassword,
-  checkUsername,
+  checkName,
 } from "./utils/validation.js";
 
 export async function login(req, res) {
@@ -59,8 +59,8 @@ export async function register(req, res) {
       return res.status(400).send(checkEmail(email));
     } else if (checkPassword(password)) {
       return res.status(400).send(checkPassword(password));
-    } else if (checkUsername(username)) {
-      return res.status(400).send(checkUsername(username));
+    } else if (checkName(username)) {
+      return res.status(400).send(checkName(username));
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);

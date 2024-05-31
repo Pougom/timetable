@@ -29,16 +29,16 @@ export function checkPassword(password) {
 }
 
 /**
- * Function that checks if the username is acceptable
- * @param username string that will be checked
+ * Function that checks if the name is acceptable
+ * @param name string that will be checked
  * @returns an empty string if the username is valid, otherwise a string with an error message
  */
-export function checkUsername(username) {
-  if (username.length < 3) {
+export function checkName(name) {
+  if (name.length < 3) {
     return "Minimum 3 characters required!";
-  } else if (username.length > 99) {
+  } else if (name.length > 99) {
     return "Maximum 99 characters!";
-  } else if (!asciiFormat.test(username)) {
+  } else if (!asciiFormat.test(name)) {
     return "Only ASCII characters allowed!";
   }
   return undefined;
