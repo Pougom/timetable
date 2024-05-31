@@ -8,6 +8,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Layout from "./pages/settings/SettingsLayout";
 import Allgemein from "./pages/settings/Allgemein";
 import Users from "./pages/settings/Users";
+import Media from "./pages/settings/Media";
 import DarkModeProvider from "./context/DarkModeProvider";
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
           >
             <Route index element={<Allgemein />} />
             <Route path="users" element={<Users />} />
+            <Route path="media" element={<Media />} />
           </Route>
           <Route path="*" element={<NoPage />} />
         </Routes>
