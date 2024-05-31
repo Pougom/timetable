@@ -64,9 +64,9 @@ export function mediaRoutes(app) {
       }
 
       const media = result.rows[0];
-      res.setHeader("Content-Type", media.file_type);
-      res.setHeader("Content-Disposition", `attachment; filename=${media.file_name}`);
-      res.setHeader("File-Name", media.file_name);
+      res.setHeader("content-type", media.file_type);
+      res.setHeader("content-disposition", `attachment; filename=${media.file_name}`);
+      res.setHeader("file-name", media.file_name);
       res.send(media.file_data);
     } catch (error) {
       console.error("Error fetching media:", error);
