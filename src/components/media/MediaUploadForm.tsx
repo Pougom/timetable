@@ -6,6 +6,7 @@ import { Button, TextField, NativeSelect, FormControl, InputLabel, Box } from "@
 import UploadFile from "../input/UploadFile";
 import MediaPreview from "./MediaPreview";
 import displayOptions, { DisplayOption } from "./displayOptions";
+import { AxiosError } from "axios";
 
 export default function UploadMediaForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -39,7 +40,11 @@ export default function UploadMediaForm() {
       window.location.reload();
     } catch (error) {
       console.error("Error uploading file:", error);
-      alert(error?.response?.data?.message || "Error uploading file");
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError;
+        const data = axiosError.response?.data as { message?: string };
+        alert(data?.message || "Error uploading file");
+      }
     }
   };
 

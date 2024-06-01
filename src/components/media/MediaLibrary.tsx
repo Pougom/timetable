@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 import { Button, Box, InputLabel, FormControl, NativeSelect } from "@mui/material";
 
@@ -41,7 +41,11 @@ export default function MediaLibrary() {
       setSelectedMediaId(-1);
     } catch (error) {
       console.error("Error deleting media:", error);
-      alert(error?.response?.data?.message || "Error deleting media");
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError;
+        const data = axiosError.response?.data as { message?: string };
+        alert(data?.message || "Error deleting media");
+      }
     }
   }
 

@@ -5,7 +5,7 @@ export default function MediaPreview({
   width,
   height,
 }: {
-  file: File;
+  file?: File;
   width?: string | number;
   height?: string | number;
 }) {
