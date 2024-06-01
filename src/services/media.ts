@@ -1,9 +1,19 @@
 import axios from "axios";
 
-export async function fetchMedia(id: number): Promise<File | null> {
-  if (id === -1 || !id) return null;
+import Media from "../components/media/Media";
 
-  if (id) {
+export async function fetchMediaList(): Promise<Media[]> {
+  try {
+    const res = await axios.get("/api/media");
+    return res.data;
+  } catch (error) {
+    console.error("Error fetching media list:", error);
+    throw error;
+  }
+}
+
+export async function fetchMedia(id: number): Promise<File> {
+  if (id || id !== -1) {
     try {
       const res = await axios.get(`/api/media/${id}`, {
         responseType: "blob",
@@ -14,16 +24,9 @@ export async function fetchMedia(id: number): Promise<File | null> {
       return file;
     } catch (error) {
       console.error("Error fetching media:", error);
+      throw error;
     }
-  }
-  return null;
-}
-
-export async function fetchMediaList() {
-  try {
-    const res = await axios.get("/api/media");
-    return res.data;
-  } catch (error) {
-    console.error("Error fetching media list:", error);
+  } else {
+    throw new Error("Invalid media ID");
   }
 }
