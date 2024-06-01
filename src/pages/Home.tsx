@@ -9,9 +9,33 @@ import MediaPreview from "../components/media/MediaPreview";
 
 export default function Home() {
   const [mediaList, setMediaList] = useState<Media[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [selectedMediaIdBottom, setSelectedMediaIdBottom] = useState(-1);
   const [selectedMediaIdRight, setSelectedMediaIdRight] = useState(-1);
-  const [isLoading, setIsLoading] = useState(true); // New state for loading
+
+  async function loadMediaList() {
+    const mediaList = await fetchMediaList();
+    setMediaList(mediaList);
+
+    setLoading(false);
+
+    loadMedia();
+  }
+
+  async function loadMedia() {
+    if (mediaList) {
+      const list = [...mediaList]; // Create a copy of the mediaList
+      for (const media of list) {
+        if (!media.file) {
+          const fileData = await fetchMedia(media.id);
+          if (fileData) {
+            media.file = fileData;
+          }
+        }
+      }
+      setMediaList(list);
+    }
+  }
 
   function findNextIndex(displayOption: string, currentIndex: number) {
     if (!mediaList) return -1;
@@ -19,45 +43,31 @@ export default function Home() {
     const nextIndex = mediaList.findIndex(
       (media, index) => index > currentIndex && media.display_option === displayOption
     );
-    if (nextIndex == -1) {
+    if (nextIndex === -1) {
       return mediaList.findIndex((media) => media.display_option === displayOption);
     } else {
       return nextIndex;
     }
   }
 
+  function selectNextMediaId() {
+    setSelectedMediaIdBottom((prevIndex) => findNextIndex("bottom", prevIndex));
+    setSelectedMediaIdRight((prevIndex) => findNextIndex("right", prevIndex));
+  }
+
   useEffect(() => {
-    const loadMediaList = async () => {
-      const mediaList = await fetchMediaList();
-      setMediaList(mediaList);
-      setIsLoading(false); // Set loading to false once mediaList is loaded
-    };
+    // Init Media List
     loadMediaList();
 
-    const interval = setInterval(() => {
-      setSelectedMediaIdBottom(findNextIndex("bottom", selectedMediaIdBottom));
-      setSelectedMediaIdRight(findNextIndex("right", selectedMediaIdRight));
-    }, 10000);
-    clearInterval(interval);
+    // Set Interval for Media Change
+    const interval = setInterval(selectNextMediaId, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    async function loadMedia() {
-      if (mediaList && !isLoading) {
-        const list = [...mediaList]; // Create a copy of the mediaList
-        for (const media of list) {
-          if (!media.file) {
-            const fileData = await fetchMedia(media.id);
-            if (fileData) {
-              media.file = fileData;
-            }
-          }
-        }
-        setMediaList(list);
-      }
-    }
-    loadMedia();
-  }, [isLoading]); // Depend on isLoading instead of mediaList
+    // Initial Selection
+    if (!loading) selectNextMediaId();
+  }, [loading]);
 
   return (
     <>
