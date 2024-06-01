@@ -33,7 +33,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 // Polling interval in milliseconds for newer data
-const pollingInterval = 10000;
+const pollingInterval = 1000 * 60 * 5; // 5 minutes
 
 export default function Timetable() {
   const [timetableData, setTimetableData] = useState<TimetableData[]>();
