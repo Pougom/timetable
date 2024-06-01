@@ -1,8 +1,64 @@
+import { useEffect, useState } from "react";
+
 import TimeIndicator from "../components/text/TimeIndicator";
 import Latency from "../components/text/Latency";
 import Timetable from "../components/timetable/Timetable";
+import Media from "../components/media/Media";
+import { fetchMedia, fetchMediaList } from "../services/media";
+import MediaPreview from "../components/media/MediaPreview";
 
 export default function Home() {
+  const [mediaList, setMediaList] = useState<Media[] | null>(null);
+  const [selectedMediaIdBottom, setSelectedMediaIdBottom] = useState(-1);
+  const [selectedMediaIdRight, setSelectedMediaIdRight] = useState(-1);
+  const [isLoading, setIsLoading] = useState(true); // New state for loading
+
+  function findNextIndex(displayOption: string, currentIndex: number) {
+    if (!mediaList) return -1;
+
+    const nextIndex = mediaList.findIndex(
+      (media, index) => index > currentIndex && media.display_option === displayOption
+    );
+    if (nextIndex == -1) {
+      return mediaList.findIndex((media) => media.display_option === displayOption);
+    } else {
+      return nextIndex;
+    }
+  }
+
+  useEffect(() => {
+    const loadMediaList = async () => {
+      const mediaList = await fetchMediaList();
+      setMediaList(mediaList);
+      setIsLoading(false); // Set loading to false once mediaList is loaded
+    };
+    loadMediaList();
+
+    const interval = setInterval(() => {
+      setSelectedMediaIdBottom(findNextIndex("bottom", selectedMediaIdBottom));
+      setSelectedMediaIdRight(findNextIndex("right", selectedMediaIdRight));
+    }, 10000);
+    clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    async function loadMedia() {
+      if (mediaList && !isLoading) {
+        const list = [...mediaList]; // Create a copy of the mediaList
+        for (const media of list) {
+          if (!media.file) {
+            const fileData = await fetchMedia(media.id);
+            if (fileData) {
+              media.file = fileData;
+            }
+          }
+        }
+        setMediaList(list);
+      }
+    }
+    loadMedia();
+  }, [isLoading]); // Depend on isLoading instead of mediaList
+
   return (
     <>
       <div className="absolute right-1 bottom-1 text-gray-500">
@@ -20,27 +76,19 @@ export default function Home() {
               </p>
             </div>
             <div className="hidden sm:flex grow h-auto w-full xl:w-auto xl:h-full items-center">
-              <img
-                src="/images/whs-logo.png"
-                alt="Image from URL"
-                className="w-full"
-              />
+              <img src="/images/whs-logo.png" alt="WHS-LOGO" className="w-full" />
             </div>
           </div>
           <div className="flex xl:items-center w-full">
             <div className="hidden xl:flex w-full">
-              <img
-                src="/images/asta-hz.png"
-                alt="Image from URL"
-                className="w-full"
-              />
+              {selectedMediaIdRight !== -1 && mediaList?.[0]?.file && (
+                <MediaPreview file={mediaList?.[selectedMediaIdRight]?.file} />
+              )}
             </div>
             <div className="xl:hidden sm:flex-col w-full">
-              <img
-                src="/images/asta-vk.png"
-                alt="Image from URL"
-                className="w-full"
-              />
+              {selectedMediaIdBottom !== -1 && mediaList?.[0]?.file && (
+                <MediaPreview file={mediaList?.[selectedMediaIdBottom]?.file} />
+              )}
             </div>
           </div>
         </div>
