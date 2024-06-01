@@ -94,7 +94,9 @@ export default function UploadMediaForm() {
                 onChange={(e) => setDisplayOption(e.target.value)}
               >
                 {Object.values(displayOptions).map((option: DisplayOption) => (
-                  <option value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </NativeSelect>
             </FormControl>

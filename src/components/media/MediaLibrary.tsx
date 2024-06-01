@@ -67,7 +67,7 @@ export default function MediaLibrary() {
             >
               <option value={-1}>None</option>
               {mediaList.map((media) => (
-                <option value={media.id}>
+                <option key={media.id} value={media.id}>
                   {media.name} - {media.display_option}
                 </option>
               ))}
