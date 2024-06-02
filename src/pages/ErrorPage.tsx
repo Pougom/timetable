@@ -2,7 +2,7 @@ import { Button } from "@mui/material";
 import { useRouteError } from "react-router-dom";
 
 export default function ErrorPage({ resetErrorBoundary }: { resetErrorBoundary: () => void }) {
-  const error = useRouteError();
+  const error = useRouteError() as Error;
   console.error("Global Error: ", error);
 
   return (
