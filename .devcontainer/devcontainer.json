@@ -23,10 +23,13 @@
       "settings": {
         // General settings
         "files.eol": "\n",
-        "editor.codeActionsOnSave": {
-          "source.organizeImports": true,
-          "source.prettier.forceFormatDocument": true,
-          "source.fixAll.eslint": true
+        "editor": {
+          "codeActionsOnSave": {
+            "source.organizeImports": true,
+            "source.fixAll.eslint": true
+          },
+          "defaultFormatter": "esbenp.prettier-vscode",
+          "formatOnSave": true
         }
       },
       "vite": {
