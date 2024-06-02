@@ -1,28 +1,30 @@
-import { Outlet } from "react-router-dom";
+import { useState } from "react";
+import { Outlet, Link } from "react-router-dom";
 
-import { styled, useTheme, Theme, CSSObject } from "@mui/material/styles";
+import { colors } from "@mui/material";
 import Box from "@mui/material/Box";
+import { styled, useTheme, Theme, CSSObject } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 import CssBaseline from "@mui/material/CssBaseline";
-import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
+import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
+
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ListItem from "@mui/material/ListItem";
-import { Link } from "react-router-dom";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { useState } from "react";
+
 import LogoutButton from "../../components/button/LogoutButton";
 import Username from "../../components/text/Username";
-import { colors } from "@mui/material";
 
 const drawerWidth = 240;
 
@@ -99,6 +101,7 @@ const Drawer = styled(MuiDrawer, {
 const navListItems = [
   { name: "Allgemein", path: "/settings", icon: SettingsIcon },
   { name: "Users", path: "/settings/users", icon: AccountCircleIcon },
+  { name: "Media", path: "/settings/media", icon: AddPhotoAlternateIcon },
 ] as { name: string; path: string; icon: React.ElementType }[];
 
 export default function MiniDrawer() {
@@ -114,7 +117,7 @@ export default function MiniDrawer() {
   };
 
   return (
-    <Box sx={{ display: "flex", height: "100%" }}>
+    <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <CssBaseline />
       <AppBar position="fixed" open={open}>
         <Toolbar>
@@ -184,7 +187,10 @@ export default function MiniDrawer() {
           ))}
         </List>
       </Drawer>
-      <Box component="main" sx={{ width: "100%", height: "100%" }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, overflowY: "auto", overflowX: "hidden", p: 3 }}
+      >
         <DrawerHeader />
         <Outlet />
       </Box>

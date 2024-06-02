@@ -1,8 +1,7 @@
-import { useEffect, useState, ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import CircularProgress from '@mui/material/CircularProgress';
-
+import LoadingPage from "../pages/LoadingPage";
 import { checkAuth } from "../services/auth";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,11 +24,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, navigate]);
 
   if (isAuthenticated === null) {
-    return (
-      <div className="h-full flex items-center justify-center">
-          <CircularProgress color="secondary"  />
-      </div>
-    );
+    return <LoadingPage />;
   }
 
   if (!isAuthenticated) {
