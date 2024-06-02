@@ -7,11 +7,11 @@ import { app_db } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
 import syncAppointmentsRoute from "./src/syncAppointments.js";
 import init from "./src/init.js";
+import { mediaRoutes } from "./src/media.js";
 
 const pgSession = pkg(session);
 
 const app = express();
-export { app };
 
 // Initialisation
 await init();
@@ -25,7 +25,7 @@ app.use(express.json({ limit: "2mb" }));
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
   })
 );
 
@@ -43,7 +43,7 @@ app.use(
 );
 
 // Middleware zum Schutz geschützter Routen
-function authMiddleware(req, res, next) {
+export function authMiddleware(req, res, next) {
   if (req.session.userId) {
     next();
   } else {
@@ -93,7 +93,7 @@ ORDER BY start_time, c.name;
     res.json(data.rows);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Server error");
+    res.status(500).json({ message: "Server error" });
   }
 });
 
@@ -114,6 +114,8 @@ app.get("/user", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
+
+mediaRoutes(app);
 
 app.listen(app.get("port"), () => {
   console.log(`Server running on port http://localhost:${app.get("port")}`);
