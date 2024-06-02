@@ -22,7 +22,12 @@
       ],
       "settings": {
         // General settings
-        "files.eol": "\n"
+        "files.eol": "\n",
+        "editor.codeActionsOnSave": {
+          "source.organizeImports": true,
+          "source.prettier.forceFormatDocument": true,
+          "source.fixAll.eslint": true
+        }
       },
       "vite": {
         "port": 8080,
@@ -31,7 +36,7 @@
         "devCommand": "npm run dev"
       },
       "millionLint": {
-        "showWelcomeMessage": false,
+        "showWelcomeMessage": false
       }
     }
   },
