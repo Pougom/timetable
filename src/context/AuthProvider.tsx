@@ -1,12 +1,18 @@
-import { ReactNode, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 import LoadingPage from "../pages/LoadingPage";
 import { checkAuth } from "../services/auth";
 
+interface AuthContextType {
+  isAuthenticated: boolean | null;
+}
+
+const AuthContext = createContext<AuthContextType>({ isAuthenticated: null });
+
+export const useAuth = () => useContext(AuthContext);
+
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const authenticate = async () => {
@@ -17,19 +23,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     authenticate();
   }, []);
 
-  useEffect(() => {
-    if (isAuthenticated === false) {
-      navigate("/login");
-    }
-  }, [isAuthenticated, navigate]);
-
   if (isAuthenticated === null) {
     return <LoadingPage />;
   }
 
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  return <>{children}</>;
+  return <AuthContext.Provider value={{ isAuthenticated }}>{children}</AuthContext.Provider>;
 }

@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import AuthProvider from "./context/AuthProvider";
 import DarkModeProvider from "./context/DarkModeProvider";
+import ProtectedRoute from "./context/ProtectedRoute";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/Home";
 import LoadingPage from "./pages/LoadingPage";
@@ -30,9 +31,9 @@ const router = createBrowserRouter([
       {
         path: "logout",
         element: (
-          <AuthProvider>
+          <ProtectedRoute>
             <Logout />
-          </AuthProvider>
+          </ProtectedRoute>
         ),
       },
       {
@@ -42,9 +43,9 @@ const router = createBrowserRouter([
       {
         path: "settings",
         element: (
-          <AuthProvider>
+          <ProtectedRoute>
             <Layout />
-          </AuthProvider>
+          </ProtectedRoute>
         ),
         children: [
           {
@@ -72,7 +73,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <DarkModeProvider>
-      <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+      <AuthProvider>
+        <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+      </AuthProvider>
     </DarkModeProvider>
   );
 }
