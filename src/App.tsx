@@ -14,62 +14,62 @@ import Media from "./pages/settings/Media";
 import Layout from "./pages/settings/SettingsLayout";
 import Users from "./pages/settings/Users";
 
-export default function App() {
-  const router = createBrowserRouter([
-    {
-      path: "/",
-      errorElement: <ErrorPage resetErrorBoundary={() => (location.href = "/")} />,
-      children: [
-        {
-          index: true,
-          element: <Home />,
-        },
-        {
-          path: "login",
-          Component: Login,
-        },
-        {
-          path: "logout",
-          element: (
-            <AuthProvider>
-              <Logout />
-            </AuthProvider>
-          ),
-        },
-        {
-          path: "reset-password",
-          element: <ResetPassword />,
-        },
-        {
-          path: "settings",
-          element: (
-            <AuthProvider>
-              <Layout />
-            </AuthProvider>
-          ),
-          children: [
-            {
-              index: true,
-              element: <Allgemein />,
-            },
-            {
-              path: "users",
-              element: <Users />,
-            },
-            {
-              path: "media",
-              element: <Media />,
-            },
-          ],
-        },
-        {
-          path: "*",
-          element: <NoPage />,
-        },
-      ],
-    },
-  ]);
+const router = createBrowserRouter([
+  {
+    path: "/",
+    errorElement: <ErrorPage resetErrorBoundary={() => (location.href = "/")} />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "login",
+        Component: Login,
+      },
+      {
+        path: "logout",
+        element: (
+          <AuthProvider>
+            <Logout />
+          </AuthProvider>
+        ),
+      },
+      {
+        path: "reset-password",
+        element: <ResetPassword />,
+      },
+      {
+        path: "settings",
+        element: (
+          <AuthProvider>
+            <Layout />
+          </AuthProvider>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Allgemein />,
+          },
+          {
+            path: "users",
+            element: <Users />,
+          },
+          {
+            path: "media",
+            element: <Media />,
+          },
+        ],
+      },
+      {
+        path: "*",
+        element: <NoPage />,
+      },
+    ],
+  },
+]);
 
+export default function App() {
   return (
     <DarkModeProvider>
       <RouterProvider router={router} fallbackElement={<LoadingPage />} />
