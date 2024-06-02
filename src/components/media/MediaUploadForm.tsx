@@ -1,23 +1,54 @@
-import { useState, BaseSyntheticEvent, FormEvent, ChangeEvent, useEffect } from "react";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
+import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from "react";
 
-import { Button, TextField, NativeSelect, FormControl, InputLabel, Box } from "@mui/material";
+import { Box, Button, FormControl, Grid, InputLabel, NativeSelect, TextField } from "@mui/material";
 
 import UploadFile from "../input/UploadFile";
 import MediaPreview from "./MediaPreview";
 import displayOptions, { DisplayOption } from "./displayOptions";
-import { AxiosError } from "axios";
 
 export default function UploadMediaForm() {
-  const [file, setFile] = useState<File | null>(null);
-  const [mediaName, setMediaName] = useState("");
-  const [displayOption, setDisplayOption] = useState("fullscreen");
-  const [mediaWidth, setMediaWidth] = useState(0);
-  const [mediaHeight, setMediaHeight] = useState(0);
+  const [formState, setFormState] = useState({
+    file: null as File | null,
+    mediaName: "",
+    displayOption: "fullscreen",
+  });
+  const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
 
-  const handleSubmit = async (e: FormEvent) => {
+  function handleFileChange(e: BaseSyntheticEvent) {
+    if (e.target?.files?.length > 0) {
+      setFormState((prevState) => ({
+        ...prevState,
+        file: e.target.files[0],
+      }));
+    }
+  }
+
+  function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
+    const { name, value } = e.target;
+    setFormState((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  }
+
+  function handleSelectChange(e: ChangeEvent<HTMLSelectElement>) {
+    const { name, value } = e.target;
+    setFormState((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    const { file, mediaName, displayOption } = formState;
+
+    if (!file) {
+      alert("Please select a file");
+      return;
+    }
+
     if (!mediaName) {
       alert("Please enter a media name");
       return;
@@ -35,8 +66,11 @@ export default function UploadMediaForm() {
         },
       });
       alert("File uploaded successfully!");
-      setFile(null);
-      setDisplayOption("fullscreen");
+      setFormState({
+        file: null,
+        mediaName: "",
+        displayOption: "fullscreen",
+      });
       window.location.reload();
     } catch (error) {
       console.error("Error uploading file:", error);
@@ -46,77 +80,68 @@ export default function UploadMediaForm() {
         alert(data?.message || "Error uploading file");
       }
     }
-  };
+  }
 
   useEffect(() => {
-    const option = displayOptions[displayOption as keyof typeof displayOptions] as DisplayOption;
-
+    const option = displayOptions[formState.displayOption as keyof typeof displayOptions] as DisplayOption;
     if (option) {
-      setMediaWidth(option.width);
-      setMediaHeight(option.height);
+      setMediaDimensions({ width: option.width, height: option.height });
     } else {
-      setMediaWidth(0);
-      setMediaHeight(0);
+      setMediaDimensions({ width: 0, height: 0 });
     }
-  }, [displayOption]);
+  }, [formState.displayOption]);
 
   return (
-    <div className="space-y-10 w-full flex flex-col">
-      <form onSubmit={handleSubmit} className="flex flex-col space-y-5 justify-center">
-        <UploadFile
-          onChange={(e: BaseSyntheticEvent) => {
-            if (e.target?.files?.length > 0) {
-              setFile(e.target.files[0]);
-            }
-          }}
-        >
-          Upload Media
-        </UploadFile>
+    <div className="flex w-full flex-col space-y-10">
+      <form onSubmit={handleSubmit} className="flex flex-col justify-center space-y-5">
+        <UploadFile onChange={handleFileChange}>Upload Media</UploadFile>
 
-        <div className="flex space-x-5">
-          <TextField
-            id="standard-basic"
-            variant="standard"
-            label="Media Name"
-            value={mediaName}
-            fullWidth
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              setMediaName(event.target.value);
-            }}
-          />
-
-          <Box sx={{ minWidth: 160 }}>
-            <FormControl fullWidth>
-              <InputLabel variant="standard" htmlFor="uncontrolled-native">
-                Anzeige Option
-              </InputLabel>
-              <NativeSelect
-                inputProps={{
-                  name: "displayOption",
-                  id: "uncontrolled-native",
-                }}
-                value={displayOption}
-                onChange={(e) => setDisplayOption(e.target.value)}
-              >
-                {Object.values(displayOptions).map((option: DisplayOption) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormControl>
-          </Box>
-        </div>
+        <Grid container columnSpacing={3}>
+          <Grid item xs={6}>
+            <TextField
+              id="standard-basic"
+              variant="standard"
+              label="Media Name"
+              name="mediaName"
+              value={formState.mediaName}
+              fullWidth
+              onChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={6}>
+            <Box>
+              <FormControl fullWidth>
+                <InputLabel variant="standard" htmlFor="displayOption">
+                  Anzeige Option
+                </InputLabel>
+                <NativeSelect
+                  inputProps={{
+                    name: "displayOption",
+                    id: "displayOption",
+                  }}
+                  value={formState.displayOption}
+                  onChange={handleSelectChange}
+                >
+                  {Object.values(displayOptions).map((option: DisplayOption) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormControl>
+            </Box>
+          </Grid>
+        </Grid>
 
         <Button type="submit" variant="contained">
           Upload
         </Button>
       </form>
 
-      {file && (
+      {formState.file && (
         <div className="flex flex-col items-center">
           <h2>Preview:</h2>
-          <MediaPreview file={file} width={mediaWidth} height={mediaHeight} />
+          <MediaPreview file={formState.file} width={mediaDimensions.width} height={mediaDimensions.height} />
         </div>
       )}
     </div>
