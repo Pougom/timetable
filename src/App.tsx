@@ -1,10 +1,10 @@
-import { ErrorBoundary } from "react-error-boundary";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import AuthProvider from "./context/AuthProvider";
 import DarkModeProvider from "./context/DarkModeProvider";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/Home";
+import LoadingPage from "./pages/LoadingPage";
 import Login from "./pages/Login";
 import Logout from "./pages/Logout";
 import NoPage from "./pages/NoPage";
@@ -18,58 +18,61 @@ export default function App() {
   const router = createBrowserRouter([
     {
       path: "/",
-      element: <Home />,
-      index: true,
-    },
-    {
-      path: "login",
-      element: <Login />,
-    },
-    {
-      path: "logout",
-      element: (
-        <AuthProvider>
-          <Logout />
-        </AuthProvider>
-      ),
-    },
-    {
-      path: "reset-password",
-      element: <ResetPassword />,
-    },
-    {
-      path: "settings",
-      element: (
-        <AuthProvider>
-          <Layout />
-        </AuthProvider>
-      ),
+      errorElement: <ErrorPage resetErrorBoundary={() => (location.href = "/")} />,
       children: [
         {
           index: true,
-          element: <Allgemein />,
+          element: <Home />,
         },
         {
-          path: "users",
-          element: <Users />,
+          path: "login",
+          Component: Login,
         },
         {
-          path: "media",
-          element: <Media />,
+          path: "logout",
+          element: (
+            <AuthProvider>
+              <Logout />
+            </AuthProvider>
+          ),
+        },
+        {
+          path: "reset-password",
+          element: <ResetPassword />,
+        },
+        {
+          path: "settings",
+          element: (
+            <AuthProvider>
+              <Layout />
+            </AuthProvider>
+          ),
+          children: [
+            {
+              index: true,
+              element: <Allgemein />,
+            },
+            {
+              path: "users",
+              element: <Users />,
+            },
+            {
+              path: "media",
+              element: <Media />,
+            },
+          ],
+        },
+        {
+          path: "*",
+          element: <NoPage />,
         },
       ],
-    },
-    {
-      path: "*",
-      element: <NoPage />,
     },
   ]);
 
   return (
-    <ErrorBoundary FallbackComponent={ErrorPage} onReset={() => (location.href = "/")}>
-      <DarkModeProvider>
-        <RouterProvider router={router} />
-      </DarkModeProvider>
-    </ErrorBoundary>
+    <DarkModeProvider>
+      <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+    </DarkModeProvider>
   );
 }

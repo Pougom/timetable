@@ -1,14 +1,16 @@
 import { Button } from "@mui/material";
+import { useRouteError } from "react-router-dom";
 
-export default function ErrorPage({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+export default function ErrorPage({ resetErrorBoundary }: { resetErrorBoundary: () => void }) {
+  const error = useRouteError();
   console.error("Global Error: ", error);
 
   return (
-    <div className="h-full flex items-center justify-center">
-      <div role="alert" className="space-y-5 flex flex-col">
+    <div className="flex h-full items-center justify-center">
+      <div role="alert" className="flex flex-col space-y-5">
         <h1>Something went wrong...</h1>
 
-        <pre className="text-red-600 text-center">{error.message}</pre>
+        <pre className="text-center text-red-600">{error?.message || "Unknown Error"}</pre>
 
         <Button variant="contained" color="error" onClick={resetErrorBoundary}>
           Try again
