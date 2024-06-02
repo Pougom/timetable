@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import { fetchMedia, fetchMediaList } from "../services/media";
+import Media from "../components/media/Media";
+import MediaPreview from "../components/media/MediaPreview";
+import displayOptions from "../components/media/displayOptions";
 import TimeIndicator from "../components/text/TimeIndicator";
 import Timetable from "../components/timetable/Timetable";
-import MediaPreview from "../components/media/MediaPreview";
-import Media from "../components/media/Media";
+import { fetchMedia, fetchMediaList } from "../services/media";
 
 export default function Home() {
   const [mediaList, setMediaList] = useState<Media[]>([]);
@@ -94,7 +95,7 @@ export default function Home() {
     if (!mediaList.length) return -1;
 
     const nextIndex = mediaList.findIndex(
-      (media, index) => index > currentIndex && media.display_option === displayOption
+      (media, index) => index > currentIndex && media.display_option === displayOption,
     );
     if (nextIndex === -1) {
       return mediaList.findIndex((media) => media.display_option === displayOption);
@@ -136,30 +137,38 @@ export default function Home() {
   }, [initializing]);
 
   return (
-    <div className="flex flex-col sm:flex-col xl:flex-row w-full h-full">
-      <div className="flex flex-col xl:w-4/5 2xl:w-5/6 w-full grow overflow-auto">
+    <div className="flex h-full w-full flex-col sm:flex-col xl:flex-row">
+      <div className="flex w-full grow flex-col overflow-auto">
         <Timetable />
       </div>
-      <div className="flex flex-col xl:items-center sm:flex-row xl:flex-col xl:w-1/5 2xl:w-1/6 w-full smallMonitoring">
-        <div className="sm:w-1/3 md:w-1/2 h-full xl:w-full flex flex-col">
-          <div className="p-3 bg-slate-700">
-            <p className="w-40 text-white mx-auto text-center">
+      <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:flex-col xl:items-center xl:justify-between">
+        <div className="flex h-fit flex-col items-center sm:w-1/3 md:w-1/2 xl:w-full">
+          <div className="flex h-14 w-full bg-black">
+            <p className="mx-auto my-auto w-fit justify-center text-white">
               <TimeIndicator />
             </p>
           </div>
-          <div className="hidden sm:flex grow h-auto w-full xl:w-auto xl:h-full items-center">
+          <div className="hidden w-full items-center sm:flex">
             <img src="/images/whs-logo.png" alt="WHS-LOGO" className="w-full" />
           </div>
         </div>
-        <div className="flex xl:items-center w-full overflow-hidden">
-          <div className="hidden xl:flex w-full">
+        <div className="flex w-full overflow-hidden xl:flex-grow-0 xl:items-center">
+          <div className="hidden w-full xl:flex">
             {selectedMediaId.right !== -1 && mediaList?.[selectedMediaId.right]?.file && (
-              <MediaPreview file={mediaList[selectedMediaId.right].file} />
+              <MediaPreview
+                file={mediaList[selectedMediaId.right].file}
+                width={displayOptions.right.width}
+                height={displayOptions.right.height}
+              />
             )}
           </div>
-          <div className="xl:hidden sm:flex-col w-full">
+          <div className="w-full sm:flex-col xl:hidden">
             {selectedMediaId.bottom !== -1 && mediaList?.[selectedMediaId.bottom]?.file && (
-              <MediaPreview file={mediaList[selectedMediaId.bottom].file} />
+              <MediaPreview
+                file={mediaList[selectedMediaId.bottom].file}
+                width={displayOptions.bottom.width}
+                height={displayOptions.bottom.height}
+              />
             )}
           </div>
         </div>
