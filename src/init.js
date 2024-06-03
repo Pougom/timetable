@@ -1,4 +1,4 @@
-import { app_db, splan_db, tableHasData, executeSqlFile } from "./db.js";
+import { app_db, executeSqlFile, splan_db, tableHasData } from "./db.js";
 import { syncAppointments } from "./syncAppointments.js";
 
 export default async function init() {
@@ -12,10 +12,7 @@ export default async function init() {
   try {
     await app_db.connect();
   } catch (err) {
-    console.error(
-      "Fehler beim Verbinden mit der App Datenbank: ",
-      err.message || err
-    );
+    console.error("Fehler beim Verbinden mit der App Datenbank: ", err.message || err);
     // Beende das Programm
     process.exit(1);
   }
@@ -38,10 +35,7 @@ export default async function init() {
 
     await syncAppointments();
   } catch (err) {
-    console.error(
-      "Fehler beim initialisieren der Datenbanken: ",
-      err.message || err
-    );
+    console.error("Fehler beim initialisieren der Datenbanken: ", err.message || err);
   }
 }
 

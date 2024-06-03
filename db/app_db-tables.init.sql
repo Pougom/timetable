@@ -14,11 +14,9 @@ CREATE TABLE IF NOT EXISTS courses
 CREATE TABLE IF NOT EXISTS appointments
 (
     id         SERIAL PRIMARY KEY,
-    start_time time without time zone NOT NULL,
-    start_date date                   NOT NULL,
-    end_time   time without time zone NOT NULL,
-    end_date   date                   NOT NULL,
-    course_id  integer                NOT NULL REFERENCES courses (id)
+    start_time TIMESTAMP without time zone NOT NULL,
+    end_time   TIMESTAMP without time zone NOT NULL,
+    course_id  integer                     NOT NULL REFERENCES courses (id)
 );
 
 -- CREATE OR UPDATE TABLE users

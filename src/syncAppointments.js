@@ -14,9 +14,9 @@ export async function syncAppointments() {
   // Hole die Daten aus der SPLAN-DB
   const splanQuery = `
   SELECT DISTINCT a.start_date,
-              to_char(to_timestamp((a.start_time * 60)), 'HH24:MI')   as start_time,
+              to_timestamp((a.start_time * 60)) as start_time,
               a.end_date,
-              to_char(to_timestamp((a.start_time * 60)), 'HH24:MI')   as end_time,
+              to_timestamp((a.end_time * 60))   as end_time,
               (SELECT string_agg((CASE
                                       WHEN p.title IS NOT NULL THEN
                                           concat(p.title, ' ', p.name)
@@ -56,55 +56,38 @@ GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_n
 
   // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
   for (const row of res.rows) {
-    let { start_date, end_date, repeats, exceptions } = row;
-    start_date = new Date(start_date);
-    end_date = new Date(end_date);
+    let { start_time, end_time, repeats, exceptions } = row;
 
-    const auslassungenSet = exceptions
-      ? new Set(exceptions.split(";").map(Number))
-      : new Set();
+    start_time = new Date(row.start_date.getTime() + start_time.getTime());
+    end_time = new Date(row.end_date.getTime() + end_time.getTime());
+
+    const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
 
     const insertCourseResult = await app_db.query(
       `
     INSERT INTO courses ( short_name, name, lecturer, teaching_semester, room, extended_info)
     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;
     `,
-      [
-        row.short_name,
-        row.name,
-        row.lecture,
-        row.teaching_semester,
-        row.room,
-        row.extended_info,
-      ]
+      [row.short_name, row.name, row.lecture, row.teaching_semester, row.room, row.extended_info]
     );
 
     if (insertCourseResult.rowCount === 0) {
-      throw new Error(
-        `Error inserting course ${row.short_name} - ${row.name} into courses table.`
-      );
+      throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
     }
     const courseId = insertCourseResult.rows[0].id;
 
+    const insertQuery = `
+        INSERT INTO appointments (start_time, end_time, course_id)
+            VALUES ($1, $2, $3);
+            `;
+
     for (let i = 0; i < repeats; i++) {
       if (!auslassungenSet.has(i)) {
-        const insertQuery = `
-        INSERT INTO appointments ( start_date, start_time, 
-          end_date, end_time,
-           course_id)
-            VALUES ($1, $2, $3, $4, $5);
-            `;
-        await app_db.query(insertQuery, [
-          start_date,
-          row.start_time,
-          end_date,
-          row.end_time,
-          courseId,
-        ]);
+        await app_db.query(insertQuery, [start_time, end_time, courseId]);
       }
       // Erhöhe das Startdatum um 7 Tage
-      start_date.setDate(start_date.getDate() + 7);
-      end_date.setDate(end_date.getDate() + 7);
+      start_time.setDate(start_time.getDate() + 7);
+      end_time.setDate(end_time.getDate() + 7);
     }
   }
   console.log("Appointments synced.");
