@@ -1,9 +1,8 @@
 import axios from "axios";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import MuiLink from "@mui/material/Link";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
+
+import { Button, Link as MuiLink, TextField } from "@mui/material";
 
 export default function ResetPassword() {
   const [email, setEmail] = useState<string>("");
@@ -31,15 +30,13 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center">
-      <div className="p-5 max-w-md w-full mx-auto">
-        <div className="w-full flex flex-col mb-5">
+    <div className="flex min-h-screen flex-col justify-center">
+      <div className="mx-auto w-full max-w-md p-5">
+        <div className="mb-5 flex w-full flex-col">
           <h1 className="mb-1">Reset Password</h1>
-          <p className="text-sm mb-2">
-            Enter your email to reset your password
-          </p>
+          <p className="mb-2 text-sm">Enter your email to reset your password</p>
         </div>
-        <div className="max-w-md w-full mx-auto mt-4 bg-white dark:bg-black/90 p-8 border border-gray-300 rounded-xl">
+        <div className="mx-auto mt-4 w-full max-w-md rounded-xl border border-gray-300 bg-white p-8 dark:bg-black/90">
           <form onSubmit={handleResetPassword}>
             <TextField
               id="standard-basic"
@@ -62,13 +59,7 @@ export default function ResetPassword() {
             </MuiLink>
           </form>
 
-          {message && (
-            <div
-              className={"text-sm mt-2" + (isErrorMessage && " text-red-500")}
-            >
-              {message}
-            </div>
-          )}
+          {message && <div className={`mt-2 text-sm ${isErrorMessage && "text-red-500"}`}>{message}</div>}
         </div>
       </div>
     </div>
