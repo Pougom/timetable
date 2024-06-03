@@ -10,8 +10,9 @@ import {
 } from "./utils/validation.js";
 
 export async function login(req, res) {
-  const { idString, password } = req.body;
   try {
+    const { idString, password } = req.body;
+    
     let result = undefined;
 
     // Check if provided idString is an email or username

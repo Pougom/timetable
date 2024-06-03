@@ -1,4 +1,4 @@
-FROM node:lts-slim
+FROM node:20-slim
 
 # SET work dir in container
 WORKDIR /app
@@ -9,10 +9,6 @@ COPY package-lock.json .
 RUN npm ci --only=production
 # COPY APP (without .dockerignore)
 COPY . .
-
-# Database
-## SQL Init Scripts
-COPY ./db/app_db-*.init.sql ./db/
 
 # Environment Variables
 ## SMTP Server (for Reset Password)
