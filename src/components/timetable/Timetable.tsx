@@ -1,15 +1,11 @@
-import { useState, useEffect } from "react";
 import axios from "axios";
+import { useEffect, useState } from "react";
 
-import { styled } from "@mui/material/styles";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
+import { Paper, Table, TableBody, TableContainer, TableHead, TableRow } from "@mui/material";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
+import { styled } from "@mui/material/styles";
 
+import { formatTime } from "../../utils/time";
 import TimetableData from "./TimetableData";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -43,9 +39,16 @@ export default function Timetable() {
     const fetchData = async () => {
       try {
         const response = await axios.get("/api/course/today");
+
+        for (const course of response.data) {
+          course.start_time = new Date(course.start_time);
+          course.end_time = new Date(course.end_time);
+          course.teaching_semester = parseInt(course.teaching_semester);
+        }
+
         setTimetableData(response.data);
       } catch (error) {
-        console.error("Error fetching schedule data:", error);
+        console.error("Error fetching Timetable data:", error);
       }
     };
 
@@ -62,6 +65,7 @@ export default function Timetable() {
       <Table sx={{ minWidth: 700 }} aria-label="customized table">
         <TableHead>
           <TableRow>
+            <StyledTableCell>Aktiv</StyledTableCell>
             <StyledTableCell>Beginn</StyledTableCell>
             <StyledTableCell>Veranstaltung</StyledTableCell>
             <StyledTableCell>Dozent</StyledTableCell>
@@ -74,16 +78,36 @@ export default function Timetable() {
           {
             // Render the schedule data
             timetableData &&
-              timetableData.map((row: TimetableData, index) => (
-                <StyledTableRow key={index}>
-                  <StyledTableCell> {row.start_time} </StyledTableCell>
-                  <StyledTableCell> {row.event_name} </StyledTableCell>
-                  <StyledTableCell> {row.lecturer} </StyledTableCell>
-                  <StyledTableCell> {row.teaching_semester} </StyledTableCell>
-                  <StyledTableCell> {row.room} </StyledTableCell>
-                  <StyledTableCell> {row.comment} </StyledTableCell>
-                </StyledTableRow>
-              ))
+              timetableData.map((row: TimetableData, index) => {
+                const now = new Date();
+                const startsSoon = row.start_time > now && row.start_time <= new Date(now.getTime() + 15 * 60 * 1000);
+                const isActive = row.start_time <= now && row.end_time >= now;
+
+                // Skip the courses that have ended
+                if (row.end_time < now) {
+                  return null;
+                }
+
+                return (
+                  <StyledTableRow key={index}>
+                    <StyledTableCell
+                      style={{ backgroundColor: isActive ? "red" : startsSoon ? "orange" : "transparent" }}
+                    >
+                      {isActive
+                        ? "Läuft"
+                        : startsSoon
+                          ? new Date(row.start_time.getTime() - now.getTime()).getMinutes() + "min"
+                          : ""}
+                    </StyledTableCell>
+                    <StyledTableCell> {formatTime(row.start_time)} </StyledTableCell>
+                    <StyledTableCell> {row.name} </StyledTableCell>
+                    <StyledTableCell> {row.lecturer} </StyledTableCell>
+                    <StyledTableCell> {row.teaching_semester} </StyledTableCell>
+                    <StyledTableCell> {row.room} </StyledTableCell>
+                    <StyledTableCell> {row.extended_info} </StyledTableCell>
+                  </StyledTableRow>
+                );
+              })
           }
         </TableBody>
       </Table>
