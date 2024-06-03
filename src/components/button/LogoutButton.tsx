@@ -1,15 +1,19 @@
+import Button from "@mui/material/Button";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import Button from "@mui/material/Button";
+
+import { useAuth } from "../../context/AuthProvider";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
+  const { refreshAuthStatus } = useAuth();
 
   async function handleLogout() {
     try {
       const response = await axios.post("/api/logout");
 
       if (response.status === 200) {
+        await refreshAuthStatus();
         navigate("/login");
       }
     } catch (error) {
