@@ -30,16 +30,16 @@
           },
           "defaultFormatter": "esbenp.prettier-vscode",
           "formatOnSave": true
+        },
+        "vite": {
+          "port": 8080,
+          "autoStart": false,
+          "browserType": "system",
+          "devCommand": "npm run dev"
+        },
+        "millionLint": {
+          "showWelcomeMessage": false
         }
-      },
-      "vite": {
-        "port": 8080,
-        "autoStart": false,
-        "browserType": "system",
-        "devCommand": "npm run dev"
-      },
-      "millionLint": {
-        "showWelcomeMessage": false
       }
     }
   },
