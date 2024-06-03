@@ -1,11 +1,9 @@
 export default interface TimetableData {
-  start_time: string;
-  start_date: string;
-  end_time: string;
-  end_date: string;
-  event_name: string;
+  start_time: Date;
+  end_time: Date;
+  name: string;
   lecturer: string;
   teaching_semester: number;
   room: string;
-  comment: string;
+  extended_info: string;
 }
