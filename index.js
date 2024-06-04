@@ -1,18 +1,21 @@
-import express from "express";
-import session from "express-session";
 import pkg from "connect-pg-simple";
 import cors from "cors";
-import net from 'net';
+import express from "express";
+import session from "express-session";
 
-import pool, { initDB } from "./src/db.js";
-import { login, register, logout, resetPassword } from "./src/auth.js";
+import { login, logout, register, resetPassword } from "./src/auth.js";
+import { courseRoutes } from "./src/course.js";
+import { app_db } from "./src/db.js";
+import init from "./src/init.js";
+import { mediaRoutes } from "./src/media.js";
+import syncAppointmentsRoute from "./src/syncAppointments.js";
 
 const pgSession = pkg(session);
 
 const app = express();
 
-// Initialisierung
-initDB();
+// Initialisation
+await init();
 
 app.set("port", 8081);
 
@@ -23,14 +26,14 @@ app.use(express.json({ limit: "2mb" }));
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "DELETE"],
   })
 );
 
 app.use(
   session({
     store: new pgSession({
-      pool: pool, // Verwendet den bestehenden Pool
+      pool: app_db, // Verwendet den bestehenden Pool
       tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
     }),
     secret: "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
@@ -41,7 +44,7 @@ app.use(
 );
 
 // Middleware zum Schutz geschützter Routen
-function authMiddleware(req, res, next) {
+export function authMiddleware(req, res, next) {
   if (req.session.userId) {
     next();
   } else {
@@ -65,31 +68,11 @@ app.get("/checkAuth", authMiddleware, (req, res) => {
   res.json({ authenticated: true, userId: req.session.userId });
 });
 
-// Route für die Abfrage der Daten
-app.get("/course/today", async (req, res) => {
-  try {
-    //const currentDate = new Date().toISOString().slice(0, 10); // Datum im YYYY-MM-DD Format
-    //console.log(currentDate);
-    const query =
-      "select start_time, start_date, end_time, end_date, name as event_name, lecturer, teaching_semester, room, comment \
-        from timetable t \
-          JOIN courses c ON t.course_id = c.id \
-        WHERE t.start_date = current_date;";
-    //const data = await pool.query(query, [currentDate]);
-    const data = await pool.query(query);
-
-    res.json(data.rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Server error");
-  }
-});
+app.post("/createInstance", syncAppointmentsRoute);
 
 app.get("/user", authMiddleware, async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM users WHERE id = $1", [
-      req.session.userId,
-    ]);
+    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
 
     let user = result.rows[0];
     delete user.password;
@@ -100,6 +83,10 @@ app.get("/user", authMiddleware, async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
+
+courseRoutes(app);
+
+mediaRoutes(app);
 
 app.listen(app.get("port"), () => {
   console.log(`Server running on port http://localhost:${app.get("port")}`);

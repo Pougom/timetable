@@ -1,14 +1,9 @@
-version: '3.8'
-
 services:
   # Update this to the name of the service you want to work with in your docker-compose.yml file
   backend_dev:
-    build:
-      context: .
+    image: mcr.microsoft.com/devcontainers/typescript-node:20-bookworm
     volumes:
       - ..:/workspaces/backend:cached
-      # Docker socket to access Docker server
-      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - TZ=Europe/Berlin
       # APP_DB
@@ -20,7 +15,7 @@ services:
       # SPLAN_DB
       - DB_SPLAN_HOST=splan_db
       - DB_SPLAN_PORT=5432
-      - DB_SPLAN_NAME=splan
+      - DB_SPLAN_NAME=SPLAN
       - DB_SPLAN_USER=sa
       - DB_SPLAN_PASS=changeme
       # SMTP Server
@@ -31,7 +26,7 @@ services:
       - .env.local
     command: sleep infinity
     ports:
-      - '8081:8081'
+      - "8081:8081"
 
   app_db:
     image: postgres:16-bookworm
@@ -41,7 +36,7 @@ services:
     volumes:
       - app_db_data:/var/lib/postgresql/data
     ports:
-      - '5434:5432'
+      - "5434:5432"
 
   splan_db:
     image: postgres:16-bookworm
@@ -52,7 +47,7 @@ services:
       - splan_db_data:/var/lib/postgresql/data
       - ../db/splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
     ports:
-      - '5433:5432'
+      - "5433:5432"
 
 volumes:
   app_db_data:

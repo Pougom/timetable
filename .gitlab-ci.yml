@@ -1,5 +1,8 @@
 workflow:
   rules:
+    # DONT EXECUTE IF IN MERGE REQUEST
+    - if: $CI_MERGE_REQUEST_ID
+      when: never
     - when: always
 
 ## Templates
@@ -7,6 +10,7 @@ workflow:
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
 
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 variables:
@@ -29,6 +33,7 @@ stages:
   - release
   - deploy:staging
   - deploy:prod
+  - cleanup
 
 ## Build Stage
 .non-release: &non-release
@@ -36,7 +41,6 @@ stages:
   #  # Need this tag to run on the shared runner of WHS GitLab
   #  - Shared-runner-2
   rules:
-    # Soll nicht ausgeführt werden, wenn ein Tag vorhanden ist
     - if: $CI_COMMIT_TAG
       when: never
     - when: always
@@ -51,36 +55,7 @@ cache:
   script:
     - npm install
 
-"Build Docker Image":
-  stage: build
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - when: always
-  image: $CI_DOCKER_CLI_IMAGE
-  services:
-    - name: $CI_DOCKER_DIND_IMAGE
-      alias: docker
-  script:
-    - docker buildx create --use
-    - docker buildx build
-      --platform linux/amd64,linux/arm64/v8
-      .
-
-## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
-#    - npm run test
-
-## Release Stage
-"Build Docker Image":
-  stage: release
-  rules:
-    - if: $CI_COMMIT_TAG
+.build_image:
   image: $CI_DOCKER_CLI_IMAGE
   services:
     - name: $CI_DOCKER_DIND_IMAGE
@@ -91,22 +66,60 @@ cache:
     - docker buildx create --use
     - docker buildx build
       --platform linux/amd64,linux/arm64/v8
-      --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+      --tag ${IMAGE_TAG}
       --push
       .
 
+"Build & Push Test Image":
+  extends: .build_image
+  stage: build
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: always
+  variables:
+    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+
+## Container Scanning Stage
+container_scanning:
+  stage: test
+  dependencies:
+    - "Build & Push Test Image"
+  variables:
+    CS_IMAGE: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+
+## Tests
+#"Test Application":
+#  <<: *non-release
+#  stage: test
+#  image: $CI_NODE_IMAGE
+#  script:
+#    - echo "npm run test"
+
+## Release Stage
+"Build & Push Release Image":
+  extends: .build_image
+  stage: release
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+
 ## Deploy Stage
-.deploy-template:
+.prepare_ssh_key:
   image: alpine:3.19
   before_script:
     - echo "Deploying to $DEPLOY_ENVIRONMENT environment"
-    - "command -v ssh-agent >/dev/null || ( apk add --update openssh )"
+    - "command -v ssh-agent >/dev/null || (apk add --update openssh)"
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan $SSH_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
+
+.deploy-template:
+  extends: .prepare_ssh_key
   script:
     - echo "Stopping existing Docker container..."
     - ssh -v $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose stop $SERVICE_NAME || true"
@@ -121,14 +134,19 @@ cache:
     - echo "Running new Docker container..."
     - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose up -d"
   rules:
-    - if: $CI_COMMIT_TAG
-      when: manual
     - if: '$FORCE_DEPLOY == "true"'
+      when: on_success
+    - if: $CI_COMMIT_TAG
       when: manual
 
 "Deploy To Staging":
   extends: .deploy-template
   stage: deploy:staging
+  environment:
+    name: staging
+    deployment_tier: staging
+    url: $STAG_URL
+    on_stop: "Stop Staging"
   variables:
     DEPLOY_ENVIRONMENT: "Staging"
     STACK_DIR: $STAG_STACK_DIR
@@ -139,6 +157,51 @@ cache:
 "Deploy To Production":
   extends: .deploy-template
   stage: deploy:prod
+  environment:
+    name: production
+    deployment_tier: production
+    url: $PROD_URL
+    on_stop: "Stop Production"
+  variables:
+    DEPLOY_ENVIRONMENT: "Production"
+    STACK_DIR: $PROD_STACK_DIR
+    SSH_IP: $PROD_SSH_IP
+    SSH_USER: $PROD_SSH_USER
+    SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
+
+### Cleanup Environment
+.stop-template:
+  extends: .prepare_ssh_key
+  script:
+    - echo "Stopping and removing existing Docker container..."
+    - ssh -v $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose down $SERVICE_NAME || true"
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+
+"Stop Staging":
+  extends: .stop-template
+  stage: cleanup
+  environment:
+    name: staging
+    action: stop
+  needs:
+    - "Deploy To Staging"
+  variables:
+    DEPLOY_ENVIRONMENT: "Staging"
+    STACK_DIR: $STAG_STACK_DIR
+    SSH_IP: $STAG_SSH_IP
+    SSH_USER: $STAG_SSH_USER
+    SSH_PRIVATE_KEY: $STAG_SSH_PRIVATE_KEY
+
+"Stop Production":
+  extends: .stop-template
+  stage: cleanup
+  environment:
+    name: production
+    action: stop
+  needs:
+    - "Deploy To Production"
   variables:
     DEPLOY_ENVIRONMENT: "Production"
     STACK_DIR: $PROD_STACK_DIR
