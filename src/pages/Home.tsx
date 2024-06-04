@@ -4,6 +4,7 @@ import Media from "../components/media/Media";
 import MediaPreview from "../components/media/MediaPreview";
 import displayOptions from "../components/media/displayOptions";
 import TimeIndicator from "../components/text/TimeIndicator";
+import Timetable from "../components/timetable/Timetable";
 import { fetchMedia, fetchMediaList } from "../services/media";
 
 export default function Home() {
@@ -136,9 +137,9 @@ export default function Home() {
   }, [initializing]);
 
   return (
-    <>
-      <div className="absolute right-1 bottom-1 text-gray-500">
-        <Latency />
+    <div className="flex h-full w-full flex-col sm:flex-col xl:flex-row">
+      <div className="flex w-full grow flex-col overflow-auto">
+        <Timetable />
       </div>
       <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:flex-col xl:items-center xl:justify-between">
         <div className="flex h-fit flex-col items-center sm:w-1/3 md:w-1/2 xl:w-full">
