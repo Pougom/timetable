@@ -1,28 +1,34 @@
-import { Outlet } from "react-router-dom";
-
-import { styled, useTheme, Theme, CSSObject } from "@mui/material/styles";
-import Box from "@mui/material/Box";
-import MuiDrawer from "@mui/material/Drawer";
-import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import List from "@mui/material/List";
-import CssBaseline from "@mui/material/CssBaseline";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
-import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ListItem from "@mui/material/ListItem";
-import { Link } from "react-router-dom";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { useState } from "react";
+import { Link, Outlet } from "react-router-dom";
+
+import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
+import {
+  Box,
+  CssBaseline,
+  Divider,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Drawer as MuiDrawer,
+  Toolbar,
+  Typography,
+  colors,
+} from "@mui/material";
+import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
+import { CSSObject, Theme, styled, useTheme } from "@mui/material/styles";
+
+import {
+  AccountCircle as AccountCircleIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
+  Menu as MenuIcon,
+  Settings as SettingsIcon,
+} from "@mui/icons-material";
+
 import LogoutButton from "../../components/button/LogoutButton";
 import Username from "../../components/text/Username";
-import { colors } from "@mui/material";
 
 const drawerWidth = 240;
 
@@ -99,9 +105,10 @@ const Drawer = styled(MuiDrawer, {
 const navListItems = [
   { name: "Allgemein", path: "/settings", icon: SettingsIcon },
   { name: "Users", path: "/settings/users", icon: AccountCircleIcon },
+  { name: "Media", path: "/settings/media", icon: AddPhotoAlternateIcon },
 ] as { name: string; path: string; icon: React.ElementType }[];
 
-export default function MiniDrawer() {
+export default function SettingsLayout() {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -114,7 +121,7 @@ export default function MiniDrawer() {
   };
 
   return (
-    <Box sx={{ display: "flex", height: "100%" }}>
+    <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <CssBaseline />
       <AppBar position="fixed" open={open}>
         <Toolbar>
@@ -139,20 +146,12 @@ export default function MiniDrawer() {
       <Drawer variant="permanent" open={open}>
         <DrawerHeader>
           <Box sx={{ display: "flex", flexGrow: 1 }}>
-            <Typography
-              variant="h6"
-              noWrap
-              sx={{ fontWeight: "bold", marginRight: "auto", pl: 2.5 }}
-            >
+            <Typography variant="h6" noWrap sx={{ fontWeight: "bold", marginRight: "auto", pl: 2.5 }}>
               <Username />
             </Typography>
           </Box>
           <IconButton onClick={handleDrawerClose}>
-            {theme.direction === "rtl" ? (
-              <ChevronRightIcon />
-            ) : (
-              <ChevronLeftIcon />
-            )}
+            {theme.direction === "rtl" ? <ChevronRightIcon /> : <ChevronLeftIcon />}
           </IconButton>
         </DrawerHeader>
         <Divider />
@@ -175,16 +174,13 @@ export default function MiniDrawer() {
                     justifyContent: "center",
                   }}
                 />
-                <ListItemText
-                  primary={item.name}
-                  sx={{ opacity: open ? 1 : 0 }}
-                />
+                <ListItemText primary={item.name} sx={{ opacity: open ? 1 : 0 }} />
               </ListItemButton>
             </ListItem>
           ))}
         </List>
       </Drawer>
-      <Box component="main" sx={{ width: "100%", height: "100%" }}>
+      <Box component="main" sx={{ flexGrow: 1, overflowY: "auto", overflowX: "hidden", p: 3 }}>
         <DrawerHeader />
         <Outlet />
       </Box>

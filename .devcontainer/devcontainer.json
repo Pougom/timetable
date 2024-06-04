@@ -17,17 +17,29 @@
         "ms-azuretools.vscode-docker",
         "bradlc.vscode-tailwindcss",
         "antfu.vite",
-        "esbenp.prettier-vscode"
+        "esbenp.prettier-vscode",
+        "million.million-lint"
       ],
       "settings": {
         // General settings
-        "files.eol": "\n"
-      },
-      "vite": {
-        "port": 8080,
-        "autoStart": false,
-        "browserType": "system",
-        "devCommand": "npm run dev"
+        "files.eol": "\n",
+        "editor": {
+          "codeActionsOnSave": {
+            "source.organizeImports": true,
+            "source.fixAll.eslint": true
+          },
+          "defaultFormatter": "esbenp.prettier-vscode",
+          "formatOnSave": true
+        },
+        "vite": {
+          "port": 8080,
+          "autoStart": false,
+          "browserType": "system",
+          "devCommand": "npm run dev"
+        },
+        "millionLint": {
+          "showWelcomeMessage": false
+        }
       }
     }
   },

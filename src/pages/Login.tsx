@@ -1,12 +1,11 @@
 import axios, { AxiosResponse } from "axios";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import MuiLink from "@mui/material/Link";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
-import PasswordInput from "../components/input/PasswordInput";
 
-import { checkAuth } from "../services/auth";
+import { Button, Link as MuiLink, TextField } from "@mui/material";
+
+import PasswordInput from "../components/input/PasswordInput";
+import { useAuth } from "../context/AuthProvider";
 
 // Define the type for the login response
 interface LoginResponse {
@@ -20,30 +19,23 @@ export default function Login() {
   const [error, setError] = useState<string>("");
 
   const navigate = useNavigate();
+  const { isAuthenticated, refreshAuthStatus } = useAuth();
 
   useEffect(() => {
-    const isLoggedIn = async () => {
-      const authStatus: boolean = await checkAuth();
-      if (authStatus) {
-        navigate("/");
-      }
-    };
+    if (isAuthenticated) navigate("/settings");
+  }, [navigate, isAuthenticated]);
 
-    isLoggedIn();
-  }, [navigate]);
-
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ): Promise<void> {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
 
     try {
-      const response: AxiosResponse<LoginResponse> = await axios.post(
-        "/api/login",
-        { idString, password }
-      );
+      const response: AxiosResponse<LoginResponse> = await axios.post("/api/login", {
+        idString,
+        password,
+      });
 
       if (response.status === 200) {
+        await refreshAuthStatus();
         navigate("/settings");
       } else {
         setError("Login failed: " + response.data.message);
@@ -59,15 +51,13 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center">
-      <div className="p-5 max-w-md w-full mx-auto">
-        <div className="w-full flex flex-col mb-5">
+    <div className="flex min-h-screen flex-col justify-center">
+      <div className="mx-auto w-full max-w-md p-5">
+        <div className="mb-5 flex w-full flex-col">
           <h1 className="mb-1">Login</h1>
-          <p className="text-sm mb-2">
-            Welcome Back! Please enter your details
-          </p>
+          <p className="mb-2 text-sm">Welcome Back! Please enter your details</p>
         </div>
-        <div className="max-w-md w-full mx-auto mt-4 bg-white dark:bg-black/90 p-8 border border-gray-300 rounded-xl">
+        <div className="mx-auto mt-4 w-full max-w-md rounded-xl border border-gray-300 bg-white p-8 dark:bg-black/90">
           <form onSubmit={handleSubmit} className="space-y-4">
             <TextField
               id="standard-basic"
@@ -96,7 +86,7 @@ export default function Login() {
             </div>
           </form>
 
-          {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
+          {error && <div className="mt-2 text-sm text-red-500">{error}</div>}
         </div>
       </div>
     </div>

@@ -1,40 +1,34 @@
-import { useEffect, useState, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
-
-import CircularProgress from '@mui/material/CircularProgress';
-
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import LoadingPage from "../pages/LoadingPage";
 import { checkAuth } from "../services/auth";
+
+interface AuthContextType {
+  isAuthenticated: boolean | null;
+  refreshAuthStatus: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType>({
+  isAuthenticated: null,
+  refreshAuthStatus: async () => {},
+});
+
+export const useAuth = () => useContext(AuthContext);
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const navigate = useNavigate();
+
+  const refreshAuthStatus = async () => {
+    const authStatus = await checkAuth();
+    setIsAuthenticated(authStatus);
+  };
 
   useEffect(() => {
-    const authenticate = async () => {
-      const authStatus = await checkAuth();
-      setIsAuthenticated(authStatus);
-    };
-
-    authenticate();
+    refreshAuthStatus();
   }, []);
 
-  useEffect(() => {
-    if (isAuthenticated === false) {
-      navigate("/login");
-    }
-  }, [isAuthenticated, navigate]);
-
   if (isAuthenticated === null) {
-    return (
-      <div className="h-full flex items-center justify-center">
-          <CircularProgress color="secondary"  />
-      </div>
-    );
+    return <LoadingPage />;
   }
 
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  return <>{children}</>;
+  return <AuthContext.Provider value={{ isAuthenticated, refreshAuthStatus }}>{children}</AuthContext.Provider>;
 }
