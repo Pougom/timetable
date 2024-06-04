@@ -1,4 +1,16 @@
 import axios from "axios";
+import User from "../models/User";
+
+export async function getUser(): Promise<User | null> {
+  try {
+    const res = await axios.get("/api/user");
+    const user = res.data;
+    return user;
+  } catch (err) {
+    console.error("Error querying User: ", err?.message || err);
+    return null;
+  }
+}
 
 export async function getUsername() {
   // Hole den Wert aus dem sessionStorage und speichere ihn in einer Variablen
