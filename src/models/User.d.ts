@@ -3,5 +3,5 @@ export default interface User {
   email: string;
   username: string;
   password?: string;
-  isAdmin: boolean;
+  isadmin: boolean;
 }
