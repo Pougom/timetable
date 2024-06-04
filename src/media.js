@@ -1,8 +1,8 @@
 import multer from "multer";
 
-import { authMiddleware } from "../index.js";
-import { checkName } from "./utils/validation.js";
+import { authMiddleware } from "./auth.js";
 import { app_db } from "./db.js";
+import { checkName } from "./utils/validation.js";
 
 const upload = multer({ storage: multer.memoryStorage() });
 

@@ -3,12 +3,13 @@ import cors from "cors";
 import express from "express";
 import session from "express-session";
 
-import { login, logout, register, resetPassword } from "./src/auth.js";
+import { authRoutes } from "./src/auth.js";
 import { courseRoutes } from "./src/course.js";
 import { app_db } from "./src/db.js";
 import init from "./src/init.js";
 import { mediaRoutes } from "./src/media.js";
 import syncAppointmentsRoute from "./src/syncAppointments.js";
+import { usersRoutes } from "./src/users.js";
 
 const pgSession = pkg(session);
 
@@ -43,46 +44,15 @@ app.use(
   })
 );
 
-// Middleware zum Schutz geschützter Routen
-export function authMiddleware(req, res, next) {
-  if (req.session.userId) {
-    next();
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
-  }
-}
-
 app.get("/ping", (req, res) => {
   res.send({ message: "pong" });
 });
 
-app.post("/login", login);
-
-app.post("/register", authMiddleware, register);
-// Logout
-app.post("/logout", authMiddleware, logout);
-
-app.post("/reset-password", resetPassword);
-
-app.get("/checkAuth", authMiddleware, (req, res) => {
-  res.json({ authenticated: true, userId: req.session.userId });
-});
-
 app.post("/createInstance", syncAppointmentsRoute);
 
-app.get("/user", authMiddleware, async (req, res) => {
-  try {
-    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
+authRoutes(app);
 
-    let user = result.rows[0];
-    delete user.password;
-
-    res.json(user);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
-  }
-});
+usersRoutes(app);
 
 courseRoutes(app);
 
