@@ -2,6 +2,7 @@ import express from "express";
 import session from "express-session";
 import pkg from "connect-pg-simple";
 import cors from "cors";
+import net from 'net';
 
 import pool, { initDB } from "./src/db.js";
 import { login, register, logout, resetPassword } from "./src/auth.js";
@@ -103,3 +104,29 @@ app.get("/user", authMiddleware, async (req, res) => {
 app.listen(app.get("port"), () => {
   console.log(`Server running on port http://localhost:${app.get("port")}`);
 });
+
+app.get('/mailserverping', (req, res) => {
+  const target = process.env.SMTP_HOST; // Ersetze durch deinen Mailserver
+  const port = process.env.SMTP_PORT; // SMTP-Port
+  const startTime = new Date().valueOf();
+
+  const client = new net.Socket();
+
+  client.connect(port, target, () => {
+    const endTime = new Date().valueOf();
+    const latency = endTime - startTime;
+    client.destroy();
+    res.send({ latency });
+  });
+
+  client.on('error', (error) => {
+    res.send({ latency: -1 });
+  });
+
+  client.setTimeout(500, () => { // Timeout nach 5 Sekunden
+    client.destroy();
+    res.send({ latency: -99999 });
+  });
+});
+
+
