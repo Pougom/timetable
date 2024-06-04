@@ -1,12 +1,12 @@
 import TimeIndicator from "../components/text/TimeIndicator";
-import Latency from "../components/text/Latency";
 import Timetable from "../components/timetable/Timetable";
+import BackendLatency from "../components/text/Latency";
 
 export default function Home() {
   return (
     <>
       <div className="absolute right-1 bottom-1 text-gray-500">
-        <Latency />
+        <BackendLatency />
       </div>
       <div className="flex flex-col sm:flex-col xl:flex-row w-full h-full">
         <div className="flex flex-col xl:w-4/5 2xl:w-5/6 w-full grow overflow-auto">

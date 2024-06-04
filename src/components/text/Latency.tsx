@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-export default function Latency() {
+export default function BackendLatency() {
   const [latency, setLatency] = useState(-1);
 
   useEffect(() => {
