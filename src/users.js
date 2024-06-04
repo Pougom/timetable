@@ -17,14 +17,66 @@ export function usersRoutes(app) {
       res.status(500).json({ message: "Server error" });
     }
   });
+
+  app.get("/users", authMiddleware, async (req, res) => {
+    try {
+      if (!(await isAdmin(req.session.userId))) {
+        return res.status(401).send({ message: "Unauthorized" });
+      }
+
+      const result = await app_db.query("SELECT * FROM users");
+
+      for (const user of result.rows) {
+        delete user.password;
+      }
+
+      res.json(result.rows);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+}
+
+/**
+ *
+ * @param {number} id
+ * @returns {user | null}
+ */
+export async function getUser(id) {
+  try {
+    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [id]);
+
+    let user = result.rows[0];
+    delete user.password;
+
+    return user;
+  } catch (err) {
+    return null;
+  }
+}
+
+/**
+ *
+ * @param {number} id
+ * @returns {Promise<boolean>}
+ */
+async function isAdmin(id) {
+  try {
+    const user = await getUser(id);
+    if (user?.isadmin) {
+      return true;
+    }
+  } catch (err) {
+    console.error("Error Querying User: ", err);
+  }
+  return false;
 }
 
 export async function register(req, res) {
   // Check if User is admin User
   try {
-    const sqlResult = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
-    const user = sqlResult.rows[0];
-    if (user.isAdmin === false) {
+    if (!(await isAdmin(req.session.userId))) {
       return res.status(401).send({ message: "Unauthorized" });
     }
   } catch (err) {
