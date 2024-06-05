@@ -7,7 +7,6 @@ import { app_db } from "./db.js";
 import transporter from "./mail.js";
 import { checkEmail, checkName, checkPassword } from "./utils/validation.js";
 
-// Typdefinitionen importieren
 import "./types/session";
 
 interface SessionRequest extends Request {

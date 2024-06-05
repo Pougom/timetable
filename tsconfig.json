@@ -6,8 +6,13 @@
     "allowJs": true /* Allow javascript files to be compiled. */,
     "outDir": "dist" /* Redirect output structure to the directory. */,
     "sourceMap": true /* Generates corresponding '.map' file. */,
+    "strict": true /* Enable all strict type-checking options. */,
 
-    "pretty": true /* Stylize errors and messages using color and context. */
+    /* Linting */
+    "pretty": true /* Stylize errors and messages using color and context. */,
+    "noUnusedLocals": true /* Report errors on unused locals. */,
+    "noUnusedParameters": true /* Report errors on unused parameters. */,
+    "noFallthroughCasesInSwitch": true /* Report errors for fallthrough cases in switch statement. */
   },
   "include": ["src/**/*", "index.ts"],
   "exclude": ["node_modules", "tests"]

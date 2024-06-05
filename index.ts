@@ -54,7 +54,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
   }
 }
 
-app.get("/ping", (req: Request, res: Response) => {
+app.get("/ping", (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
