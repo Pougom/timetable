@@ -1,0 +1,13 @@
+{
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "watch": ["src", "index.ts"],
+  "ext": "js,json,ts",
+
+  "verbose": true,
+
+  "execMap": {
+    "ts": "node --loader ts-node/esm"
+  }
+}
