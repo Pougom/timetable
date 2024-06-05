@@ -1,29 +1,30 @@
 import bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
+import { Request, Response } from "express";
+import session from "express-session";
 
 import { app_db } from "./db.js";
 import transporter from "./mail.js";
-import {
-  checkEmail,
-  checkPassword,
-  checkName,
-} from "./utils/validation.js";
+import { checkEmail, checkName, checkPassword } from "./utils/validation.js";
 
-export async function login(req, res) {
+// Typdefinitionen importieren
+import "./types/session";
+
+interface SessionRequest extends Request {
+  session: session.Session & Partial<session.SessionData> & { userId?: string };
+}
+
+export async function login(req: SessionRequest, res: Response) {
   try {
     const { idString, password } = req.body;
-    
-    let result = undefined;
+
+    let result;
 
     // Check if provided idString is an email or username
     if (checkEmail(idString) === undefined) {
-      result = await app_db.query("SELECT * FROM users WHERE email = $1", [
-        idString,
-      ]);
+      result = await app_db.query("SELECT * FROM users WHERE email = $1", [idString]);
     } else {
-      result = await app_db.query("SELECT * FROM users WHERE username = $1", [
-        idString,
-      ]);
+      result = await app_db.query("SELECT * FROM users WHERE username = $1", [idString]);
     }
     const user = result.rows[0];
 
@@ -39,12 +40,10 @@ export async function login(req, res) {
   }
 }
 
-export async function register(req, res) {
+export async function register(req: SessionRequest, res: Response) {
   // Check if User is admin User
   try {
-    const sqlResult = await app_db.query("SELECT * FROM users WHERE id = $1", [
-      req.session.userId,
-    ]);
+    const sqlResult = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
     const user = sqlResult.rows[0];
     if (user.isAdmin === false) {
       return res.status(401).send({ message: "Unauthorized" });
@@ -72,16 +71,14 @@ export async function register(req, res) {
     );
 
     if (sqlResult.rowCount === 1) {
-      return res
-        .status(201)
-        .json({ message: "User registered", userId: result.rows[0].id });
+      return res.status(201).json({ message: "User registered", userId: sqlResult.rows[0].id });
     }
   } catch (err) {
     res.status(500).send("Error registering user");
   }
 }
 
-export async function logout(req, res) {
+export async function logout(req: SessionRequest, res: Response) {
   req.session.destroy((err) => {
     if (err) {
       return res.status(500).send("Error logging out");
@@ -90,7 +87,7 @@ export async function logout(req, res) {
   });
 }
 
-export async function resetPassword(req, res) {
+export async function resetPassword(req: Request, res: Response) {
   const { email } = req.body;
 
   try {
@@ -99,10 +96,10 @@ export async function resetPassword(req, res) {
 
     // Update the password in the database (you might want to hash it first)
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    const sqlResult = await app_db.query(
-      "UPDATE users SET password = $1 WHERE email = $2 RETURNING id",
-      [hashedPassword, email]
-    );
+    const sqlResult = await app_db.query("UPDATE users SET password = $1 WHERE email = $2 RETURNING id", [
+      hashedPassword,
+      email,
+    ]);
 
     if (sqlResult.rowCount === 0) {
       return res.status(404).send({ message: "User not found!" });

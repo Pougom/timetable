@@ -67,6 +67,6 @@ async function initDefaults() {
       console.log("APP_DB: Skipping defaults initialization.");
     }
   } catch (err) {
-    throw new Error("APP_DB: Error initializing Defaults:", err);
+    throw new Error("APP_DB: Error initializing Defaults: " + err.message || err);
   }
 }

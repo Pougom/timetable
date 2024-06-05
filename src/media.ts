@@ -1,13 +1,29 @@
+import express, { Request, Response } from "express";
 import multer from "multer";
 
 import { authMiddleware } from "../index.js";
-import { checkName } from "./utils/validation.js";
 import { app_db } from "./db.js";
+import { checkName } from "./utils/validation.js";
 
+// Multer-Einstellungen für das Hochladen von Dateien im Speicher
 const upload = multer({ storage: multer.memoryStorage() });
 
-export function mediaRoutes(app) {
-  app.post("/media", authMiddleware, upload.single("file"), async (req, res) => {
+// Definition der Schnittstellen für Multer-Datei und den Anfragekörper
+interface MulterRequest extends Request {
+  file: {
+    buffer: Buffer;
+    originalname: string;
+    mimetype: string;
+  };
+  body: {
+    displayOption: string;
+    mediaName: string;
+  };
+}
+
+// Definition der Routen für Medien-Uploads und -Verwaltung
+export function mediaRoutes(app: express.Application) {
+  app.post("/media", authMiddleware, upload.single("file"), async (req: MulterRequest, res: Response) => {
     try {
       const { displayOption, mediaName } = req.body;
       const fileBuffer = req.file.buffer;
@@ -23,12 +39,12 @@ export function mediaRoutes(app) {
 
       await app_db.query(
         `
-      INSERT INTO media (name, file_name, file_type, file_data, display_option) 
+        INSERT INTO media (name, file_name, file_type, file_data, display_option) 
         VALUES ($1, $2, $3, $4, $5)`,
         [mediaName, fileName, fileType, fileBuffer, displayOption]
       );
       res.status(200).send("File uploaded successfully");
-    } catch (err) {
+    } catch (err: any) {
       if (err.code === "23505") {
         return res.status(403).json({ message: "Media Name already exists" });
       } else {
@@ -38,7 +54,7 @@ export function mediaRoutes(app) {
     }
   });
 
-  app.get("/media", async (req, res) => {
+  app.get("/media", async (req: Request, res: Response) => {
     try {
       const result = await app_db.query("SELECT id, name, file_name, file_type, display_option, created_at FROM media");
       res.json(result.rows);
@@ -48,7 +64,7 @@ export function mediaRoutes(app) {
     }
   });
 
-  app.get("/media/:id", async (req, res) => {
+  app.get("/media/:id", async (req: Request, res: Response) => {
     const mediaId = parseInt(req.params.id, 10);
 
     if (isNaN(mediaId)) {
@@ -74,7 +90,7 @@ export function mediaRoutes(app) {
     }
   });
 
-  app.delete("/media/:id", authMiddleware, async (req, res) => {
+  app.delete("/media/:id", authMiddleware, async (req: Request, res: Response) => {
     const mediaId = parseInt(req.params.id, 10);
 
     if (isNaN(mediaId)) {

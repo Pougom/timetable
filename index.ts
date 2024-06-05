@@ -1,6 +1,6 @@
 import pkg from "connect-pg-simple";
 import cors from "cors";
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import session from "express-session";
 
 import { login, logout, register, resetPassword } from "./src/auth.js";
@@ -10,9 +10,11 @@ import init from "./src/init.js";
 import { mediaRoutes } from "./src/media.js";
 import syncAppointmentsRoute from "./src/syncAppointments.js";
 
+import "./types/session";
+
 const pgSession = pkg(session);
 
-const app = express();
+const app = express() as express.Application;
 
 // Initialisation
 await init();
@@ -44,7 +46,7 @@ app.use(
 );
 
 // Middleware zum Schutz geschützter Routen
-export function authMiddleware(req, res, next) {
+export function authMiddleware(req: Request, res: Response, next: NextFunction) {
   if (req.session.userId) {
     next();
   } else {
@@ -52,7 +54,7 @@ export function authMiddleware(req, res, next) {
   }
 }
 
-app.get("/ping", (req, res) => {
+app.get("/ping", (req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
@@ -64,13 +66,13 @@ app.post("/logout", authMiddleware, logout);
 
 app.post("/reset-password", resetPassword);
 
-app.get("/checkAuth", authMiddleware, (req, res) => {
+app.get("/checkAuth", authMiddleware, (req: Request, res: Response) => {
   res.json({ authenticated: true, userId: req.session.userId });
 });
 
 app.post("/createInstance", syncAppointmentsRoute);
 
-app.get("/user", authMiddleware, async (req, res) => {
+app.get("/user", authMiddleware, async (req: Request, res: Response) => {
   try {
     const result = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
 
