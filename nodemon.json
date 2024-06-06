@@ -8,6 +8,6 @@
   "verbose": true,
 
   "execMap": {
-    "ts": "node --loader ts-node/esm"
+    "ts": "tsc && node --inspect dist/index.js"
   }
 }
