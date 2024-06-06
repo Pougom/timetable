@@ -7,7 +7,7 @@ import { app_db } from "./db.js";
 import transporter from "./mail.js";
 import { checkEmail, checkName, checkPassword } from "./utils/validation.js";
 
-import "./types/session";
+import "./types/session.js";
 
 interface SessionRequest extends Request {
   session: session.Session & Partial<session.SessionData> & { userId?: string };

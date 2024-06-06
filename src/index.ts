@@ -3,14 +3,14 @@ import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import session from "express-session";
 
-import { login, logout, register, resetPassword } from "./src/auth.js";
-import { courseRoutes } from "./src/course.js";
-import { app_db } from "./src/db.js";
-import init from "./src/init.js";
-import { mediaRoutes } from "./src/media.js";
-import syncAppointmentsRoute from "./src/syncAppointments.js";
+import { login, logout, register, resetPassword } from "./auth.js";
+import { courseRoutes } from "./course.js";
+import { app_db } from "./db.js";
+import init from "./init.js";
+import { mediaRoutes } from "./media.js";
+import syncAppointmentsRoute from "./syncAppointments.js";
 
-import "./types/session";
+import "./types/session.js";
 
 const pgSession = pkg(session);
 
