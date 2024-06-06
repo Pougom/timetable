@@ -1,5 +1,7 @@
+import bcrypt from "bcrypt";
 import { authMiddleware } from "./auth.js";
 import { app_db } from "./db.js";
+import { checkEmail, checkName, checkPassword } from "./utils/validation.js";
 
 export function usersRoutes(app) {
   app.post("/register", authMiddleware, register);
@@ -102,9 +104,12 @@ export async function register(req, res) {
     );
 
     if (sqlResult.rowCount === 1) {
-      return res.status(201).json({ message: "User registered", userId: result.rows[0].id });
+      return res.status(201).json({ message: "User registered", userId: sqlResult.rows[0].id });
     }
   } catch (err) {
-    res.status(500).send("Error registering user");
+    if (err.code === "23505") {
+      return res.status(406).json({ message: err.detail || "User existiert bereits.", error: err });
+    }
+    res.status(500).json({ message: "Error registering user" });
   }
 }
