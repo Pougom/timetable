@@ -1,13 +1,4 @@
 {
-  "env": {
-    "NODE_ENV": "development"
-  },
-  "watch": ["src", "index.ts"],
-  "ext": "js,json,ts",
-
-  "verbose": true,
-
-  "execMap": {
-    "ts": "tsc && node --inspect dist/index.js"
-  }
+  "watch": ["src"],
+  "ext": "js,json,ts"
 }
