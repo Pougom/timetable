@@ -1,4 +1,4 @@
-FROM node:20-bookworm as BUILD_IMAGE
+FROM node:20-bookworm AS BUILD_IMAGE
 
 # SET work dir in container
 WORKDIR /app

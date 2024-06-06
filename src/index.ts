@@ -2,7 +2,6 @@ import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import session, { Store } from "express-session";
-
 import errorHandler from "errorhandler";
 import { login, logout, register, resetPassword } from "./auth.js";
 import { courseRoutes } from "./course.js";
