@@ -2,7 +2,6 @@ import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import session, { Store } from "express-session";
-import errorHandler from "errorhandler";
 import { login, logout, register, resetPassword } from "./auth.js";
 import { courseRoutes } from "./course.js";
 import { app_db } from "./db.js";
@@ -19,13 +18,6 @@ const app = express() as express.Application;
 await init();
 
 app.set("port", 8081);
-
-/**
- * Error Handler. Provides full stack
- */
-if (process.env.NODE_ENV === "development") {
-  app.use(errorHandler());
-}
 
 // define middleware body parser
 app.use(express.json({ limit: "2mb" }));
