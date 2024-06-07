@@ -1,14 +1,41 @@
+FROM node:20-bookworm AS BUILD_IMAGE
+
+# SET work dir in container
+WORKDIR /app
+
+# copy packages files
+COPY package.json .
+COPY package-lock.json .
+
+# install packages
+RUN npm ci --only=production && npm install typescript -g
+
+# TypesScript type definitions
+RUN npm i --save-dev @types/react && npm i --save-dev @types/react-dom
+
+# COPY APP (without .dockerignore)
+COPY . .
+
+# Build the app
+RUN npm run build
+
+#
+# Production environment
+#
 FROM node:20-slim
 
 # SET work dir in container
 WORKDIR /app
+
 # copy packages files
 COPY package.json .
 COPY package-lock.json .
+
 # install packages
 RUN npm ci --only=production
-# COPY APP (without .dockerignore)
-COPY . .
+
+# COPY Transpiled APP
+COPY --from=BUILD_IMAGE /app/dist /app
 
 # Environment Variables
 ## SMTP Server (for Reset Password)

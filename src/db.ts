@@ -1,21 +1,21 @@
-import pg from "pg";
 import fs from "fs";
+import pg from "pg";
 
 const { Pool } = pg;
 
-const app_db = new Pool({
+const app_db: pg.Pool = new Pool({
   user: process.env.DB_APP_USER,
   host: process.env.DB_APP_HOST,
   database: process.env.DB_APP_NAME,
   password: process.env.DB_APP_PASS,
-  port: process.env.DB_APP_PORT,
+  port: Number(process.env.DB_APP_PORT),
 });
-const splan_db = new Pool({
+const splan_db: pg.Pool = new Pool({
   user: process.env.DB_SPLAN_USER,
   host: process.env.DB_SPLAN_HOST,
   database: process.env.DB_SPLAN_NAME,
   password: process.env.DB_SPLAN_PASS,
-  port: process.env.DB_SPLAN_PORT,
+  port: Number(process.env.DB_SPLAN_PORT),
 });
 
 export { app_db, splan_db };
@@ -27,13 +27,16 @@ export { app_db, splan_db };
  * @returns {Promise<pg.QueryResult>} The result of the query
  * @throws {Error} If the file could not be read or the query could not be executed
  */
-export async function executeSqlFile(pg_pool, filePath) {
+export async function executeSqlFile(pg_pool: pg.Pool, filePath: string): Promise<pg.QueryResult | undefined> {
   try {
     const migrationSQL = fs.readFileSync(filePath, "utf-8");
     const res = await pg_pool.query(migrationSQL);
     return res;
-  } catch (err) {
-    throw new Error(`Error executing "${filePath}" file:`, err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      throw new Error(`Error executing "${filePath}" file: ${err.message}`);
+    }
+    throw new Error(`Error executing "${filePath}" file: ${err}`);
   }
 }
 
@@ -42,7 +45,7 @@ export async function executeSqlFile(pg_pool, filePath) {
  * @param {string} tableName that will be checked
  * @returns {Promise<boolean>} True if the table has data, false otherwise
  */
-export async function tableHasData(tableName) {
+export async function tableHasData(tableName: string) {
   try {
     // Check if the table exists
     const tableExistsRes = await app_db.query(

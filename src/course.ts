@@ -1,8 +1,10 @@
+import express, { Request, Response } from "express";
+
 import { app_db } from "./db.js";
 
-export function courseRoutes(app) {
+export function courseRoutes(app: express.Application) {
   // Route für die Abfrage der Daten
-  app.get("/course/today", async (req, res) => {
+  app.get("/course/today", async (_req: Request, res: Response): Promise<void> => {
     try {
       const query = `
         SELECT a.start_time,

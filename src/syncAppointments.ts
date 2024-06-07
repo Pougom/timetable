@@ -1,6 +1,8 @@
+import { Request, Response } from "express";
+
 import { app_db, splan_db } from "./db.js";
 
-export async function syncAppointments() {
+export async function syncAppointments(): Promise<void> {
   console.log("Syncing appointments...");
   // Clear the Tables
   await app_db.query(`
@@ -93,12 +95,15 @@ GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_n
   console.log("Appointments synced.");
 }
 
-export default async function syncAppointmentsRoute(req, res) {
+export default async function syncAppointmentsRoute(_req: Request, res: Response) {
   try {
-    syncAppointments();
+    await syncAppointments();
     res.json({ message: "Termine erfolgreich geladen." });
-  } catch (err) {
-    console.error("Error executing query", err.message || err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("Error executing query", err.message);
+    }
+    console.error("Error executing query", err);
     res.status(500).json({ message: "Server error", error: err });
   }
 }

@@ -11,8 +11,12 @@ export default async function init() {
   });
   try {
     await app_db.connect();
-  } catch (err) {
-    console.error("Fehler beim Verbinden mit der App Datenbank: ", err.message || err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("Fehler beim Verbinden mit der App Datenbank: ", err.message);
+    }
+    console.error("Fehler beim Verbinden mit der App Datenbank: ", String(err));
+
     // Beende das Programm
     process.exit(1);
   }
@@ -25,8 +29,11 @@ export default async function init() {
   });
   try {
     await splan_db.connect();
-  } catch (err) {
-    console.error("SPLAN_DB: Fehler beim Verbinden: ", err.message || err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("SPLAN_DB: Fehler beim Verbinden: ", err.message);
+    }
+    console.error("SPLAN_DB: Fehler beim Verbinden: ", err);
   }
 
   try {
@@ -34,8 +41,11 @@ export default async function init() {
     await initDefaults();
 
     await syncAppointments();
-  } catch (err) {
-    console.error("Fehler beim initialisieren der Datenbanken: ", err.message || err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("Fehler beim initialisieren der Datenbanken: ", err.message);
+    }
+    console.error("Fehler beim initialisieren der Datenbanken: ", err);
   }
 }
 
@@ -43,7 +53,7 @@ async function initTables() {
   try {
     await executeSqlFile(app_db, "db/app_db-tables.init.sql");
     console.log("APP_DB: Tables initialized if not exists.");
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("APP_DB: Error initializing tables:", err);
   }
 }
@@ -66,7 +76,10 @@ async function initDefaults() {
     } else {
       console.log("APP_DB: Skipping defaults initialization.");
     }
-  } catch (err) {
-    throw new Error("APP_DB: Error initializing Defaults:", err);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      throw new Error("APP_DB: Error initializing Defaults: " + err.message);
+    }
+    throw new Error("APP_DB: Error initializing Defaults: " + err);
   }
 }
