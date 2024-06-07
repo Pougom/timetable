@@ -5,11 +5,13 @@ const asciiFormat = /^[\x00-\x7F]*$/;
 /**
  * Function that checks if the email is valid
  * @param email string that will be checked
- * @returns an empty string if the email is valid, otherwise a string with an error message
+ * @returns undefined if the email is valid, otherwise a string with an error message
  */
 export function checkEmail(email: string): string | undefined {
   if (!mailFormat.test(email)) {
     return "No valid email address!";
+  } else if (email.length > 99) {
+    return "Maximum 99 characters!";
   }
   return undefined;
 }
@@ -27,9 +29,9 @@ export function checkPassword(password: string): string | undefined {
 }
 
 /**
- * Function that checks if the username is acceptable
+ * Function that checks if the name is acceptable
  * @param name string that will be checked
- * @returns an empty string if the username is valid, otherwise a string with an error message
+ * @returns an empty string if the name is valid, otherwise a string with an error message
  */
 export function checkName(name: string): string | undefined {
   if (name.length < 3) {

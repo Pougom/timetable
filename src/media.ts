@@ -62,6 +62,9 @@ export function mediaRoutes(app: express.Application) {
   });
 
   app.get("/media/:id", async (req: Request, res: Response) => {
+    if (!req.params.id) {
+      return res.status(401).json({ message: "Please provide an ID." });
+    }
     const mediaId = parseInt(req.params.id, 10);
 
     if (isNaN(mediaId)) {
@@ -88,6 +91,9 @@ export function mediaRoutes(app: express.Application) {
   });
 
   app.delete("/media/:id", authMiddleware, async (req: Request, res: Response) => {
+    if (!req.params.id) {
+      return res.status(401).json({ message: "Please provide an ID." });
+    }
     const mediaId = parseInt(req.params.id, 10);
 
     if (isNaN(mediaId)) {
