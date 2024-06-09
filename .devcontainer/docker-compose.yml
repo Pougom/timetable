@@ -1,7 +1,7 @@
 services:
   frontend_dev:
-    image: mcr.microsoft.com/devcontainers/typescript-node:20
-    command: ["sleep", "infinity"]
+    image: mcr.microsoft.com/devcontainers/typescript-node:20-bookworm
+    command: sleep infinity
     volumes:
       - ..:/workspaces/frontend:cached
     environment:
