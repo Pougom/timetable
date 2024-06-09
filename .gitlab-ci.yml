@@ -128,18 +128,16 @@ container_scanning:
     - echo "Logging into Docker Registry..."
     - ssh $SSH_USER@$SSH_IP "echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"
     - echo "Pull newest Image..."
-    - ssh $SSH_USER@$SSH_IP "docker pull ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}"
+    - ssh $SSH_USER@$SSH_IP "docker pull ${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
     - echo "Change version in .env file..."
-    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && sed -i "s/^${ENV_SERVICE_VERSION_NAME}=.*/${ENV_SERVICE_VERSION_NAME}=${CI_COMMIT_TAG}/" .env"
+    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && sed -i "s/^${ENV_SERVICE_VERSION_NAME}=.*/${ENV_SERVICE_VERSION_NAME}=${IMAGE_TAG}/" .env"
     - echo "Running new Docker container..."
     - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose up -d"
   rules:
     - if: '$FORCE_DEPLOY == "true"'
       when: on_success
-    - if: $CI_COMMIT_TAG
-      when: manual
 
-"Deploy To Staging":
+.deploy-staging-template:
   extends: .deploy-template
   stage: deploy:staging
   environment:
@@ -153,6 +151,22 @@ container_scanning:
     SSH_IP: $STAG_SSH_IP
     SSH_USER: $STAG_SSH_USER
     SSH_PRIVATE_KEY: $STAG_SSH_PRIVATE_KEY
+
+"Deploy Dev Image To Staging":
+  extends: .deploy-staging-template
+  variables:
+    IMAGE_TAG: dev-${CI_COMMIT_SHORT_SHA}
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+
+"Deploy To Staging":
+  extends: .deploy-staging-template
+  variables:
+    IMAGE_TAG: $CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
 
 "Deploy To Production":
   extends: .deploy-template
@@ -168,6 +182,10 @@ container_scanning:
     SSH_IP: $PROD_SSH_IP
     SSH_USER: $PROD_SSH_USER
     SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
+    IMAGE_TAG: $CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
 
 ### Cleanup Environment
 .stop-template:
@@ -176,8 +194,7 @@ container_scanning:
     - echo "Stopping and removing existing Docker container..."
     - ssh -v $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose down $SERVICE_NAME || true"
   rules:
-    - if: $CI_COMMIT_TAG
-      when: manual
+    - when: manual
 
 "Stop Staging":
   extends: .stop-template
