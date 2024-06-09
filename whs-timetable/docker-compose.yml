@@ -23,6 +23,7 @@ services:
       - TZ=Europe/Berlin
     networks:
       - default
+      - caddy_default
       - splan_db_default
     depends_on:
       - app_db
