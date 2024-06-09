@@ -202,8 +202,6 @@ container_scanning:
   environment:
     name: staging
     action: stop
-  needs:
-    - "Deploy To Staging"
   variables:
     DEPLOY_ENVIRONMENT: "Staging"
     STACK_DIR: $STAG_STACK_DIR
@@ -217,8 +215,6 @@ container_scanning:
   environment:
     name: production
     action: stop
-  needs:
-    - "Deploy To Production"
   variables:
     DEPLOY_ENVIRONMENT: "Production"
     STACK_DIR: $PROD_STACK_DIR
