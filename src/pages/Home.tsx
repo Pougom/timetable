@@ -1,5 +1,5 @@
+import { useTheme } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
-
 import Media from "../components/media/Media";
 import MediaPreview from "../components/media/MediaPreview";
 import displayOptions from "../components/media/displayOptions";
@@ -13,6 +13,8 @@ export default function Home() {
   const [initializing, setInitializing] = useState(true);
 
   const loading = useRef(false);
+
+  const theme = useTheme();
 
   async function loadMediaList() {
     if (loading.current) {
@@ -142,14 +144,18 @@ export default function Home() {
         <Timetable />
       </div>
       <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:flex-col xl:items-center xl:justify-between">
-        <div className="flex h-fit flex-col items-center sm:w-1/3 md:w-1/2 xl:w-full">
-          <div className="flex h-14 w-full bg-black">
-            <p className="mx-auto my-auto w-fit justify-center text-white">
+        <div className="flex h-fit flex-col items-center sm:h-full sm:w-1/3 md:w-1/2 xl:h-fit xl:w-full">
+          <div className="flex h-14 w-full bg-black text-white">
+            <p className="mx-auto my-auto w-fit">
               <TimeIndicator />
             </p>
           </div>
-          <div className="hidden w-full items-center sm:flex">
-            <img src="/images/whs-logo.png" alt="WHS-LOGO" className="w-full" />
+          <div className="hidden h-full w-full items-center sm:flex">
+            <img
+              className="my-auto w-full p-2 md:p-5"
+              src={theme.palette.mode === "dark" ? "/images/whs-logo-dark.png" : "/images/whs-logo.png"}
+              alt="WHS-LOGO"
+            />
           </div>
         </div>
         <div className="flex w-full overflow-hidden xl:flex-grow-0 xl:items-center">
