@@ -1,4 +1,7 @@
-FROM node:20-bookworm as BUILD_IMAGE
+#
+# Build environment
+#
+FROM node:20.14-bookworm-slim as BUILD_IMAGE
 
 # SET work dir in container
 WORKDIR /app
@@ -22,17 +25,12 @@ RUN npm run build
 #
 # Production environment
 #
-FROM nginx:stable-bookworm
+FROM nginx:1.26.1-bookworm AS PRODUCTION_IMAGE
 COPY --from=BUILD_IMAGE /app/dist /usr/share/nginx/html
 
 # Copy Nginx configuration file template
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-
-# Environment variables
-## BACKEND HOST
-ENV BACKEND_HOST=BACKEND
-ENV BACKEND_PORT=8081
 
 WORKDIR /usr/share/nginx/html
 EXPOSE 80
