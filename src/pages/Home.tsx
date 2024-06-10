@@ -145,7 +145,7 @@ export default function Home() {
       </div>
       <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:flex-col xl:items-center xl:justify-between">
         <div className="flex h-fit flex-col items-center sm:h-full sm:w-1/3 md:w-1/2 xl:h-fit xl:w-full">
-          <div className="flex h-14 w-full bg-black text-white">
+          <div className="flex h-20 w-full bg-black text-white">
             <p className="mx-auto my-auto w-fit">
               <TimeIndicator />
             </p>
