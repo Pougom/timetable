@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
 import Media from "../components/media/Media";
@@ -7,14 +8,23 @@ import TimeIndicator from "../components/text/TimeIndicator";
 import Timetable from "../components/timetable/Timetable";
 import { fetchMedia, fetchMediaList } from "../services/media";
 
+interface SelectedMedia {
+  bottom: number;
+  right: number;
+}
+
 export default function Home() {
   const [mediaList, setMediaList] = useState<Media[]>([]);
-  const [selectedMediaId, setSelectedMediaId] = useState<{ bottom: number; right: number }>({ bottom: -1, right: -1 });
+  const [selectedMediaId, setSelectedMediaId] = useState<{ current: SelectedMedia; next: SelectedMedia }>({
+    current: { bottom: -1, right: -1 },
+    next: { bottom: -1, right: -1 },
+  });
   const [initializing, setInitializing] = useState(true);
 
   const loading = useRef(false);
 
   const theme = useTheme();
+  const isXlUp = useMediaQuery("(min-width: 1280px)");
 
   async function loadMediaList() {
     if (loading.current) {
@@ -45,13 +55,6 @@ export default function Home() {
       }
 
       if (changed) {
-        if (updatedMediaList.find((media: Media) => !media.file)) {
-          const changedFiles = await loadMediaFile(updatedMediaList);
-
-          console.debug("Media list updated (changedFiles=", changedFiles, ")...", updatedMediaList);
-        } else {
-          console.debug("Media list updated ...", updatedMediaList);
-        }
         mediaList.splice(0, mediaList.length);
         for (const media of updatedMediaList) {
           mediaList.push(media);
@@ -68,23 +71,21 @@ export default function Home() {
     }
   }
 
-  async function loadMediaFile(list: Media[]): Promise<boolean> {
-    console.debug("Sync media...");
+  async function loadMediaFile(media: Media): Promise<boolean> {
+    console.debug(`Sync media ${media.id}...`);
 
     let changed = false;
     try {
-      for (const media of list) {
-        if (!media.file) {
-          const fileData = await fetchMedia(media.id);
-          if (fileData) {
-            media.file = fileData;
-            changed = true;
-          }
-          console.debug(`Media ${media.id} synced`);
+      if (!media.file) {
+        const fileData = await fetchMedia(media.id);
+        if (fileData) {
+          media.file = fileData;
+          changed = true;
         }
+        console.debug(`Media ${media.id} synced`);
       }
       if (changed) {
-        console.debug("Media synced:", list);
+        console.debug("Media synced:", media);
         return true;
       }
     } catch (error) {
@@ -109,26 +110,46 @@ export default function Home() {
   function selectNextMediaId() {
     console.debug("Selecting next media IDs...");
 
-    const nextBottomIndex = findNextIndex("bottom", selectedMediaId.bottom);
-    const nextRightIndex = findNextIndex("right", selectedMediaId.right);
-
-    selectedMediaId.bottom = nextBottomIndex;
-    selectedMediaId.right = nextRightIndex;
-    setSelectedMediaId({ ...selectedMediaId });
-
-    console.debug(`Selected media IDs: bottom: ${nextBottomIndex}, right: ${nextRightIndex}`);
-    console.debug("Media list:", mediaList);
+    if (mediaList) {
+      if (selectedMediaId.next.right === -1) {
+        selectedMediaId.next.right = findNextIndex("right", -1);
+        console.debug(`Selected media IDs - right: ${selectedMediaId.next.right}`);
+      }
+      if (selectedMediaId.next.bottom === -1) {
+        selectedMediaId.next.bottom = findNextIndex("bottom", -1);
+        console.debug(`Selected media IDs - bottom: ${selectedMediaId.next.bottom}`);
+      }
+      setSelectedMediaId({ ...selectedMediaId });
+    }
   }
 
   useEffect(() => {
-    const interval = setInterval(selectNextMediaId, 10000);
+    const interval = setInterval(selectNextMediaId, 1000 * 10); // 10 seconds
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(loadMediaList, 1000 * 60 * 5);
+    const interval = setInterval(loadMediaList, 1000 * 60 * 5); // 5 minutes
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (mediaList) {
+      if (selectedMediaId.next.right !== -1)
+        loadMediaFile(mediaList[selectedMediaId.next.right]).then(() => {
+          selectedMediaId.current.right = selectedMediaId.next.right;
+          selectedMediaId.next.right = -1;
+          setSelectedMediaId(selectedMediaId);
+        });
+      if (selectedMediaId.next.bottom !== -1) {
+        loadMediaFile(mediaList[selectedMediaId.next.bottom]).then(() => {
+          selectedMediaId.current.bottom = selectedMediaId.next.bottom;
+          selectedMediaId.next.bottom = -1;
+          setSelectedMediaId(selectedMediaId);
+        });
+      }
+    }
+  }, [mediaList, selectedMediaId]);
 
   useEffect(() => {
     if (initializing) {
@@ -143,9 +164,9 @@ export default function Home() {
       <div className="flex w-full grow flex-col overflow-auto">
         <Timetable />
       </div>
-      <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:flex-col xl:items-center xl:justify-between">
+      <div className="flex w-full flex-col sm:flex-row xl:w-1/4 xl:min-w-80 xl:max-w-sm xl:flex-col xl:items-center xl:justify-between">
         <div className="flex h-fit flex-col items-center sm:h-full sm:w-1/3 md:w-1/2 xl:h-fit xl:w-full">
-          <div className="flex h-20 w-full bg-black text-white">
+          <div className="flex h-20 w-full bg-black leading-6 text-white">
             <p className="mx-auto my-auto w-fit">
               <TimeIndicator />
             </p>
@@ -158,25 +179,28 @@ export default function Home() {
             />
           </div>
         </div>
-        <div className="flex w-full overflow-hidden xl:flex-grow-0 xl:items-center">
-          <div className="hidden w-full xl:flex">
-            {selectedMediaId.right !== -1 && mediaList?.[selectedMediaId.right]?.file && (
-              <MediaPreview
-                file={mediaList[selectedMediaId.right].file}
-                width={displayOptions.right.width}
-                height={displayOptions.right.height}
-              />
-            )}
-          </div>
-          <div className="w-full sm:flex-col xl:hidden">
-            {selectedMediaId.bottom !== -1 && mediaList?.[selectedMediaId.bottom]?.file && (
-              <MediaPreview
-                file={mediaList[selectedMediaId.bottom].file}
-                width={displayOptions.bottom.width}
-                height={displayOptions.bottom.height}
-              />
-            )}
-          </div>
+        <div className="flex w-full overflow-y-hidden xl:flex-grow-0 xl:items-center">
+          {isXlUp
+            ? selectedMediaId.current.right !== -1 &&
+              mediaList?.[selectedMediaId.current.right]?.file && (
+                <div className="w-full xl:flex">
+                  <MediaPreview
+                    file={mediaList[selectedMediaId.current.right].file}
+                    width={displayOptions.right.width}
+                    height={displayOptions.right.height}
+                  />
+                </div>
+              )
+            : selectedMediaId.current.bottom !== -1 &&
+              mediaList?.[selectedMediaId.current.bottom]?.file && (
+                <div className="w-full sm:flex-col">
+                  <MediaPreview
+                    file={mediaList[selectedMediaId.current.bottom].file}
+                    width={displayOptions.bottom.width}
+                    height={displayOptions.bottom.height}
+                  />
+                </div>
+              )}
         </div>
       </div>
     </div>
