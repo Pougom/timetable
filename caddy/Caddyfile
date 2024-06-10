@@ -11,17 +11,17 @@
 anzeige2.swt.w-hs.de {
     encode gzip
 
-    handle /adminer {
+    handle /adminer/* {
         import adminer_auth
- 
+
         reverse_proxy whs-timetable-production-adminer-1:8080
     }
 
-    handle /api {
+    handle /api/* {
         reverse_proxy whs-timetable-production-backend-1:8081
     }
 
-    handle {
+    handle * {
         reverse_proxy whs-timetable-production-frontend-1
     }
 }
@@ -29,17 +29,17 @@ anzeige2.swt.w-hs.de {
 anzeige2.swt.w-hs.de:8080 {
     encode gzip
 
-    handle /adminer {
-        import adminer_auth        
+    handle /adminer/* {
+        import adminer_auth
 
         reverse_proxy whs-timetable-staging-adminer-1:8080
     }
 
-    handle /api {
+    handle /api/* {
         reverse_proxy whs-timetable-staging-backend-1:8081
     }
 
-    handle {
+    handle * {
         reverse_proxy whs-timetable-staging-frontend-1
     }
 }
