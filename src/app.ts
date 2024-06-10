@@ -3,19 +3,14 @@ import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import session, { Store } from "express-session";
 import { login, logout, register, resetPassword } from "./auth.js";
-import { courseRoutes } from "./course.js";
 import { app_db } from "./db.js";
-import init from "./init.js";
-import { mediaRoutes } from "./media.js";
+import courseRoutes from "./routes/course.js";
+import mediaRoutes from "./routes/media.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
-import "./types/session.js";
 
 const pgSession = pkg(session);
 
 const app = express() as express.Application;
-
-// Initialisation
-await init();
 
 app.set("port", 8081);
 
@@ -52,25 +47,25 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
   }
 }
 
-app.get("/ping", (_req: Request, res: Response) => {
+app.get("/api/ping", (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
-app.post("/login", login);
+app.post("/api/login", login);
 
-app.post("/register", authMiddleware, register);
+app.post("/api/register", authMiddleware, register);
 // Logout
-app.post("/logout", authMiddleware, logout);
+app.post("/api/logout", authMiddleware, logout);
 
-app.post("/reset-password", resetPassword);
+app.post("/api/reset-password", resetPassword);
 
-app.get("/checkAuth", authMiddleware, (req: Request, res: Response) => {
+app.get("/api/checkAuth", authMiddleware, (req: Request, res: Response) => {
   res.json({ authenticated: true, userId: req.session.userId });
 });
 
-app.post("/createInstance", syncAppointmentsRoute);
+app.post("/api/createInstance", syncAppointmentsRoute);
 
-app.get("/user", authMiddleware, async (req: Request, res: Response) => {
+app.get("/api/user", authMiddleware, async (req: Request, res: Response) => {
   try {
     const result = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
 
@@ -84,16 +79,8 @@ app.get("/user", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-courseRoutes(app);
+app.use("/api/course", courseRoutes);
 
-mediaRoutes(app);
+app.use("/api/media", mediaRoutes);
 
-/**
- * Start Express server.
- */
-const server = app.listen(app.get("port"), () => {
-  console.log("  App is running at http://localhost:%d in %s mode", app.get("port"), app.get("env"));
-  console.log("  Press CTRL-C to stop\n");
-});
-
-export default server;
+export default app;

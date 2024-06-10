@@ -1,4 +1,7 @@
-FROM node:20-bookworm AS BUILD_IMAGE
+#
+# Build environment
+#
+FROM node:20.14-bookworm-slim AS BUILD_IMAGE
 
 # SET work dir in container
 WORKDIR /app
@@ -22,7 +25,7 @@ RUN npm run build
 #
 # Production environment
 #
-FROM node:20-slim
+FROM node:20.14-bookworm-slim AS PRODUCTION_IMAGE
 
 # SET work dir in container
 WORKDIR /app
@@ -59,4 +62,4 @@ ENV DB_SPLAN_PASS=changeme
 
 # RUN the App
 EXPOSE 8081
-CMD ["node", "index.js"]
+CMD ["node", "server.js"]

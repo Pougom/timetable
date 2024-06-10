@@ -2,6 +2,7 @@ services:
   # Update this to the name of the service you want to work with in your docker-compose.yml file
   backend_dev:
     image: mcr.microsoft.com/devcontainers/typescript-node:20-bookworm
+    command: sleep infinity
     volumes:
       - ..:/workspaces/backend:cached
     environment:
@@ -24,15 +25,16 @@ services:
       - SMTP_PORT=587
     env_file:
       - .env.local
-    command: sleep infinity
     ports:
       - "8081:8081"
 
   app_db:
     image: postgres:16-bookworm
     restart: unless-stopped
-    env_file:
-      - ../db/app_db.env
+    environment:
+      - POSTGRES_USER=swt
+      - POSTGRES_PASSWORD=changeme
+      - POSTGRES_DB=swt
     volumes:
       - app_db_data:/var/lib/postgresql/data
     ports:
@@ -41,11 +43,16 @@ services:
   splan_db:
     image: postgres:16-bookworm
     restart: unless-stopped
-    env_file:
-      - ../db/splan_db.env
+    environment:
+      # Statisch in dem SQL Dump genutzter Username (nicht ändern)
+      - POSTGRES_USER=sa
+      # Password des sa user (änderbar)
+      - POSTGRES_PASSWORD=changeme
+      # Datenbank name (änderbar)
+      - POSTGRES_DB=SPLAN
     volumes:
       - splan_db_data:/var/lib/postgresql/data
-      - ../db/splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
+      - ./splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
     ports:
       - "5433:5432"
 
