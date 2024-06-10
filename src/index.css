@@ -5,14 +5,14 @@
 @tailwind utilities;
 
 body {
-  @apply text-black dark:text-white bg-gray-50 dark:bg-black/80 w-screen h-screen;
+  @apply h-screen w-screen bg-gray-50 text-black dark:bg-black/80 dark:text-white;
   font-family: "Raleway", Verdana, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
-  @apply w-screen h-screen;
+  @apply h-screen w-screen;
 }
 
 /* CSS-Reset für padding und margin */
@@ -20,4 +20,17 @@ body {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* Minimal scrollbar */
+::-webkit-scrollbar {
+  @apply h-2 w-2;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-md bg-black hover:bg-gray-600;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-white dark:bg-gray-500;
 }
