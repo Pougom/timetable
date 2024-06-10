@@ -32,10 +32,7 @@
           "formatOnSave": true
         },
         "vite": {
-          "port": 8080,
-          "autoStart": false,
-          "browserType": "system",
-          "devCommand": "npm run dev"
+          "autoStart": false
         },
         "millionLint": {
           "showWelcomeMessage": false
