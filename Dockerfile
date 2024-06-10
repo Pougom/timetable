@@ -59,4 +59,4 @@ ENV DB_SPLAN_PASS=changeme
 
 # RUN the App
 EXPOSE 8081
-CMD ["node", "index.js"]
+CMD ["node", "server.js"]
