@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import axios from "axios";
+import { useEffect, useState } from "react";
 
 export default function Latency() {
     const [latency, setLatency] = useState(-1);
@@ -7,7 +7,7 @@ export default function Latency() {
     useEffect(() => {
         const interval = setInterval(() => {
             axios
-                .get("/mailserverping")
+                .get("/api/mailserverping")
                 .then((response) => {
                     // handle success
                     const data = response.data;
@@ -18,7 +18,7 @@ export default function Latency() {
                     setLatency(-1);
                     console.log(error);
                 });
-        }, 1000);
+        }, 10000);
         return () => clearInterval(interval);
     }, []);
 
