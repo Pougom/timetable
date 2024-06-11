@@ -16,6 +16,31 @@ export default function Allgemein() {
     user: null,
   });
 
+  // const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus>({
+  //   available: false,
+  //   latency: -1,
+  //   address: null,
+  //   port: null,
+  //   host: null,
+  //   user: null,
+  // });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      queryMailServerStatus().then((mailServerStatus) => {
+        if (mailServerStatus) {
+          setMailServerStatus(mailServerStatus);
+        } else {
+          setMailServerStatus((prevStatus) => ({
+            ...prevStatus,
+            latency: -1,
+          }));
+        }
+      });
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [mailServerStatus]);
+
   useEffect(() => {
     const interval = setInterval(() => {
       queryMailServerStatus().then((mailServerStatus) => {
