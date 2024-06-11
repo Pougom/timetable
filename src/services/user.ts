@@ -7,7 +7,11 @@ export async function getUser(): Promise<User | null> {
     const user = res.data;
     return user;
   } catch (err) {
-    console.error("Error querying User: ", err?.message || err);
+    if (axios.isAxiosError(err)) {
+      console.error("Error querying User: ", err.response?.data.message || err.message);
+    } else {
+      console.error("Error querying User: ", err);
+    }
     return null;
   }
 }

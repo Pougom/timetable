@@ -27,7 +27,13 @@ export default function CreateUserForm() {
       setEmail("");
     } catch (error: unknown) {
       setIsError(true);
-      setMessage("Error creating user: " + error?.response?.data?.message || error?.message);
+      if (axios.isAxiosError(error)) {
+        console.error(error.response?.data.message || error.message);
+        setMessage("Error creating user: " + error.response?.data.message || error.message);
+      } else {
+        setMessage("Unknown Error at creating user.");
+        console.error("Unknown Error at creating user:", error);
+      }
     }
   };
   return (
