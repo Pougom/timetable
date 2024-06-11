@@ -23,7 +23,6 @@ export default function Users() {
 
     fetchUsers();
   }, []);
-
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="mx-auto text-2xl">Users</h1>

@@ -1,3 +1,4 @@
+import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import axios from "axios";
 import { useState } from "react";
 
@@ -23,20 +24,48 @@ export default function EditUser({ userId }: { userId: string }) {
       setMessage("Error editing user");
     }
   };
-
   return (
-    <div>
-      <h2>Edit User</h2>
-      <form onSubmit={handleSubmit}>
-        <label>Email:</label>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label>Username:</label>
-        <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
-        <label>Password:</label>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit">Save Changes</button>
-      </form>
-      {message && <p>{message}</p>}
-    </div>
+    <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
+      <Typography variant="h6" gutterBottom>
+        Edit User
+      </Typography>
+      <TextField
+        margin="normal"
+        required
+        fullWidth
+        id="email"
+        label="Email"
+        name="email"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <TextField
+        margin="normal"
+        required
+        fullWidth
+        id="username"
+        label="Username"
+        name="username"
+        autoComplete="username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+      />
+      <TextField
+        margin="normal"
+        fullWidth
+        name="password"
+        label="Password"
+        type="password"
+        id="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 2 }}>
+        Save Changes
+      </Button>
+      {message && <Alert severity={message === "Error editing user" ? "error" : "success"}>{message}</Alert>}
+    </Box>
   );
 }
