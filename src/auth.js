@@ -3,27 +3,40 @@ import { randomBytes } from "crypto";
 
 import { app_db } from "./db.js";
 import transporter from "./mail.js";
-import {
-  checkEmail,
-  checkPassword,
-  checkName,
-} from "./utils/validation.js";
+import { checkEmail } from "./utils/validation.js";
+
+export function authRoutes(app) {
+  app.post("/login", login);
+  // Logout
+  app.post("/logout", authMiddleware, logout);
+
+  app.post("/reset-password", resetPassword);
+
+  app.get("/checkAuth", authMiddleware, (req, res) => {
+    res.json({ authenticated: true, userId: req.session.userId });
+  });
+}
+
+// Middleware zum Schutz geschützter Routen
+export function authMiddleware(req, res, next) {
+  if (req.session.userId) {
+    next();
+  } else {
+    res.status(401).json({ message: "Unauthorized" });
+  }
+}
 
 export async function login(req, res) {
   try {
     const { idString, password } = req.body;
-    
+
     let result = undefined;
 
     // Check if provided idString is an email or username
     if (checkEmail(idString) === undefined) {
-      result = await app_db.query("SELECT * FROM users WHERE email = $1", [
-        idString,
-      ]);
+      result = await app_db.query("SELECT * FROM users WHERE email = $1", [idString]);
     } else {
-      result = await app_db.query("SELECT * FROM users WHERE username = $1", [
-        idString,
-      ]);
+      result = await app_db.query("SELECT * FROM users WHERE username = $1", [idString]);
     }
     const user = result.rows[0];
 
@@ -36,48 +49,6 @@ export async function login(req, res) {
     }
   } catch (err) {
     res.status(500).json({ message: "Error logging in" });
-  }
-}
-
-export async function register(req, res) {
-  // Check if User is admin User
-  try {
-    const sqlResult = await app_db.query("SELECT * FROM users WHERE id = $1", [
-      req.session.userId,
-    ]);
-    const user = sqlResult.rows[0];
-    if (user.isAdmin === false) {
-      return res.status(401).send({ message: "Unauthorized" });
-    }
-  } catch (err) {
-    return res.status(500).send({ message: "Error checking user" });
-  }
-
-  try {
-    const { username, email, password } = req.body;
-
-    if (checkEmail(email)) {
-      return res.status(400).send(checkEmail(email));
-    } else if (checkPassword(password)) {
-      return res.status(400).send(checkPassword(password));
-    } else if (checkName(username)) {
-      return res.status(400).send(checkName(username));
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const sqlResult = await app_db.query(
-      "INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id",
-      [username, email, hashedPassword]
-    );
-
-    if (sqlResult.rowCount === 1) {
-      return res
-        .status(201)
-        .json({ message: "User registered", userId: result.rows[0].id });
-    }
-  } catch (err) {
-    res.status(500).send("Error registering user");
   }
 }
 
@@ -99,10 +70,10 @@ export async function resetPassword(req, res) {
 
     // Update the password in the database (you might want to hash it first)
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    const sqlResult = await app_db.query(
-      "UPDATE users SET password = $1 WHERE email = $2 RETURNING id",
-      [hashedPassword, email]
-    );
+    const sqlResult = await app_db.query("UPDATE users SET password = $1 WHERE email = $2 RETURNING id", [
+      hashedPassword,
+      email,
+    ]);
 
     if (sqlResult.rowCount === 0) {
       return res.status(404).send({ message: "User not found!" });
