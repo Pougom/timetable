@@ -94,31 +94,7 @@ app.listen(app.get("port"), () => {
   console.log(`Server running on port http://localhost:${app.get("port")}`);
 });
 
-// app.get('/mailserverping', (req, res) => {
-//   const target = process.env.SMTP_HOST; // Ersetze durch deinen Mailserver
-//   const port = process.env.SMTP_PORT; // SMTP-Port
-//   const startTime = new Date().valueOf();
-
-//   const client = new net.Socket();
-
-//   client.connect(port, target, () => {
-//     const endTime = new Date().valueOf();
-//     const latency = endTime - startTime;
-//     client.destroy();
-//     res.send({ latency });
-//   });
-
-//   client.on('error', (error) => {
-//     res.send({ latency: -1 });
-//   });
-
-//   client.setTimeout(500, () => { // Timeout nach 5 Sekunden
-//     client.destroy();
-//     res.send({ latency: -99999 });
-//   });
-// });
-
-app.get('/mailserverping', async (req, res) => {
+app.get('/mailserver', async (req, res) => {
   const startTime = Date.now();
   let available = null;
   try {
@@ -135,7 +111,7 @@ app.get('/mailserverping', async (req, res) => {
     console.log(nodemailerTransporter)
     const endTime = Date.now();
     const latency = endTime - startTime;
-    res.json({ available, latency });
+    res.json({ available: available, latency: latency, address: process.env.SNMP_MAIL, port: process.env.SMTP_PORT, host: process.env.SMTP_HOST, user: process.env.SMTP_USER });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
