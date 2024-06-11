@@ -94,7 +94,7 @@ app.listen(app.get("port"), () => {
   console.log(`Server running on port http://localhost:${app.get("port")}`);
 });
 
-app.get('/mailserver', async (req, res) => {
+app.get("/mailserver", async (req, res) => {
   const startTime = Date.now();
   let available = null;
   try {
@@ -106,15 +106,22 @@ app.get('/mailserver', async (req, res) => {
       }
     });
     while (available === null) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    console.log(nodemailerTransporter)
+    console.log(nodemailerTransporter);
     const endTime = Date.now();
     const latency = endTime - startTime;
-    res.json({ available: available, latency: latency, address: process.env.SNMP_MAIL, port: process.env.SMTP_PORT, host: process.env.SMTP_HOST, user: process.env.SMTP_USER });
+    res.json({
+      available: available,
+      latency: latency,
+      address: process.env.SNMP_MAIL,
+      port: process.env.SMTP_PORT,
+      host: process.env.SMTP_HOST,
+      user: process.env.SMTP_USER,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-
+app.get("/database", async (req, res) => {});
