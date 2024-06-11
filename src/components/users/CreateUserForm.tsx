@@ -14,7 +14,7 @@ export default function CreateUserForm() {
     event.preventDefault();
 
     try {
-      const response = await axios.post("/api/register", {
+      const response = await axios.post("/api/users", {
         email,
         username,
         password,
@@ -25,6 +25,7 @@ export default function CreateUserForm() {
       setUsername("");
       setPassword("");
       setEmail("");
+      window.location.reload();
     } catch (error: unknown) {
       setIsError(true);
       if (axios.isAxiosError(error)) {
@@ -36,6 +37,7 @@ export default function CreateUserForm() {
       }
     }
   };
+
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
       <Grid container columnSpacing={3}>

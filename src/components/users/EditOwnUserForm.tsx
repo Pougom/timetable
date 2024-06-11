@@ -2,6 +2,7 @@ import { Alert, Box, Button, Grid, TextField } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
 
 export default function UpdateOwnData() {
   const [email, setEmail] = useState("");
@@ -15,16 +16,16 @@ export default function UpdateOwnData() {
       setEmail(user.email);
       setUsername(user.username);
     }
-  }, []);
+  }, [user]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     try {
-      const response = await axios.put("/api/updateOwnData", {
-        email,
-        username,
-        password,
+      const response = await axios.patch(`/api/users/${user?.id}`, {
+        email: email !== user?.email ? email : undefined,
+        username: username !== user?.username ? username : undefined,
+        password: password || undefined,
       });
       setMessage(response.data.message);
     } catch (error) {
@@ -44,6 +45,7 @@ export default function UpdateOwnData() {
             label="Email"
             name="email"
             autoComplete="email"
+            helperText={email && checkEmail(email)}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -57,6 +59,7 @@ export default function UpdateOwnData() {
             label="Username"
             name="username"
             autoComplete="username"
+            helperText={username && checkUsername(username)}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
@@ -70,6 +73,7 @@ export default function UpdateOwnData() {
         type="password"
         id="password"
         autoComplete="current-password"
+        helperText={password && checkPassword(password)}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
