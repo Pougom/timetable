@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import multer from "multer";
-import { authMiddleware } from "../app.js";
+import { authMiddleware } from "../auth.js";
 import { app_db } from "../db.js";
 import { checkName } from "../utils/validation.js";
 

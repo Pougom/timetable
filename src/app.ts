@@ -1,11 +1,14 @@
+import AuthenticatedRequest from "AuthenticatedRequest.js";
 import pkg from "connect-pg-simple";
 import cors from "cors";
-import express, { NextFunction, Request, Response } from "express";
+import express, { Request, Response } from "express";
 import session, { Store } from "express-session";
-import { login, logout, register, resetPassword } from "./auth.js";
+import { authMiddleware, login, logout, resetPassword } from "./auth.js";
 import { app_db } from "./db.js";
 import courseRoutes from "./routes/course.js";
 import mediaRoutes from "./routes/media.js";
+import userRoutes from "./routes/user.js";
+import usersRoutes from "./routes/users.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
 
 const pgSession = pkg(session);
@@ -38,46 +41,26 @@ app.use(
   })
 );
 
-// Middleware zum Schutz geschützter Routen
-export function authMiddleware(req: Request, res: Response, next: NextFunction) {
-  if (req.session.userId) {
-    next();
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
-  }
-}
-
 app.get("/api/ping", (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
 app.post("/api/login", login);
 
-app.post("/api/register", authMiddleware, register);
 // Logout
 app.post("/api/logout", authMiddleware, logout);
 
 app.post("/api/reset-password", resetPassword);
 
-app.get("/api/checkAuth", authMiddleware, (req: Request, res: Response) => {
-  res.json({ authenticated: true, userId: req.session.userId });
+app.get("/api/checkAuth", authMiddleware, (req: AuthenticatedRequest, res: Response) => {
+  res.json({ authenticated: true, userId: Number(req.session.userId) });
 });
 
 app.post("/api/createInstance", syncAppointmentsRoute);
 
-app.get("/api/user", authMiddleware, async (req: Request, res: Response) => {
-  try {
-    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [req.session.userId]);
-
-    let user = result.rows[0];
-    delete user.password;
-
-    res.json(user);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
-  }
-});
+// Routes with Router
+app.use("/api/user", userRoutes);
+app.use("/api/users", usersRoutes);
 
 app.use("/api/course", courseRoutes);
 
