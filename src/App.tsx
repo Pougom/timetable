@@ -1,0 +1,81 @@
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+
+import AuthProvider from "./context/AuthProvider";
+import DarkModeProvider from "./context/DarkModeProvider";
+import ProtectedRoute from "./context/ProtectedRoute";
+import ErrorPage from "./pages/ErrorPage";
+import Home from "./pages/Home";
+import LoadingPage from "./pages/LoadingPage";
+import Login from "./pages/Login";
+import Logout from "./pages/Logout";
+import NoPage from "./pages/NoPage";
+import ResetPassword from "./pages/ResetPassword";
+import Allgemein from "./pages/settings/Allgemein";
+import Media from "./pages/settings/Media";
+import Layout from "./pages/settings/SettingsLayout";
+import Users from "./pages/settings/Users";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    errorElement: <ErrorPage resetErrorBoundary={() => (location.href = "/")} />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "login",
+        Component: Login,
+      },
+      {
+        path: "logout",
+        element: (
+          <ProtectedRoute>
+            <Logout />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "reset-password",
+        element: <ResetPassword />,
+      },
+      {
+        path: "settings",
+        element: (
+          <ProtectedRoute>
+            <Layout />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Allgemein />,
+          },
+          {
+            path: "users",
+            element: <Users />,
+          },
+          {
+            path: "media",
+            element: <Media />,
+          },
+        ],
+      },
+      {
+        path: "*",
+        element: <NoPage />,
+      },
+    ],
+  },
+]);
+
+export default function App() {
+  return (
+    <DarkModeProvider>
+      <AuthProvider>
+        <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+      </AuthProvider>
+    </DarkModeProvider>
+  );
+}
