@@ -22,3 +22,31 @@ export async function sendMail(to: string, subject: string, text: string, html?:
     html: html,
   });
 }
+
+export async function checkMailConnection() {
+  const startTime = Date.now();
+  let available = null;
+
+  transporter.verify(function (error, success) {
+    if (error) {
+      available = false;
+    } else {
+      available = true;
+    }
+  });
+  while (available === null) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  console.log(transporter);
+  const endTime = Date.now();
+  const latency = endTime - startTime;
+
+  return {
+    available: available,
+    latency: latency,
+    address: process.env.SNMP_MAIL,
+    port: process.env.SMTP_PORT,
+    host: process.env.SMTP_HOST,
+    user: process.env.SMTP_USER,
+  };
+}

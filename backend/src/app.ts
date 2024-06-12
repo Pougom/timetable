@@ -8,6 +8,7 @@ import mediaRoutes from "./routes/media.js";
 import userRoutes from "./routes/user.js";
 import usersRoutes from "./routes/users.js";
 import { app_db } from "./services/db.js";
+import { checkMailConnection } from "./services/mailer.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
 import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
 
@@ -76,5 +77,16 @@ app.use("/api/users", usersRoutes);
 app.use("/api/course", courseRoutes);
 
 app.use("/api/media", mediaRoutes);
+
+app.get("/mailserver", authMiddleware, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const status = await checkMailConnection();
+    res.json(status);
+  } catch (error: Error | any) {
+    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+  }
+});
+
+app.get("/database", authMiddleware, async (req: AuthenticatedRequest, res: Response) => {});
 
 export default app;
