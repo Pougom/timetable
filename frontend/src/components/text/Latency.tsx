@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import axios from "axios";
+import { useEffect, useState } from "react";
 
-export default function Latency() {
+export function BackendLatency() {
   const [latency, setLatency] = useState(-1);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export default function Latency() {
         .catch(function (error) {
           // handle error
           setLatency(-1);
-          console.log(error);
+          console.debug(error);
         });
     }, 1000);
     return () => clearInterval(interval);

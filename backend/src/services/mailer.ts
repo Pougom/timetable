@@ -29,10 +29,9 @@ export async function checkMailConnection() {
 
   transporter.verify(function (error, success) {
     if (error) {
-      available = false;
-    } else {
-      available = true;
+      console.debug("Mailserver connection status: ", success, error);
     }
+    available = success;
   });
   while (available === null) {
     await new Promise((resolve) => setTimeout(resolve, 100));

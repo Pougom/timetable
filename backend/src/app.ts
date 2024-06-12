@@ -78,7 +78,7 @@ app.use("/api/course", courseRoutes);
 
 app.use("/api/media", mediaRoutes);
 
-app.get("/mailserver", authMiddleware, async (req: AuthenticatedRequest, res: Response) => {
+app.get("/api/mailserver", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkMailConnection();
     res.json(status);
@@ -87,6 +87,6 @@ app.get("/mailserver", authMiddleware, async (req: AuthenticatedRequest, res: Re
   }
 });
 
-app.get("/database", authMiddleware, async (req: AuthenticatedRequest, res: Response) => {});
+app.get("/api/database", authMiddleware, async (_req: AuthenticatedRequest, _res: Response) => {});
 
 export default app;
