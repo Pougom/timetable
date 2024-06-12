@@ -1,0 +1,13 @@
+.git/
+.devcontainer/
+.vscode/
+db/
+!db/app_db-*.init.sql
+db/app_db-test.init.sql
+node_modules/
+.dockerignore
+.gitignore
+.gitlab-ci.yml
+.prettierrc
+Dockerfile
+README.md

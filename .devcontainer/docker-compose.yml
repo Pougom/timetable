@@ -1,0 +1,61 @@
+services:
+  # Update this to the name of the service you want to work with in your docker-compose.yml file
+  backend_dev:
+    image: mcr.microsoft.com/devcontainers/typescript-node:20-bookworm
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/backend:cached
+    environment:
+      - TZ=Europe/Berlin
+      # APP_DB
+      - DB_APP_HOST=app_db
+      - DB_APP_PORT=5432
+      - DB_APP_NAME=swt
+      - DB_APP_USER=swt
+      - DB_APP_PASS=changeme
+      # SPLAN_DB
+      - DB_SPLAN_HOST=splan_db
+      - DB_SPLAN_PORT=5432
+      - DB_SPLAN_NAME=SPLAN
+      - DB_SPLAN_USER=sa
+      - DB_SPLAN_PASS=changeme
+      # SMTP Server
+      - SMTP_HOST=smtpx.w-hs.de
+      - SNMP_MAIL=swt.fb5@w-hs.de
+      - SMTP_PORT=587
+    env_file:
+      - .env.local
+    ports:
+      - "8081:8081"
+
+  app_db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=swt
+      - POSTGRES_PASSWORD=changeme
+      - POSTGRES_DB=swt
+    volumes:
+      - app_db_data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+
+  splan_db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      # Statisch in dem SQL Dump genutzter Username (nicht ändern)
+      - POSTGRES_USER=sa
+      # Password des sa user (änderbar)
+      - POSTGRES_PASSWORD=changeme
+      # Datenbank name (änderbar)
+      - POSTGRES_DB=SPLAN
+    volumes:
+      - splan_db_data:/var/lib/postgresql/data
+      - ./splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
+    ports:
+      - "5433:5432"
+
+volumes:
+  app_db_data:
+  splan_db_data:
