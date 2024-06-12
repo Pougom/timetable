@@ -7,7 +7,7 @@ import courseRoutes from "./routes/course.js";
 import mediaRoutes from "./routes/media.js";
 import userRoutes from "./routes/user.js";
 import usersRoutes from "./routes/users.js";
-import { app_db } from "./services/db.js";
+import { app_db, checkAppDBConnection, checkSplanDBConnection } from "./services/db.js";
 import { checkMailConnection } from "./services/mailer.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
 import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
@@ -87,6 +87,20 @@ app.get("/api/mailserver", authMiddleware, async (_req: AuthenticatedRequest, re
   }
 });
 
-app.get("/api/database", authMiddleware, async (_req: AuthenticatedRequest, _res: Response) => {});
-
+app.get("/api/database/app", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const status = await checkAppDBConnection();
+    res.json(status);
+  } catch (error: Error | any) {
+    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+  }
+});
+app.get("/api/database/splan", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const status = await checkSplanDBConnection();
+    res.json(status);
+  } catch (error: Error | any) {
+    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+  }
+});
 export default app;

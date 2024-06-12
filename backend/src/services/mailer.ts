@@ -43,7 +43,7 @@ export async function checkMailConnection() {
   return {
     available: available,
     latency: latency,
-    address: process.env.SNMP_MAIL,
+    mailAddress: process.env.SNMP_MAIL,
     port: process.env.SMTP_PORT,
     host: process.env.SMTP_HOST,
     user: process.env.SMTP_USER,

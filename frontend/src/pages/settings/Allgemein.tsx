@@ -4,59 +4,61 @@ import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import { useEffect, useState } from "react";
 import { BackendLatency } from "../../components/text/Latency";
+import { queryAppDBStatus, querySplanDBStatus } from "../../services/Database";
 import { queryMailServerStatus } from "../../services/MailServer";
-import ServiceStatus from "../../types/ServiceStatus";
+import { DatabaseServiceStatus, MailServiceStatus } from "../../types/ServiceStatus";
 
 export default function Allgemein() {
-  const [mailServerStatus, setMailServerStatus] = useState<ServiceStatus>({
+  const [mailServerStatus, setMailServerStatus] = useState<MailServiceStatus>({
     available: false,
     latency: null,
-    address: null,
+    mailAddress: null,
     port: null,
     host: null,
     user: null,
   });
 
-  // const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus>({
-  //   available: false,
-  //   latency: -1,
-  //   address: null,
-  //   port: null,
-  //   host: null,
-  //   user: null,
-  // });
+  const [appDBStatus, setAppDBStatus] = useState<DatabaseServiceStatus>({
+    available: false,
+    latency: null,
+    name: null,
+    port: null,
+    host: null,
+    user: null,
+  });
+
+  const [splanDBStatus, setSplanDBStatus] = useState<DatabaseServiceStatus>({
+    available: false,
+    latency: null,
+    name: null,
+    port: null,
+    host: null,
+    user: null,
+  });
 
   useEffect(() => {
     const interval = setInterval(() => {
-      queryMailServerStatus().then((mailServerStatus) => {
-        if (mailServerStatus) {
-          setMailServerStatus(mailServerStatus);
-        } else {
-          setMailServerStatus((prevStatus) => ({
-            ...prevStatus,
-            latency: -1,
-          }));
-        }
-      });
+      refreshMailServerStatus(setMailServerStatus);
     }, 10000);
+    refreshMailServerStatus(setMailServerStatus);
     return () => clearInterval(interval);
-  }, [mailServerStatus]);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      queryMailServerStatus().then((mailServerStatus) => {
-        if (mailServerStatus) {
-          setMailServerStatus(mailServerStatus);
-        } else {
-          setMailServerStatus((prevStatus) => ({
-            ...prevStatus,
-            latency: -1,
-          }));
-        }
-      });
+      refreshAppDBStatus(setAppDBStatus);
     }, 10000);
+    refreshAppDBStatus(setAppDBStatus);
     return () => clearInterval(interval);
-  }, [mailServerStatus]);
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refreshSplanDBStatus(setSplanDBStatus);
+    }, 10000);
+    refreshSplanDBStatus(setSplanDBStatus);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <>
@@ -78,7 +80,9 @@ export default function Allgemein() {
           <TableBody>
             <TableRow>
               <TableCell>Available</TableCell>
-              <TableCell>{mailServerStatus.available}</TableCell>
+              <TableCell
+                className={"rounded-xl " + (mailServerStatus.available ? "bg-green-600" : "bg-red-600")}
+              ></TableCell>
             </TableRow>
             <TableRow>
               <TableCell>Ping</TableCell>
@@ -86,7 +90,7 @@ export default function Allgemein() {
             </TableRow>
             <TableRow>
               <TableCell>Address</TableCell>
-              <TableCell>{mailServerStatus.address}</TableCell>
+              <TableCell>{mailServerStatus.mailAddress}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell>Host</TableCell>
@@ -102,28 +106,108 @@ export default function Allgemein() {
             </TableRow>
           </TableBody>
         </Table>
-        <h2>Datenbanken</h2>
+        <h1>Datenbanken</h1>
+        <h2>App Datenbank</h2>
         <Table sx={{ minWidth: 180 }} aria-label="simple table">
           <TableBody>
             <TableRow>
+              <TableCell>Available</TableCell>
+              <TableCell
+                className={"rounded-xl " + (appDBStatus.available ? "bg-green-600" : "bg-red-600")}
+              ></TableCell>
+            </TableRow>
+            <TableRow>
               <TableCell>Ping</TableCell>
-              <TableCell>{/*  <DatabaseLatency /> */}</TableCell>
+              <TableCell>{appDBStatus.latency}</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Hostname:Port</TableCell>
-              <TableCell>{/* <DatabaseHostnamePort /> */}</TableCell>
+              <TableCell>Name</TableCell>
+              <TableCell>{appDBStatus.name}</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Datenbank</TableCell>
-              {/* <TableCell></TableCell> */}
+              <TableCell>Host</TableCell>
+              <TableCell>{appDBStatus.host}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Port</TableCell>
+              <TableCell>{appDBStatus.port}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell>User</TableCell>
-              <TableCell>{/* <DataseUser /> */}</TableCell>
+              <TableCell>{appDBStatus.user}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <h2>Splan Datenbank</h2>
+        <Table sx={{ minWidth: 180 }} aria-label="simple table">
+          <TableBody>
+            <TableRow>
+              <TableCell>Available</TableCell>
+              <TableCell
+                className={"rounded-xl " + (splanDBStatus.available ? "bg-green-600" : "bg-red-600")}
+              ></TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Ping</TableCell>
+              <TableCell>{splanDBStatus.latency}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Name</TableCell>
+              <TableCell>{splanDBStatus.name}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Host</TableCell>
+              <TableCell>{splanDBStatus.host}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Port</TableCell>
+              <TableCell>{splanDBStatus.port}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>User</TableCell>
+              <TableCell>{splanDBStatus.user}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </div>
     </>
   );
+}
+function refreshMailServerStatus(setMailServerStatus: React.Dispatch<React.SetStateAction<MailServiceStatus>>) {
+  queryMailServerStatus().then((mailServerStatus) => {
+    if (mailServerStatus) {
+      setMailServerStatus(mailServerStatus);
+    } else {
+      setMailServerStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
+}
+
+function refreshAppDBStatus(setAppDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
+  queryAppDBStatus().then((appDBStatus) => {
+    if (appDBStatus) {
+      setAppDBStatus(appDBStatus);
+    } else {
+      setAppDBStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
+}
+
+function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
+  querySplanDBStatus().then((splanDBStatus) => {
+    if (splanDBStatus) {
+      setSplanDBStatus(splanDBStatus);
+    } else {
+      setSplanDBStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
 }

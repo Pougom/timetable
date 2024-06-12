@@ -74,3 +74,57 @@ export async function tableHasData(tableName: string) {
     return false;
   }
 }
+
+export async function checkAppDBConnection() {
+  let available = null;
+  const client = await app_db.connect();
+  const startTime = Date.now();
+  let endTime: number;
+  try {
+    await client.query("SELECT 1");
+    available = true;
+  } catch (err) {
+    available = false;
+    console.error("Error connecting to database:", err);
+  } finally {
+    await client.release();
+    endTime = Date.now();
+  }
+  const latency = endTime - startTime;
+
+  return {
+    available: available,
+    latency: latency,
+    name: process.env.DB_APP_NAME,
+    port: process.env.DB_APP_PORT,
+    host: process.env.DB_APP_HOST,
+    user: process.env.DB_APP_USER,
+  };
+}
+
+export async function checkSplanDBConnection() {
+  let available = null;
+  const client = await splan_db.connect();
+  const startTime = Date.now();
+  let endTime: number;
+  try {
+    await client.query("SELECT 1");
+    available = true;
+  } catch (err) {
+    available = false;
+    console.error("Error connecting to database:", err);
+  } finally {
+    await client.release();
+    endTime = Date.now();
+  }
+  const latency = endTime - startTime;
+
+  return {
+    available: available,
+    latency: latency,
+    name: process.env.DB_SPLAN_NAME,
+    port: process.env.DB_SPLAN_PORT,
+    host: process.env.DB_SPLAN_HOST,
+    user: process.env.DB_SPLAN_USER,
+  };
+}
