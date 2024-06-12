@@ -5,10 +5,10 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
+    "dev": "nodemon --legacy-watch --inspect dist/server.js",
     "build": "tsc",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "dev": "nodemon --legacy-watch --inspect dist/server.js",
     "start": "node dist/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
