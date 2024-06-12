@@ -1,15 +1,15 @@
-import AuthenticatedRequest from "AuthenticatedRequest.js";
 import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { Request, Response } from "express";
 import session, { Store } from "express-session";
 import { authMiddleware, login, logout, resetPassword } from "./auth.js";
-import { app_db } from "./db.js";
 import courseRoutes from "./routes/course.js";
 import mediaRoutes from "./routes/media.js";
 import userRoutes from "./routes/user.js";
 import usersRoutes from "./routes/users.js";
+import { app_db } from "./services/db.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
+import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
 
 const pgSession = pkg(session);
 
@@ -24,7 +24,7 @@ app.use(express.json({ limit: "2mb" }));
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST", "DELETE"],
+    methods: ["GET", "POST", "DELETE", "PATCH"],
   })
 );
 
@@ -50,7 +50,18 @@ app.post("/api/login", login);
 // Logout
 app.post("/api/logout", authMiddleware, logout);
 
-app.post("/api/reset-password", resetPassword);
+app.post("/api/reset-password", (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  try {
+    resetPassword(email);
+
+    res.status(200).send({ message: "Password reset email sent" });
+  } catch (error: Error | any) {
+    console.error("Error resetting password:", error);
+    res.status(500).send({ message: "Error resetting password: " + error?.message || error });
+  }
+});
 
 app.get("/api/checkAuth", authMiddleware, (req: AuthenticatedRequest, res: Response) => {
   res.json({ authenticated: true, userId: Number(req.session.userId) });

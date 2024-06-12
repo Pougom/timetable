@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import multer from "multer";
 import { authMiddleware } from "../auth.js";
-import { app_db } from "../db.js";
+import { app_db } from "../services/db.js";
 import { checkName } from "../utils/validation.js";
 
 const router = express.Router();

@@ -1,7 +1,7 @@
-import AuthenticatedRequest from "AuthenticatedRequest.js";
 import { Response, Router } from "express";
 import { authMiddleware } from "../auth.js";
-import { app_db } from "../db.js";
+import { app_db } from "../services/db.js";
+import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 
 const router = Router();
 

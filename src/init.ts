@@ -1,4 +1,4 @@
-import { app_db, executeSqlFile, splan_db, tableHasData } from "./db.js";
+import { app_db, executeSqlFile, splan_db, tableHasData } from "./services/db.js";
 import { syncAppointments } from "./syncAppointments.js";
 
 export default async function init() {

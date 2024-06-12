@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 
-import { app_db, splan_db } from "./db.js";
+import { app_db, splan_db } from "./services/db.js";
 
 export async function syncAppointments(): Promise<void> {
   console.log("Syncing appointments...");
