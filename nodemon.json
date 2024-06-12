@@ -1,4 +1,5 @@
 {
   "watch": ["src"],
-  "ext": "js,json,ts"
+  "ext": "js,json,ts",
+  "exec": "tsc && node"
 }
