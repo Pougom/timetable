@@ -2,79 +2,70 @@ import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { Request, Response } from "express";
 import session, { Store } from "express-session";
-import { authMiddleware, login, logout, resetPassword } from "./auth.js";
-import courseRoutes from "./routes/course.js";
-import mediaRoutes from "./routes/media.js";
-import userRoutes from "./routes/user.js";
-import usersRoutes from "./routes/users.js";
+import path from "path";
+import process from "process";
+import { fileURLToPath } from "url";
+import apiRoutes from "./routes/api.js";
 import { app_db } from "./services/db.js";
-import syncAppointmentsRoute from "./syncAppointments.js";
-import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
 
 const pgSession = pkg(session);
 
 const app = express() as express.Application;
 
-app.set("port", 8081);
+app.set("port", process.env.PORT || 8081);
 
+/**
+ * Middleware
+ */
 // define middleware body parser
 app.use(express.json({ limit: "2mb" }));
-
 // define cors header
 app.use(
   cors({
     origin: "*",
     methods: ["GET", "POST", "DELETE", "PATCH"],
-  })
+  }),
 );
-
+// define session
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === "changeme") {
+  console.error("Please set SESSION_SECRET environment variable!");
+}
 app.use(
   session({
     store: new (pgSession as unknown as { new (options: any): Store })({
       pool: app_db, // Verwendet den bestehenden Pool
       tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
     }),
-    secret: "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
+    secret: process.env.SESSION_SECRET || "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
     resave: false,
     saveUninitialized: false,
     cookie: { maxAge: 24 * 60 * 60 * 1000 }, // 1 Tage
-  })
+  }),
 );
 
-app.get("/api/ping", (_req: Request, res: Response) => {
-  res.send({ message: "pong" });
+/**
+ * Static React files.
+ */
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+let staticPath;
+
+if (app.get("env") === "development") {
+  staticPath = path.join(__dirname, "..", "..", "frontend", "dist");
+} else {
+  staticPath = path.join(__dirname, "public");
+}
+
+app.use(express.static(staticPath, { maxAge: 1000 * 60 * 60 * 24 /* 1 day */ }));
+
+/**
+ * APP Routes
+ */
+app.use("/api/", apiRoutes);
+
+// Serve Catch All for React Router
+app.get("*", (_req: Request, res: Response) => {
+  res.sendFile(path.join(staticPath, "index.html"));
 });
-
-app.post("/api/login", login);
-
-// Logout
-app.post("/api/logout", authMiddleware, logout);
-
-app.post("/api/reset-password", (req: Request, res: Response) => {
-  const { email } = req.body;
-
-  try {
-    resetPassword(email);
-
-    res.status(200).send({ message: "Password reset email sent" });
-  } catch (error: Error | any) {
-    console.error("Error resetting password:", error);
-    res.status(500).send({ message: "Error resetting password: " + error?.message || error });
-  }
-});
-
-app.get("/api/checkAuth", authMiddleware, (req: AuthenticatedRequest, res: Response) => {
-  res.json({ authenticated: true, userId: Number(req.session.userId) });
-});
-
-app.post("/api/createInstance", syncAppointmentsRoute);
-
-// Routes with Router
-app.use("/api/user", userRoutes);
-app.use("/api/users", usersRoutes);
-
-app.use("/api/course", courseRoutes);
-
-app.use("/api/media", mediaRoutes);
 
 export default app;

@@ -41,6 +41,7 @@ RUN npm ci --only=production
 COPY --from=BUILD_IMAGE /app/dist /app
 
 # Environment Variables
+ENV NODE_ENV=production
 ## SMTP Server (for Reset Password)
 ENV SMTP_HOST=smtp.gmail.de
 ENV SNMP_MAIL=mail@domain.de
