@@ -1,5 +1,5 @@
 import express, { Request, Response } from "express";
-import { app_db } from "../db.js";
+import { app_db } from "../services/db.js";
 
 const router = express.Router();
 

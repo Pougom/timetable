@@ -1,6 +1,5 @@
 import app from "./app.js";
 import init from "./init.js";
-import "./types/session.js";
 
 // Initialisation
 await init();
