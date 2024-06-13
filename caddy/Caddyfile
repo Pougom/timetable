@@ -17,12 +17,8 @@ anzeige2.swt.w-hs.de {
         reverse_proxy whs-timetable-production-adminer-1:8080
     }
 
-    handle /api/* {
-        reverse_proxy whs-timetable-production-backend-1:8081
-    }
-
     handle * {
-        reverse_proxy whs-timetable-production-frontend-1
+        reverse_proxy whs-timetable-production-app-1
     }
 }
 
@@ -35,11 +31,7 @@ anzeige2.swt.w-hs.de:8080 {
         reverse_proxy whs-timetable-staging-adminer-1:8080
     }
 
-    handle /api/* {
-        reverse_proxy whs-timetable-staging-backend-1:8081
-    }
-
     handle * {
-        reverse_proxy whs-timetable-staging-frontend-1
+        reverse_proxy whs-timetable-staging-app-1
     }
 }

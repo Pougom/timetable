@@ -1,21 +1,9 @@
 services:
-  frontend:
-    image: gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend:${FRONTEND_VERSION}
-    restart: unless-stopped
-    environment:
-      - TZ=Europe/Berlin
-      - BACKEND_HOST=BACKEND
-      - BACKEND_PORT=8081
-    networks:
-      - default
-      - caddy_default
-    depends_on:
-      - backend
-
-  backend:
-    image: gitlab.w-hs.de:5050/swt-timetable/whs-timetable-backend:${BACKEND_VERSION}
+  app:
+    image: ${APP_IMAGE}
     restart: unless-stopped
     env_file:
+      - env_vars/.env_app
       - env_vars/.env_app_db
       - env_vars/.env_splan_db
       - env_vars/.env_smtp
