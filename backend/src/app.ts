@@ -1,7 +1,7 @@
 import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { Request, Response } from "express";
-import session, { Store } from "express-session";
+import session, { SessionOptions, Store } from "express-session";
 import path from "path";
 import process from "process";
 import { fileURLToPath } from "url";
@@ -26,22 +26,23 @@ app.use(
     methods: ["GET", "POST", "DELETE", "PATCH"],
   }),
 );
-// define session
+
+/**
+ * define session options
+ */
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === "changeme") {
   console.error("Please set SESSION_SECRET environment variable!");
 }
-app.use(
-  session({
-    store: new (pgSession as unknown as { new (options: any): Store })({
-      pool: app_db, // Verwendet den bestehenden Pool
-      tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
-    }),
-    secret: process.env.SESSION_SECRET || "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 24 * 60 * 60 * 1000 }, // 1 Tage
+const sessionOptions: SessionOptions = {
+  store: new (pgSession as unknown as { new (options: any): Store })({
+    pool: app_db, // Verwendet den bestehenden Pool
+    tableName: "sessions", // Optional: Tabellenname (Standard: 'session')
   }),
-);
+  secret: process.env.SESSION_SECRET || "your-default-secret", // Wird nicht verwendet, da jede Session ihr eigenes Secret hat
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }, // 1 Tage
+};
 
 /**
  * Static React files.
@@ -54,8 +55,13 @@ if (app.get("env") === "development") {
   staticPath = path.join(__dirname, "..", "..", "frontend", "dist");
 } else {
   staticPath = path.join(__dirname, "public");
+
+  if (sessionOptions.cookie) {
+    sessionOptions.cookie.secure = true;
+  }
 }
 
+app.use(session(sessionOptions));
 app.use(express.static(staticPath, { maxAge: 1000 * 60 * 60 * 24 /* 1 day */ }));
 
 /**

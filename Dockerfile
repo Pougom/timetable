@@ -19,7 +19,7 @@ RUN npm ci --only=production && npm install typescript -g
 RUN npm i --save-dev @types/react && npm i --save-dev @types/react-dom
 
 # COPY APP (without .dockerignore)
-COPY frontend/. .
+COPY frontend .
 
 # Build the app
 RUN npm run build
@@ -40,7 +40,7 @@ RUN npm ci --only=production && npm install typescript -g
 RUN npm i --save-dev @types/react && npm i --save-dev @types/react-dom
 
 # COPY APP (without .dockerignore)
-COPY backend/. .
+COPY backend .
 
 # Build the app
 RUN npm run build

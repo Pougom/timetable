@@ -62,7 +62,7 @@ export default function EditUserForm({ user }: { user: User }) {
   };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (message !== "") {
       interval = setInterval(() => {
         setMessage("");
