@@ -5,13 +5,6 @@ workflow:
       when: never
     - when: always
 
-## Templates
-# [Security Scanning](https://docs.gitlab.co.jp/ee/user/application_security/)
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - template: Security/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Container-Scanning.gitlab-ci.yml
-
 # SEE ALL [Predefined Variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html)
 variables:
   CI_DOCKER_CLI_IMAGE: docker:26.1.1-cli
@@ -24,22 +17,29 @@ variables:
   # Use the overlayfs driver for improved performance:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  SERVICE_NAME: frontend
-  ENV_SERVICE_VERSION_NAME: FRONTEND_VERSION
+  ENV_SERVICE_VERSION_NAME: APP_IMAGE
 
 stages:
   - build
   - test
   - release
-  - deploy:staging
-  - deploy:prod
+  - deploy
   - cleanup
 
-## Build Stage
+## Templates
+# [Security Scanning](https://docs.gitlab.co.jp/ee/user/application_security/)
+include:
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Code-Quality.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+#
+# Build Stage
+#
+
 .non-release: &non-release
-  #tags:
-  #  # Need this tag to run on the shared runner of WHS GitLab
-  #  - Shared-runner-2
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -48,15 +48,20 @@ cache:
   paths:
     - node_modules/
 
-"Build Application":
+"Install Dependencies":
   <<: *non-release
   image: $CI_NODE_IMAGE
   stage: build
+  tags:
+    # Need this tag to run on the shared runner of WHS GitLab
+    - Shared-runner-2
   script:
     - npm install
 
+# Build Docker Image
 .build_image:
   image: $CI_DOCKER_CLI_IMAGE
+  stage: build
   services:
     - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
@@ -66,27 +71,50 @@ cache:
     - docker buildx create --use
     - docker buildx build
       --platform linux/amd64,linux/arm64/v8
-      --tag ${IMAGE_TAG}
+      --tag ${IMAGE_NAME}:${IMAGE_TAG}
       --push
       .
 
-"Build & Push Test Image":
+"Build & Push Dev Image":
   extends: .build_image
-  stage: build
   rules:
     - if: $CI_COMMIT_TAG
       when: never
     - when: always
   variables:
-    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/dev
+    IMAGE_TAG: ${CI_COMMIT_SHORT_SHA}
+
+"Build & Push Release Image":
+  extends: .build_image
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}
+    IMAGE_TAG: ${CI_COMMIT_TAG}
+
+#
+# TESTS
+#
 
 ## Container Scanning Stage
 container_scanning:
   stage: test
-  dependencies:
-    - "Build & Push Test Image"
+  needs: ["Build & Push Dev Image"]
   variables:
-    CS_IMAGE: ${CI_REGISTRY_IMAGE}:dev-${CI_COMMIT_SHORT_SHA}
+    CS_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA}
+
+semgrep-sast:
+  tags:
+    - Shared-runner-2
+
+gemnasium-dependency_scanning:
+  tags:
+    - Shared-runner-2
+
+secret_detection:
+  tags:
+    - Shared-runner-2
 
 ## Tests
 #"Test Application":
@@ -96,16 +124,10 @@ container_scanning:
 #  script:
 #    - echo "npm run test"
 
-## Release Stage
-"Build & Push Release Image":
-  extends: .build_image
-  stage: release
-  rules:
-    - if: $CI_COMMIT_TAG
-  variables:
-    IMAGE_TAG: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+#
+# Deploy Stage
+#
 
-## Deploy Stage
 .prepare_ssh_key:
   image: alpine:3.19
   before_script:
@@ -120,6 +142,7 @@ container_scanning:
 
 .deploy-template:
   extends: .prepare_ssh_key
+  stage: deploy
   script:
     - echo "Stopping existing Docker container..."
     - ssh -v $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose stop $SERVICE_NAME || true"
@@ -128,9 +151,9 @@ container_scanning:
     - echo "Logging into Docker Registry..."
     - ssh $SSH_USER@$SSH_IP "echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"
     - echo "Pull newest Image..."
-    - ssh $SSH_USER@$SSH_IP "docker pull ${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
+    - ssh $SSH_USER@$SSH_IP "docker pull ${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "Change version in .env file..."
-    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && sed -i "s/^${ENV_SERVICE_VERSION_NAME}=.*/${ENV_SERVICE_VERSION_NAME}=${IMAGE_TAG}/" .env"
+    - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && sed -i \"s/^${ENV_SERVICE_VERSION_NAME}=.*/${ENV_SERVICE_VERSION_NAME}=$(echo ${IMAGE_NAME}:${IMAGE_TAG} | sed 's/\//\\\//g')/\" .env"
     - echo "Running new Docker container..."
     - ssh $SSH_USER@$SSH_IP "cd $STACK_DIR && docker-compose up -d"
   rules:
@@ -139,7 +162,7 @@ container_scanning:
 
 .deploy-staging-template:
   extends: .deploy-template
-  stage: deploy:staging
+  needs: ["Build & Push Release Image"]
   environment:
     name: staging
     deployment_tier: staging
@@ -154,8 +177,10 @@ container_scanning:
 
 "Deploy Dev Image To Staging":
   extends: .deploy-staging-template
+  needs: ["Build & Push Dev Image"]
   variables:
-    IMAGE_TAG: dev-${CI_COMMIT_SHORT_SHA}
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/dev
+    IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -163,7 +188,9 @@ container_scanning:
 
 "Deploy To Staging":
   extends: .deploy-staging-template
+  needs: ["Build & Push Release Image"]
   variables:
+    IMAGE_NAME: $CI_REGISTRY_IMAGE
     IMAGE_TAG: $CI_COMMIT_TAG
   rules:
     - if: $CI_COMMIT_TAG
@@ -171,7 +198,7 @@ container_scanning:
 
 "Deploy To Production":
   extends: .deploy-template
-  stage: deploy:prod
+  needs: ["Build & Push Dev Image"]
   environment:
     name: production
     deployment_tier: production
@@ -183,12 +210,15 @@ container_scanning:
     SSH_IP: $PROD_SSH_IP
     SSH_USER: $PROD_SSH_USER
     SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
+    IMAGE_NAME: $CI_REGISTRY_IMAGE
     IMAGE_TAG: $CI_COMMIT_TAG
   rules:
     - if: $CI_COMMIT_TAG
       when: manual
 
-### Cleanup Environment
+#
+# Cleanup Environment
+#
 .stop-template:
   extends: .prepare_ssh_key
   script:
@@ -200,6 +230,11 @@ container_scanning:
 "Stop Staging":
   extends: .stop-template
   stage: cleanup
+  needs:
+    - job: "Deploy To Staging"
+      optional: true
+    - job: "Deploy Dev Image To Staging"
+      optional: true
   environment:
     name: staging
     action: stop
@@ -213,6 +248,9 @@ container_scanning:
 "Stop Production":
   extends: .stop-template
   stage: cleanup
+  needs:
+    - job: "Deploy To Production"
+      optional: true
   environment:
     name: production
     action: stop
@@ -222,3 +260,6 @@ container_scanning:
     SSH_IP: $PROD_SSH_IP
     SSH_USER: $PROD_SSH_USER
     SSH_PRIVATE_KEY: $PROD_SSH_PRIVATE_KEY
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
