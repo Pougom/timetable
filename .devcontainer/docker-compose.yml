@@ -6,6 +6,7 @@ services:
       - ..:/workspaces/:cached
     environment:
       - TZ=Europe/Berlin
+      - SESSION_SECRET=changeme
       # APP_DB
       - DB_APP_HOST=app_db
       - DB_APP_PORT=5432
