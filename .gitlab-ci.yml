@@ -199,7 +199,7 @@ secret_detection:
 
 "Deploy To Production":
   extends: .deploy-template
-  needs: ["Build & Push Dev Image"]
+  needs: ["Build & Push Release Image"]
   environment:
     name: production
     deployment_tier: production
