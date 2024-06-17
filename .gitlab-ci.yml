@@ -117,6 +117,11 @@ secret_detection:
   tags:
     - Shared-runner-2
 
+code_quality:
+  <<: *non-release
+  tags:
+    - Shared-runner-2
+
 ## Tests
 #"Test Application":
 #  <<: *non-release
