@@ -76,11 +76,8 @@ cache:
       .
 
 "Build & Push Dev Image":
+  <<: *non-release
   extends: .build_image
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - when: always
   variables:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/dev
     IMAGE_TAG: ${CI_COMMIT_SHORT_SHA}
@@ -99,20 +96,29 @@ cache:
 
 ## Container Scanning Stage
 container_scanning:
+  <<: *non-release
   stage: test
   needs: ["Build & Push Dev Image"]
   variables:
     CS_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA}
 
 semgrep-sast:
+  <<: *non-release
   tags:
     - Shared-runner-2
 
 gemnasium-dependency_scanning:
+  <<: *non-release
   tags:
     - Shared-runner-2
 
 secret_detection:
+  <<: *non-release
+  tags:
+    - Shared-runner-2
+
+code_quality:
+  <<: *non-release
   tags:
     - Shared-runner-2
 
@@ -198,7 +204,7 @@ secret_detection:
 
 "Deploy To Production":
   extends: .deploy-template
-  needs: ["Build & Push Dev Image"]
+  needs: ["Build & Push Release Image"]
   environment:
     name: production
     deployment_tier: production
