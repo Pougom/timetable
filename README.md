@@ -1,6 +1,4 @@
-# WHS Timetable - Frontend
-
-React + TypeScript + Vite
+# WHS Timetable
 
 ## Getting Started
 
@@ -13,7 +11,7 @@ docker login gitlab.w-hs.de:5050
 2. Pull and start image:
 
 ```bash
-docker run --name timetable-frontend -p '8080:80' -d gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend:latest
+docker run --name timetable -p '8080:8080' -d gitlab.w-hs.de:5050/swt-timetable/whs-timetable:latest
 ```
 
 ## Development Environment
@@ -29,7 +27,7 @@ docker login gitlab.w-hs.de:5050
 2. Build and Push Image
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t gitlab.w-hs.de:5050/swt-timetable/whs-timetable-frontend --push .
+docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t gitlab.w-hs.de:5050/swt-timetable/whs-timetable --push .
 ```
 
 ### DEV CONTAINERS
@@ -59,5 +57,5 @@ Note that the development container will create the empty directories `~/.docker
 _requires Chrome browser_
 
 1. Start the node server with `npm run dev`.
-2. Open the _Run and Debug_ section of vscode and run **Chrome Debug**.
+2. Open the _Run and Debug_ section of vscode and run **Debug**.
 3. Now you can place breakpoints

@@ -60,17 +60,7 @@ async function initTables() {
 
 async function initDefaults() {
   try {
-    const tablesToCheck = ["courses", "appointments", "users"];
-    let tablesHaveData = false;
-
-    for (const table of tablesToCheck) {
-      if (await tableHasData(table)) {
-        tablesHaveData = true;
-        break;
-      }
-    }
-
-    if (!tablesHaveData) {
+    if (!(await tableHasData("users"))) {
       await executeSqlFile(app_db, "db/app_db-data.init.sql");
       console.log("APP_DB: Default Data initialized.");
     } else {

@@ -28,7 +28,7 @@ import {
 } from "@mui/icons-material";
 
 import LogoutButton from "../../components/button/LogoutButton";
-import Username from "../../components/text/Username";
+import { useAuth } from "../../context/AuthProvider";
 
 const drawerWidth = 240;
 
@@ -112,6 +112,8 @@ export default function SettingsLayout() {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
+  const { user } = useAuth();
+
   const handleDrawerOpen = () => {
     setOpen(true);
   };
@@ -147,7 +149,7 @@ export default function SettingsLayout() {
         <DrawerHeader>
           <Box sx={{ display: "flex", flexGrow: 1 }}>
             <Typography variant="h6" noWrap sx={{ fontWeight: "bold", marginRight: "auto", pl: 2.5 }}>
-              <Username />
+              {user?.username}
             </Typography>
           </Box>
           <IconButton onClick={handleDrawerClose}>
