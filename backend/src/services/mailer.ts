@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
+import { isAdmin } from "./userservice.js";
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -15,7 +17,7 @@ export default transporter;
 
 export async function sendMail(to: string, subject: string, text: string, html?: string): Promise<any> {
   return await transporter.sendMail({
-    from: `"WHS-Raumplanung" <${process.env.SNMP_MAIL}>`,
+    from: `"WHS-Raumplanung" <${process.env.SMTP_MAIL}>`,
     to: to,
     subject: `WHS-Raumplanung - ${subject}`,
     text: text,
@@ -23,7 +25,7 @@ export async function sendMail(to: string, subject: string, text: string, html?:
   });
 }
 
-export async function checkMailConnection() {
+export async function checkMailConnection(req: AuthenticatedRequest) {
   const startTime = Date.now();
   let available = null;
 
@@ -40,12 +42,22 @@ export async function checkMailConnection() {
   const endTime = Date.now();
   const latency = endTime - startTime;
 
-  return {
-    available: available,
-    latency: latency,
-    mailAddress: process.env.SNMP_MAIL,
-    port: process.env.SMTP_PORT,
-    host: process.env.SMTP_HOST,
-    user: process.env.SMTP_USER,
-  };
+  if (await isAdmin(Number(req.session.userId))) {
+    return {
+      available: available,
+      latency: latency,
+      mailAddress: process.env.SMTP_MAIL,
+      port: process.env.SMTP_PORT,
+      host: process.env.SMTP_HOST,
+    };
+  } else {
+    return {
+      available: available,
+      latency: latency,
+      mailAddress: process.env.SMTP_MAIL,
+      port: null,
+      host: null,
+      user: null,
+    };
+  }
 }

@@ -3,9 +3,9 @@ import { Response, Router } from "express";
 import { PoolClient } from "pg";
 import { authMiddleware, resetPassword } from "../auth.js";
 import { app_db } from "../services/db.js";
+import { getUser, isAdmin } from "../services/userservice.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import DatabaseError from "../types/DatabaseError.js";
-import User from "../types/User.js";
 import { checkEmail, checkName, checkPassword } from "../utils/validation.js";
 
 const router = Router();
@@ -164,30 +164,5 @@ router.delete("/:id", authMiddleware, async (req: AuthenticatedRequest, res: Res
     res.status(500).json({ message: "Server error" });
   }
 });
-
-export async function getUser(id: number): Promise<User | null> {
-  try {
-    const result = await app_db.query("SELECT * FROM users WHERE id = $1", [id]);
-
-    let user = result.rows[0];
-    delete user.password;
-
-    return user;
-  } catch (err) {
-    return null;
-  }
-}
-
-async function isAdmin(id: number): Promise<boolean> {
-  try {
-    const user = await getUser(id);
-    if (user?.isadmin) {
-      return true;
-    }
-  } catch (err) {
-    console.error("Error Querying User: ", err);
-  }
-  return false;
-}
 
 export default router;

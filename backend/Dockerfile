@@ -43,7 +43,7 @@ COPY --from=BUILD_IMAGE /app/dist /app
 # Environment Variables
 ## SMTP Server (for Reset Password)
 ENV SMTP_HOST=smtp.gmail.de
-ENV SNMP_MAIL=mail@domain.de
+ENV SMTP_MAIL=mail@domain.de
 ENV SMTP_PORT=587
 ENV SMTP_USER=user
 ENV SMTP_PASS=password

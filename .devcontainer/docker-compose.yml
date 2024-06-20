@@ -20,7 +20,7 @@ services:
       - DB_SPLAN_PASS=changeme
       # SMTP Server
       - SMTP_HOST=smtpx.w-hs.de
-      - SNMP_MAIL=swt.fb5@w-hs.de
+      - SMTP_MAIL=swt.fb5@w-hs.de
       - SMTP_PORT=587
     env_file:
       - .env.local

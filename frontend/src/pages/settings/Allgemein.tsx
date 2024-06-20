@@ -4,6 +4,7 @@ import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthProvider";
 import { queryAppDBStatus, querySplanDBStatus } from "../../services/Database";
 import { queryMailServerStatus } from "../../services/MailServer";
 import { DatabaseServiceStatus, MailServiceStatus } from "../../types/ServiceStatus";
@@ -11,6 +12,8 @@ import { DatabaseServiceStatus, MailServiceStatus } from "../../types/ServiceSta
 export default function Allgemein() {
   const requestInterval = 10000;
   const [latency, setLatency] = useState(-1);
+
+  const { user } = useAuth();
 
   const [mailServerStatus, setMailServerStatus] = useState<MailServiceStatus>({
     available: false,
@@ -118,18 +121,22 @@ export default function Allgemein() {
                 <TableCell>Address</TableCell>
                 <TableCell>{mailServerStatus.mailAddress}</TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>Host</TableCell>
-                <TableCell>{mailServerStatus.host}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Port</TableCell>
-                <TableCell>{mailServerStatus.port}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>User</TableCell>
-                <TableCell>{mailServerStatus.user}</TableCell>
-              </TableRow>
+              {user?.isadmin && (
+                <>
+                  <TableRow>
+                    <TableCell>Host</TableCell>
+                    <TableCell>{mailServerStatus.host}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Port</TableCell>
+                    <TableCell>{mailServerStatus.port}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>User</TableCell>
+                    <TableCell>{mailServerStatus.user}</TableCell>
+                  </TableRow>
+                </>
+              )}
             </TableBody>
           </Table>
         </div>
@@ -147,22 +154,26 @@ export default function Allgemein() {
                 <TableCell>Ping</TableCell>
                 <TableCell>{appDBStatus.latency}</TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>{appDBStatus.name}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Host</TableCell>
-                <TableCell>{appDBStatus.host}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Port</TableCell>
-                <TableCell>{appDBStatus.port}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>User</TableCell>
-                <TableCell>{appDBStatus.user}</TableCell>
-              </TableRow>
+              {user?.isadmin && (
+                <>
+                  <TableRow>
+                    <TableCell>Name</TableCell>
+                    <TableCell>{appDBStatus.name}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Host</TableCell>
+                    <TableCell>{appDBStatus.host}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Port</TableCell>
+                    <TableCell>{appDBStatus.port}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>User</TableCell>
+                    <TableCell>{appDBStatus.user}</TableCell>
+                  </TableRow>
+                </>
+              )}
             </TableBody>
           </Table>
         </div>
@@ -180,22 +191,26 @@ export default function Allgemein() {
                 <TableCell>Ping</TableCell>
                 <TableCell>{splanDBStatus.latency}</TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>{splanDBStatus.name}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Host</TableCell>
-                <TableCell>{splanDBStatus.host}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Port</TableCell>
-                <TableCell>{splanDBStatus.port}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>User</TableCell>
-                <TableCell>{splanDBStatus.user}</TableCell>
-              </TableRow>
+              {user?.isadmin && (
+                <>
+                  <TableRow>
+                    <TableCell>Name</TableCell>
+                    <TableCell>{splanDBStatus.name}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Host</TableCell>
+                    <TableCell>{splanDBStatus.host}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Port</TableCell>
+                    <TableCell>{splanDBStatus.port}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>User</TableCell>
+                    <TableCell>{splanDBStatus.user}</TableCell>
+                  </TableRow>
+                </>
+              )}
             </TableBody>
           </Table>
         </div>

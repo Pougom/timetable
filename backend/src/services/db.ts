@@ -1,5 +1,7 @@
 import fs from "fs";
 import pg from "pg";
+import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
+import { isAdmin } from "./userservice.js";
 
 const { Pool } = pg;
 
@@ -75,7 +77,7 @@ export async function tableHasData(tableName: string) {
   }
 }
 
-export async function checkAppDBConnection() {
+export async function checkAppDBConnection(req: AuthenticatedRequest) {
   let available = null;
   const client = await app_db.connect();
   const startTime = Date.now();
@@ -91,18 +93,28 @@ export async function checkAppDBConnection() {
     endTime = Date.now();
   }
   const latency = endTime - startTime;
-
-  return {
-    available: available,
-    latency: latency,
-    name: process.env.DB_APP_NAME,
-    port: process.env.DB_APP_PORT,
-    host: process.env.DB_APP_HOST,
-    user: process.env.DB_APP_USER,
-  };
+  if (await isAdmin(Number(req.session.userId))) {
+    return {
+      available: available,
+      latency: latency,
+      name: process.env.DB_APP_NAME,
+      port: process.env.DB_APP_PORT,
+      host: process.env.DB_APP_HOST,
+      user: process.env.DB_APP_USER,
+    };
+  } else {
+    return {
+      available: available,
+      latency: latency,
+      name: null,
+      port: null,
+      host: null,
+      user: null,
+    };
+  }
 }
 
-export async function checkSplanDBConnection() {
+export async function checkSplanDBConnection(req: AuthenticatedRequest) {
   let available = null;
   const client = await splan_db.connect();
   const startTime = Date.now();
@@ -119,12 +131,23 @@ export async function checkSplanDBConnection() {
   }
   const latency = endTime - startTime;
 
-  return {
-    available: available,
-    latency: latency,
-    name: process.env.DB_SPLAN_NAME,
-    port: process.env.DB_SPLAN_PORT,
-    host: process.env.DB_SPLAN_HOST,
-    user: process.env.DB_SPLAN_USER,
-  };
+  if (await isAdmin(Number(req.session.userId))) {
+    return {
+      available: available,
+      latency: latency,
+      name: process.env.DB_SPLAN_NAME,
+      port: process.env.DB_SPLAN_PORT,
+      host: process.env.DB_SPLAN_HOST,
+      user: process.env.DB_SPLAN_USER,
+    };
+  } else {
+    return {
+      available: available,
+      latency: latency,
+      name: null,
+      port: null,
+      host: null,
+      user: null,
+    };
+  }
 }

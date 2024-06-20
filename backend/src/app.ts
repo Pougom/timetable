@@ -1,6 +1,7 @@
 import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { Request, Response } from "express";
+import rateLimit from "express-rate-limit";
 import session, { Store } from "express-session";
 import { authMiddleware, login, logout, resetPassword } from "./auth.js";
 import courseRoutes from "./routes/course.js";
@@ -29,6 +30,13 @@ app.use(
   })
 );
 
+// Definiere das Ratenlimit: 1 Anfrage alle 10 Sekunden (10000 ms)
+const limiter = rateLimit({
+  windowMs: 10 * 1000, // 10 Sekunden
+  max: 1, // maximale Anzahl an Anfragen pro Fenster
+  message: "Too many requests, please try again later.",
+});
+
 app.use(
   session({
     store: new (pgSession as unknown as { new (options: any): Store })({
@@ -42,7 +50,7 @@ app.use(
   })
 );
 
-app.get("/api/ping", (_req: Request, res: Response) => {
+app.get("/api/ping", limiter, (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
@@ -78,26 +86,26 @@ app.use("/api/course", courseRoutes);
 
 app.use("/api/media", mediaRoutes);
 
-app.get("/api/mailserver", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/mailserver", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const status = await checkMailConnection();
+    const status = await checkMailConnection(_req);
     res.json(status);
   } catch (error: Error | any) {
     res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
   }
 });
 
-app.get("/api/database/app", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/database/app", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const status = await checkAppDBConnection();
+    const status = await checkAppDBConnection(_req);
     res.json(status);
   } catch (error: Error | any) {
     res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
   }
 });
-app.get("/api/database/splan", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/database/splan", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const status = await checkSplanDBConnection();
+    const status = await checkSplanDBConnection(_req);
     res.json(status);
   } catch (error: Error | any) {
     res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
