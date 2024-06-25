@@ -79,18 +79,20 @@ export default function Allgemein() {
   return (
     <>
       <h1 className="mx-auto text-2xl">Allgemeine Einstellungen</h1>
-      <div className="w-full lg:flex">
-        <div className="p-5 lg:w-1/3">
+      <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="w-fit min-w-64">
           <h2>Backend</h2>
           <StatusTable status={backendStatus} user={user} />
+        </div>
+        <div className="w-fit min-w-64">
           <h2>Mailserver</h2>
           <StatusTable status={mailServerStatus} user={user} />
         </div>
-        <div className="p-5 lg:w-1/3">
+        <div className="w-fit min-w-64">
           <h2>App DB</h2>
           <StatusTable status={appDBStatus} user={user} />
         </div>
-        <div className="p-5 lg:w-1/3">
+        <div className="w-fit min-w-64">
           <h2>Splan DB</h2>
           <StatusTable status={splanDBStatus} user={user} />
         </div>

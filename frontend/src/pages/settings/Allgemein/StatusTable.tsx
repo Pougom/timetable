@@ -29,15 +29,15 @@ export default function StatusTable({ status, user }: StatusTableProps) {
             <TableCell>{status.mailAddress}</TableCell>
           </TableRow>
         )}
-        {"name" in status && (
-          <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>{status.name}</TableCell>
-          </TableRow>
-        )}
 
         {user?.isadmin && (
           <>
+            {"name" in status && (
+              <TableRow>
+                <TableCell>Name</TableCell>
+                <TableCell>{status.name}</TableCell>
+              </TableRow>
+            )}
             {"host" in status && (
               <TableRow>
                 <TableCell>Host</TableCell>
