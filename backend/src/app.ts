@@ -31,11 +31,11 @@ app.use(
 );
 
 // Definiere das Ratenlimit: 1 Anfrage alle 10 Sekunden (10000 ms)
-const limiter = rateLimit({
-  windowMs: 10 * 1000, // 10 Sekunden
-  max: 1, // maximale Anzahl an Anfragen pro Fenster
-  message: "Too many requests, please try again later.",
-});
+// const limiter = rateLimit({
+//   windowMs: 10 * 1000, // 10 Sekunden
+//   max: 1, // maximale Anzahl an Anfragen pro Fenster
+//   message: "Too many requests, please try again later.",
+// });
 
 app.use(
   session({
@@ -50,14 +50,21 @@ app.use(
   })
 );
 
-app.get("/api/ping", limiter, (_req: Request, res: Response) => {
+const limiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+});
+
+app.use(limiter);
+
+app.get("/api/ping", (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
 
 app.post("/api/login", login);
 
 // Logout
-app.post("/api/logout", authMiddleware, logout);
+app.post("/api/logout", authMiddleware, limiter, logout);
 
 app.post("/api/reset-password", (req: Request, res: Response) => {
   const { email } = req.body;
@@ -72,7 +79,7 @@ app.post("/api/reset-password", (req: Request, res: Response) => {
   }
 });
 
-app.get("/api/checkAuth", authMiddleware, (req: AuthenticatedRequest, res: Response) => {
+app.get("/api/checkAuth", authMiddleware, limiter, (req: AuthenticatedRequest, res: Response) => {
   res.json({ authenticated: true, userId: Number(req.session.userId) });
 });
 
@@ -86,7 +93,7 @@ app.use("/api/course", courseRoutes);
 
 app.use("/api/media", mediaRoutes);
 
-app.get("/api/mailserver", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/mailserver", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkMailConnection(_req);
     res.json(status);
@@ -95,7 +102,7 @@ app.get("/api/mailserver", limiter, authMiddleware, async (_req: AuthenticatedRe
   }
 });
 
-app.get("/api/database/app", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/database/app", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkAppDBConnection(_req);
     res.json(status);
@@ -103,7 +110,7 @@ app.get("/api/database/app", limiter, authMiddleware, async (_req: Authenticated
     res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
   }
 });
-app.get("/api/database/splan", limiter, authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/database/splan", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkSplanDBConnection(_req);
     res.json(status);

@@ -49,6 +49,7 @@ export async function checkMailConnection(req: AuthenticatedRequest) {
       mailAddress: process.env.SMTP_MAIL,
       port: process.env.SMTP_PORT,
       host: process.env.SMTP_HOST,
+      user: process.env.SMTP_USER,
     };
   } else {
     return {

@@ -8,9 +8,7 @@ export async function queryAppDBStatus(): Promise<DatabaseServiceStatus | null> 
     // handle success
     const data = response.data as DatabaseServiceStatus;
 
-    if (data.host && data.port && data.user) {
-      return data;
-    }
+    return data;
   } catch (error) {
     console.debug("Error Querying Mailserver status: ", error);
   }
@@ -24,9 +22,7 @@ export async function querySplanDBStatus(): Promise<DatabaseServiceStatus | null
     // handle success
     const data = response.data as DatabaseServiceStatus;
 
-    if (data.host && data.port && data.user) {
-      return data;
-    }
+    return data;
   } catch (error) {
     console.debug("Error Querying Mailserver status: ", error);
   }

@@ -8,9 +8,7 @@ export async function queryMailServerStatus(): Promise<MailServiceStatus | null>
     // handle success
     const data = response.data as MailServiceStatus;
 
-    if (data.host && data.port && data.user) {
-      return data;
-    }
+    return data;
   } catch (error) {
     console.debug("Error Querying Mailserver status: ", error);
   }
