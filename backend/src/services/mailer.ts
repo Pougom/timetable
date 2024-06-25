@@ -38,7 +38,6 @@ export async function checkMailConnection(req: AuthenticatedRequest) {
   while (available === null) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  console.log(transporter);
   const endTime = Date.now();
   const latency = endTime - startTime;
 
