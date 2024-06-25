@@ -14,10 +14,14 @@
     "dev": "concurrently -k -p \"[{name}]\" -n \"NodeJS,React\" -c \"cyan.bold,green.bold\"  \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
     "start": "npm run build && npm run start --workspace=backend",
     "lint": "concurrently -k -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"  \"npm run lint --workspace=frontend\" \"npm run lint --workspace=backend\"",
-    "test": "concurrently -k -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"   \"npm run test --workspace=frontend\" \"npm run test --workspace=backend\""
+    "test": "concurrently -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"   \"npm run test --workspace=frontend\" \"npm run test --workspace=backend\""
   },
   "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "@types/jest": "^29.5.12",
     "concurrently": "^8.2.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.5",
     "typescript": "^5.5.2"
   }
 }
