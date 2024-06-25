@@ -1,5 +1,7 @@
 import { Request, Response, Router } from "express";
 import { authMiddleware, login, logout, resetPassword } from "../auth.js";
+import { checkDatabaseConnection, checkSmtpConnection } from "../checkConnections.js";
+import "../cron.js"; // Cronjob wird hier eingebunden, eine Ebene höher
 import syncAppointmentsRoute from "../syncAppointments.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import courseRoutes from "./course.js";
@@ -7,7 +9,16 @@ import mediaRoutes from "./media.js";
 import userRoutes from "./user.js";
 import usersRoutes from "./users.js";
 
+// Initiale Tests beim Start
+checkDatabaseConnection();
+checkSmtpConnection();
+
 const router = Router();
+
+// Beispielinhalt für api.js
+export const someApiFunction = () => {
+  console.log("API function called");
+};
 
 /**
  * Routes with Router
