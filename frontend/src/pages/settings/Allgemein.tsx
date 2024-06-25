@@ -80,7 +80,7 @@ export default function Allgemein() {
       <div className="w-full lg:flex">
         <div className="p-5 lg:w-1/3">
           <h2>Backend</h2>
-          <Table sx={{ minWidth: 180 }} aria-label="simple table">
+          <Table aria-label="simple table">
             <TableBody>
               <TableRow>
                 <TableCell>Available</TableCell>
@@ -95,7 +95,7 @@ export default function Allgemein() {
             </TableBody>
           </Table>
           <h2>Mailserver</h2>
-          <Table sx={{ minWidth: 180 }} aria-label="simple table">
+          <Table aria-label="simple table">
             <TableBody>
               <TableRow>
                 <TableCell>Available</TableCell>
@@ -132,7 +132,7 @@ export default function Allgemein() {
         </div>
         <div className="p-5 lg:w-1/3">
           <h2>App Datenbank</h2>
-          <Table sx={{ minWidth: 180 }} aria-label="simple table">
+          <Table aria-label="simple table">
             <TableBody>
               <TableRow>
                 <TableCell>Available</TableCell>
@@ -169,7 +169,7 @@ export default function Allgemein() {
         </div>
         <div className="p-5 lg:w-1/3">
           <h2>Splan Datenbank</h2>
-          <Table sx={{ minWidth: 180 }} aria-label="simple table">
+          <Table aria-label="simple table">
             <TableBody>
               <TableRow>
                 <TableCell>Available</TableCell>
