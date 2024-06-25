@@ -57,7 +57,7 @@ const limiter = rateLimit({
 export { limiter };
 
 app.get("/api/ping", (_req: Request, res: Response) => {
-  res.send({ available: true, latency: 1, port: app.get("port") });
+  res.send({ message: "pong" });
 });
 
 app.post("/api/login", login);

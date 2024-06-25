@@ -1,7 +1,6 @@
 export interface BackendStatus {
   available: boolean;
   latency: number | null;
-  port: number | null;
 }
 
 interface ServiceStatus {

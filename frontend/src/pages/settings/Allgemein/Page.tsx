@@ -14,7 +14,6 @@ export default function Allgemein() {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({
     available: false,
     latency: null,
-    port: null,
   });
 
   const [mailServerStatus, setMailServerStatus] = useState<MailServiceStatus>({
@@ -142,10 +141,15 @@ function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAct
 async function refreshBackendStatus(setBackendStatus: React.Dispatch<React.SetStateAction<BackendStatus>>) {
   const timestamp = new Date().valueOf();
   const response = await axios.get("/api/ping");
-  const data = response.data;
-  setBackendStatus({
-    available: data.available,
-    latency: new Date().valueOf() - timestamp,
-    port: data.port,
-  });
+  if (response.data.message === "pong") {
+    setBackendStatus({
+      available: true,
+      latency: new Date().valueOf() - timestamp,
+    });
+  } else {
+    setBackendStatus({
+      available: false,
+      latency: -1,
+    });
+  }
 }
