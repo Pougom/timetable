@@ -17,6 +17,7 @@
     "test": "concurrently -k -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"   \"npm run test --workspace=frontend\" \"npm run test --workspace=backend\""
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "typescript": "^5.5.2"
   }
 }
