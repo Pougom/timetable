@@ -1,4 +1,10 @@
-export default interface ServiceStatus {
+export interface BackendStatus {
+  available: boolean;
+  latency: number | null;
+  port: number | null;
+}
+
+interface ServiceStatus {
   available: boolean;
   latency: number | null;
   port: string | null;

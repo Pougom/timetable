@@ -54,11 +54,10 @@ const limiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 100, // limit each IP to 100 requests per windowMs
 });
-
-app.use(limiter);
+export { limiter };
 
 app.get("/api/ping", (_req: Request, res: Response) => {
-  res.send({ message: "pong" });
+  res.send({ available: true, latency: 1, port: app.get("port") });
 });
 
 app.post("/api/login", login);
