@@ -44,19 +44,9 @@ export default function Allgemein() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const timestamp = new Date().valueOf();
-      axios
-        .get("/api/ping")
-        .then(() => {
-          // handle success
-          setLatency(new Date().valueOf() - timestamp);
-        })
-        .catch(function (error) {
-          // handle error
-          setLatency(-1);
-          console.debug(error);
-        });
+      refreshBackendStatus(setLatency);
     }, requestInterval);
+    refreshBackendStatus(setLatency);
     return () => clearInterval(interval);
   }, []);
 
@@ -255,4 +245,19 @@ function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAct
       }));
     }
   });
+}
+
+function refreshBackendStatus(setLatency: React.Dispatch<React.SetStateAction<number>>) {
+  const timestamp = new Date().valueOf();
+  axios
+    .get("/api/ping")
+    .then(() => {
+      // handle success
+      setLatency(new Date().valueOf() - timestamp);
+    })
+    .catch(function (error) {
+      // handle error
+      setLatency(-1);
+      console.debug(error);
+    });
 }
