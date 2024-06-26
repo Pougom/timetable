@@ -41,6 +41,7 @@ RUN npm ci --only=production
 COPY --from=BUILD_IMAGE /app/dist /app
 
 # Environment Variables
+ENV RATE_LIMIT_MAX=1000
 ## SMTP Server (for Reset Password)
 ENV SMTP_HOST=smtp.gmail.de
 ENV SMTP_MAIL=mail@domain.de

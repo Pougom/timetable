@@ -1,7 +1,6 @@
 import pkg from "connect-pg-simple";
 import cors from "cors";
 import express, { Request, Response } from "express";
-import rateLimit from "express-rate-limit";
 import session, { Store } from "express-session";
 import { authMiddleware, login, logout, resetPassword } from "./auth.js";
 import courseRoutes from "./routes/course.js";
@@ -12,12 +11,15 @@ import { app_db, checkAppDBConnection, checkSplanDBConnection } from "./services
 import { checkMailConnection } from "./services/mailer.js";
 import syncAppointmentsRoute from "./syncAppointments.js";
 import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
+import apiLimiter, { serviceStatusLimiter } from "./utils/rateLimiter.js";
 
 const pgSession = pkg(session);
 
 const app = express() as express.Application;
 
 app.set("port", 8081);
+
+app.use(apiLimiter);
 
 // define middleware body parser
 app.use(express.json({ limit: "2mb" }));
@@ -50,12 +52,6 @@ app.use(
   })
 );
 
-const limiter = rateLimit({
-  windowMs: 5 * 60 * 1000, // 5 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-});
-export { limiter };
-
 app.get("/api/ping", (_req: Request, res: Response) => {
   res.send({ message: "pong" });
 });
@@ -63,7 +59,7 @@ app.get("/api/ping", (_req: Request, res: Response) => {
 app.post("/api/login", login);
 
 // Logout
-app.post("/api/logout", authMiddleware, limiter, logout);
+app.post("/api/logout", authMiddleware, apiLimiter, logout);
 
 app.post("/api/reset-password", (req: Request, res: Response) => {
   const { email } = req.body;
@@ -78,7 +74,7 @@ app.post("/api/reset-password", (req: Request, res: Response) => {
   }
 });
 
-app.get("/api/checkAuth", authMiddleware, limiter, (req: AuthenticatedRequest, res: Response) => {
+app.get("/api/checkAuth", authMiddleware, apiLimiter, (req: AuthenticatedRequest, res: Response) => {
   res.json({ authenticated: true, userId: Number(req.session.userId) });
 });
 
@@ -92,7 +88,7 @@ app.use("/api/course", courseRoutes);
 
 app.use("/api/media", mediaRoutes);
 
-app.get("/api/mailserver", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
+app.get("/api/mailserver", authMiddleware, serviceStatusLimiter, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkMailConnection(_req);
     res.json(status);
@@ -101,20 +97,30 @@ app.get("/api/mailserver", authMiddleware, limiter, async (_req: AuthenticatedRe
   }
 });
 
-app.get("/api/database/app", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
-  try {
-    const status = await checkAppDBConnection(_req);
-    res.json(status);
-  } catch (error: Error | any) {
-    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+app.get(
+  "/api/database/app",
+  authMiddleware,
+  serviceStatusLimiter,
+  async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const status = await checkAppDBConnection(_req);
+      res.json(status);
+    } catch (error: Error | any) {
+      res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+    }
   }
-});
-app.get("/api/database/splan", authMiddleware, limiter, async (_req: AuthenticatedRequest, res: Response) => {
-  try {
-    const status = await checkSplanDBConnection(_req);
-    res.json(status);
-  } catch (error: Error | any) {
-    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+);
+app.get(
+  "/api/database/splan",
+  authMiddleware,
+  serviceStatusLimiter,
+  async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const status = await checkSplanDBConnection(_req);
+      res.json(status);
+    } catch (error: Error | any) {
+      res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+    }
   }
-});
+);
 export default app;
