@@ -31,7 +31,7 @@ export async function checkMailConnection(req: AuthenticatedRequest) {
 
   transporter.verify(function (error, success) {
     if (error) {
-      console.debug("Mailserver connection status: ", success, error);
+      console.debug("Mailserver not available: ", error.message);
     }
     available = success;
   });
