@@ -4,65 +4,48 @@ FROM node:20.14-bookworm-slim AS base
 WORKDIR /app
 
 #
-# Stage 1: Build Frontend
+# Stage 1: Build Applications
 #
-FROM base AS BUILD_FRONTEND
+FROM base AS build
 
-# copy packages files
-COPY frontend/package.json .
-COPY frontend/package-lock.json .
+# copy packages files (root)
+COPY package.json package-lock.json ./
+## copy package (backend)
+COPY backend/package.json ./backend/
+## copy package (frontend)
+COPY frontend/package.json ./frontend/
 
-# install packages
-RUN npm ci --only=production && npm install typescript -g
-
-# TypesScript type definitions
-RUN npm i --save-dev @types/react && npm i --save-dev @types/react-dom
+# Install packages
+RUN npm ci
+# Install typescript
+RUN npm install --save-dev typescript --workspace=frontend
+# TypeScript type definitions (for React)
+RUN npm install --save-dev @types/react @types/react-dom --workspace=frontend
 
 # COPY APP (without .dockerignore)
-COPY frontend .
+COPY . .
 
 # Build the app
 RUN npm run build
 
 #
-# Stage 2: Build Backend
+# Stage 2: Production Image
 #
-FROM base AS BUILD_BACKEND
+FROM base AS production
 
 # copy packages files
-COPY backend/package.json .
-COPY backend/package-lock.json .
-
-# install packages
-RUN npm ci --only=production && npm install typescript -g
-
-# TypesScript type definitions
-RUN npm i --save-dev @types/react && npm i --save-dev @types/react-dom
-
-# COPY APP (without .dockerignore)
-COPY backend .
-
-# Build the app
-RUN npm run build
-
-#
-# Stage 3: Production Image
-#
-FROM base AS PRODUCTION_IMAGE
-
-# copy packages files
-COPY --from=BUILD_BACKEND /app/package.json .
-COPY --from=BUILD_BACKEND /app/package-lock.json .
+COPY --from=build /app/backend/package.json .
+COPY --from=build /app/package-lock.json .
 
 # install packages
 RUN npm ci --only=production
 
 # COPY Transpiled APP
-COPY --from=BUILD_BACKEND /app/dist .
-COPY --from=BUILD_FRONTEND /app/dist ./public
+COPY --from=build /app/backend/dist .
+COPY --from=build /app/frontend/dist ./public
 
 # COPY SQL Files
-COPY --from=BUILD_BACKEND /app/db ./db
+COPY --from=build /app/backend/db ./db
 
 #
 # Environment Variables
