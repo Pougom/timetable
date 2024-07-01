@@ -1,8 +1,0 @@
-.devcontainer/
-.vscode/
-.million/
-dist/
-node_modules/
-db/
-.gitignore
-README.md
