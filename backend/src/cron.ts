@@ -1,15 +1,19 @@
 import cron from "node-cron";
-import { checkDatabaseConnection, checkSmtpConnection } from "./checkConnections.js";
+import init from "./init.js"; // Importieren Sie die init-Funktion
 
-function logMessage() {
+// Funktion zum Ausführen des init-Jobs
+async function runInitJob() {
   console.log("Cron-Job ausgeführt am:", new Date().toLocaleString());
-  checkDatabaseConnection();
-  checkSmtpConnection();
+  try {
+    await init();
+  } catch (err) {
+    console.error("Fehler beim Ausführen des Init-Jobs:", err);
+  }
 }
 
 // Planen Sie den Cron-Job so, dass er jede Minute ausgeführt wird
 cron.schedule("* * * * *", () => {
-  logMessage();
+  runInitJob();
 });
 
 console.log("Cron-Job ist eingerichtet");
