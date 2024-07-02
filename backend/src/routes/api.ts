@@ -1,6 +1,6 @@
 import { Request, Response, Router } from "express";
 import { authMiddleware, login, logout, resetPassword } from "../auth.js";
-import "../cron.js"; // Cronjob wird hier eingebunden, eine Ebene höher
+import cronJob from "../cron/cron.js";
 import syncAppointmentsRoute from "../syncAppointments.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import courseRoutes from "./course.js";
@@ -12,11 +12,6 @@ import usersRoutes from "./users.js";
 
 const router = Router();
 
-// Beispielinhalt für api.js
-export const someApiFunction = () => {
-  console.log("API function called");
-};
-
 /**
  * Routes with Router
  */
@@ -24,6 +19,7 @@ router.use("/user", userRoutes);
 router.use("/users", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
+router.use("../cron", cronJob);
 
 /**
  * API routes

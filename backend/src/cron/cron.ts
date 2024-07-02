@@ -1,5 +1,8 @@
+import express from "express";
 import cron from "node-cron";
-import init from "../src/init.js"; // Importieren Sie die init-Funktion
+import init from "../init.js"; // Importieren Sie die init-Funktion
+
+const router = express.Router();
 
 // Funktion zum Ausführen des init-Jobs
 async function runInitJob() {
@@ -28,3 +31,5 @@ cron.schedule("* * * * *", () => {
 });
 
 console.log("Cron-Job ist eingerichtet");
+
+export default router;
