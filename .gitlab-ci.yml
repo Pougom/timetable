@@ -126,6 +126,7 @@ code_quality:
 "Unit Tests":
   <<: *non-release
   stage: test
+  needs: ["Install Dependencies"]
   image: $CI_NODE_IMAGE
   tags:
     - Shared-runner-2
