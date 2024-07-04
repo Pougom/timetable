@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon --legacy-watch --inspect dist/server.js",
-    "build": "tsc",
+    "build": "tsc -p tsconfig.release.json",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "start": "node dist/server.js",
-    "test": "jest --forceExit --coverage --verbose --detectOpenHandles"
+    "test": "cross-env NODE_OPTIONS=\"--experimental-vm-modules\" jest --runInBand --forceExit --coverage --verbose --detectOpenHandles"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -33,6 +33,7 @@
     "@types/nodemailer": "^6.4.15",
     "@types/pg": "^8.11.6",
     "@types/supertest": "^6.0.2",
+    "cross-env": "^7.0.3",
     "nodemon": "^3.1.1",
     "supertest": "^7.0.0"
   }

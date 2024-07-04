@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
 import { NextFunction, Response } from "express";
-import { PoolClient } from "pg";
+import { PoolClient, QueryResult } from "pg";
 import { app_db } from "./services/db.js";
 import { sendMail } from "./services/mailer.js";
 import AuthenticatedRequest from "./types/AuthenticatedRequest.js";
@@ -20,7 +20,7 @@ export async function login(req: AuthenticatedRequest, res: Response) {
   try {
     const { idString, password } = req.body;
 
-    let result = undefined;
+    let result = undefined as QueryResult | undefined;
 
     // Check if provided idString is an email or username
     if (checkEmail(idString) === undefined) {
@@ -75,6 +75,6 @@ export async function resetPassword(email: string, client?: PoolClient): Promise
     email,
     "Password Reset",
     `Your new password is: ${newPassword}`,
-    `<p>Your new password is: <strong>${newPassword}</strong></p>`
+    `<p>Your new password is: <strong>${newPassword}</strong></p>`,
   );
 }
