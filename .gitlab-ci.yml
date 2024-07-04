@@ -123,15 +123,23 @@ code_quality:
     - Shared-runner-2
 
 ## Tests
-"Unit Tests":
+.unit_test:
   <<: *non-release
   stage: test
   needs: ["Install Dependencies"]
   image: $CI_NODE_IMAGE
   tags:
     - Shared-runner-2
+
+"Unit Test - Frontend":
+  extends: .unit_test
   script:
-    - echo "npm run test"
+    - npm run test --workspace=frontend
+
+"Unit Test - Backend":
+  extends: .unit_test
+  script:
+    - npm run test --workspace=backend
 
 #
 # Deploy Stage
