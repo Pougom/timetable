@@ -123,12 +123,14 @@ code_quality:
     - Shared-runner-2
 
 ## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
+"Unit Tests":
+  <<: *non-release
+  stage: test
+  image: $CI_NODE_IMAGE
+  tags:
+    - Shared-runner-2
+  script:
+    - echo "npm run test"
 
 #
 # Deploy Stage
