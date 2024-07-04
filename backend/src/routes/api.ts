@@ -1,11 +1,14 @@
 import { Request, Response, Router } from "express";
 import { authMiddleware, login, logout, resetPassword } from "../auth.js";
+import cronRoutes from "../cron/cron.js";
 import syncAppointmentsRoute from "../syncAppointments.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import courseRoutes from "./course.js";
 import mediaRoutes from "./media.js";
 import userRoutes from "./user.js";
 import usersRoutes from "./users.js";
+
+// Initiale Tests beim Start
 
 const router = Router();
 
@@ -16,6 +19,7 @@ router.use("/user", userRoutes);
 router.use("/users", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
+router.use("/cron", cronRoutes);
 
 /**
  * API routes
