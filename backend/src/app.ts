@@ -7,6 +7,7 @@ import process from "process";
 import { fileURLToPath } from "url";
 import apiRoutes from "./routes/api.js";
 import { app_db } from "./services/db.js";
+import apiLimiter from "./utils/rateLimiter.js";
 
 const pgSession = pkg(session);
 
@@ -17,6 +18,7 @@ app.set("port", process.env.PORT || 8081);
 /**
  * Middleware
  */
+app.use(apiLimiter);
 // define middleware body parser
 app.use(express.json({ limit: "2mb" }));
 // define cors header

@@ -1,5 +1,7 @@
 import fs from "fs";
 import pg from "pg";
+import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
+import { isAdmin } from "./user.js";
 
 const { Pool } = pg;
 
@@ -57,7 +59,7 @@ export async function tableHasData(tableName: string) {
         AND table_name = $1
       )
     `,
-      [tableName]
+      [tableName],
     );
 
     const tableExists = tableExistsRes.rows[0].exists;
@@ -72,5 +74,80 @@ export async function tableHasData(tableName: string) {
   } catch (err) {
     console.error(`Error checking data in table ${tableName}:`, err);
     return false;
+  }
+}
+
+export async function checkAppDBConnection(req: AuthenticatedRequest) {
+  let available = null;
+  const client = await app_db.connect();
+  const startTime = Date.now();
+  let endTime: number;
+  try {
+    await client.query("SELECT 1");
+    available = true;
+  } catch (err) {
+    available = false;
+    console.error("Error connecting to database:", err);
+  } finally {
+    await client.release();
+    endTime = Date.now();
+  }
+  const latency = endTime - startTime;
+  if (await isAdmin(Number(req.session.userId))) {
+    return {
+      available: available,
+      latency: latency,
+      name: process.env.DB_APP_NAME,
+      port: process.env.DB_APP_PORT,
+      host: process.env.DB_APP_HOST,
+      user: process.env.DB_APP_USER,
+    };
+  } else {
+    return {
+      available: available,
+      latency: latency,
+      name: null,
+      port: null,
+      host: null,
+      user: null,
+    };
+  }
+}
+
+export async function checkSplanDBConnection(req: AuthenticatedRequest) {
+  let available = null;
+  const client = await splan_db.connect();
+  const startTime = Date.now();
+  let endTime: number;
+  try {
+    await client.query("SELECT 1");
+    available = true;
+  } catch (err) {
+    available = false;
+    console.error("Error connecting to database:", err);
+  } finally {
+    await client.release();
+    endTime = Date.now();
+  }
+  const latency = endTime - startTime;
+
+  if (await isAdmin(Number(req.session.userId))) {
+    return {
+      available: available,
+      latency: latency,
+      name: process.env.DB_SPLAN_NAME,
+      port: process.env.DB_SPLAN_PORT,
+      host: process.env.DB_SPLAN_HOST,
+      user: process.env.DB_SPLAN_USER,
+    };
+  } else {
+    return {
+      available: available,
+      latency: latency,
+      name: null,
+      port: null,
+      host: null,
+      user: null,
+    };
   }
 }
