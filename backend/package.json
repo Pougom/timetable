@@ -10,7 +10,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "start": "node dist/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "cross-env NODE_OPTIONS=\"--experimental-vm-modules\" jest --runInBand --forceExit --coverage --detectOpenHandles"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -32,6 +32,9 @@
     "@types/node": "^20.14.2",
     "@types/nodemailer": "^6.4.15",
     "@types/pg": "^8.11.6",
-    "nodemon": "^3.1.1"
+    "@types/supertest": "^6.0.2",
+    "cross-env": "^7.0.3",
+    "nodemon": "^3.1.1",
+    "supertest": "^7.0.0"
   }
 }

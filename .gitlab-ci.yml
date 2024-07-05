@@ -121,12 +121,23 @@ code_quality:
   <<: *non-release
 
 ## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
+.unit_test:
+  <<: *non-release
+  stage: test
+  needs: ["Install Dependencies"]
+  image: $CI_NODE_IMAGE
+  tags:
+    - Shared-runner-2
+
+"Unit Test - Frontend":
+  extends: .unit_test
+  script:
+    - npm run test --workspace=frontend
+
+"Unit Test - Backend":
+  extends: .unit_test
+  script:
+    - npm run test --workspace=backend
 
 #
 # Deploy Stage
