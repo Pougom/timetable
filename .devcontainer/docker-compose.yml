@@ -52,6 +52,7 @@ services:
 
   app:
     image: ${APP_IMAGE}
+    restart: unless-stopped
     environment:
       - PORT=8080
     env_file:

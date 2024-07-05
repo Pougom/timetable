@@ -157,7 +157,7 @@ code_quality:
     - sleep 30
   script:
     # Run Tests in Container
-    - docker run --rm -v .:/e2e -w /e2e cypress/browsers sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
+    - docker run --rm --network host -v .:/e2e -w /e2e $CI_CYPRESS_IMAGE sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
   after_script:
     # Stoppe Docker Compose
     - docker compose -f .devcontainer/docker-compose.yml --profile test down
