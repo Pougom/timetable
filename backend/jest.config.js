@@ -2,7 +2,7 @@
 export default {
   preset: "ts-jest",
   testEnvironment: "node",
-  testMatch: ["<rootDir>/**/src/__tests__/*.ts"],
+  testMatch: ["<rootDir>/**/__tests__/**/*.ts"],
   extensionsToTreatAsEsm: [".ts"],
   transform: {
     "^.+\\.(mt|t|cj|j)s$": [
