@@ -162,6 +162,9 @@ secret_detection:
     # Change version in .env file
     - echo "Change version in .env file..."
     - sed -i "s/^APP_IMAGE=.*/APP_IMAGE=$(echo ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} | sed 's/\//\\\//g')/" .devcontainer/.env
+    # Logging into Docker Registry
+    - echo "Logging into Docker Registry..."
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     # Starte Docker Compose
     - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
     # Warte, bis die Container bereit sind
