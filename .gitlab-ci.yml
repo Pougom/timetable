@@ -119,8 +119,6 @@ secret_detection:
 
 code_quality:
   <<: *non-release
-  tags:
-    - Shared-runner-2
 
 ## Tests
 .unit_test:
