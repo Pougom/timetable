@@ -140,15 +140,22 @@ code_quality:
     - npm run test --workspace=backend
 
 ## End-to-End Tests
-test:
+"End-to-End Test":
   image: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
   stage: test
   services:
-    - name: $CI_DOCKER_DIND_IMAGE
+    - name: docker:20.10.16-dind
       alias: docker
+  variables:
+    DOCKER_DRIVER: overlay2
+  before_script:
+    # Install Docker CLI
+    - apk add --no-cache docker-cli
+    # Start Docker daemon
+    - docker info
   script:
     # Starte Docker Compose
-    - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
+    - docker-compose -f .devcontainer/docker-compose.yml --profile test up -d
     # Warte, bis die Container bereit sind
     - sleep 30
     # install dependencies
