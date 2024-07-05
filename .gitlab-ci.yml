@@ -174,7 +174,7 @@ secret_detection:
     - docker run --rm --network host -v .:/e2e -w /e2e $CI_CYPRESS_IMAGE sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
   after_script:
     # Stoppe Docker Compose
-    - docker compose -f .devcontainer/docker-compose.yml --profile * down
+    - docker compose -f .devcontainer/docker-compose.yml --profile test down
   artifacts:
     when: always
     paths:
