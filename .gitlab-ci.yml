@@ -100,26 +100,33 @@ container_scanning:
   <<: *non-release
   stage: test
   needs: ["Build & Push Dev Image"]
+  tags:
+    - docker
   variables:
     CS_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA}
 
+code_quality:
+  <<: *non-release
+  tags:
+    - docker
+
 semgrep-sast:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
 
 gemnasium-dependency_scanning:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
 
 secret_detection:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
-
-code_quality:
-  <<: *non-release
 
 ## Unit Tests
 .unit_test:
@@ -142,6 +149,7 @@ code_quality:
 
 ## End-to-End Tests
 "End-to-End Test":
+  <<: *non-release
   image: $CI_DOCKER_CLI_IMAGE
   stage: test
   services:
@@ -149,8 +157,11 @@ code_quality:
       alias: docker
   needs: ["Build & Push Dev Image"]
   before_script:
-    # Start Docker daemon
-    - docker info
+    # Copy env file
+    - cp .devcontainer/.env.local.example .devcontainer/.env.local
+    # Change version in .env file
+    - echo "Change version in .env file..."
+    - cd .devcontainer && sed -i "s/^APP_IMAGE=.*/APP_IMAGE=$(echo ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} | sed 's/\//\\\//g')/" .env
     # Starte Docker Compose
     - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
     # Warte, bis die Container bereit sind
@@ -160,7 +171,7 @@ code_quality:
     - docker run --rm --network host -v .:/e2e -w /e2e $CI_CYPRESS_IMAGE sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
   after_script:
     # Stoppe Docker Compose
-    - docker compose -f .devcontainer/docker-compose.yml --profile test down
+    - docker compose -f .devcontainer/docker-compose.yml --profile * down
   artifacts:
     when: always
     paths:
