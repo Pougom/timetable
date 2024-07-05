@@ -120,7 +120,7 @@ secret_detection:
 code_quality:
   <<: *non-release
 
-## Tests
+## Unit Tests
 .unit_test:
   <<: *non-release
   stage: test
@@ -138,6 +138,29 @@ code_quality:
   extends: .unit_test
   script:
     - npm run test --workspace=backend
+
+## End-to-End Tests
+test:
+  image: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
+  stage: test
+  services:
+    - name: $CI_DOCKER_DIND_IMAGE
+      alias: docker
+  script:
+    # Starte Docker Compose
+    - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
+    # Warte, bis die Container bereit sind
+    - sleep 30
+    # install dependencies
+    - npm ci
+    # run Cypress tests
+    - npx cypress run --browser firefox
+  artifacts:
+    when: always
+    paths:
+      - cypress/videos/**/*.mp4
+      - cypress/screenshots/**/*.png
+    expire_in: 1 day
 
 #
 # Deploy Stage
