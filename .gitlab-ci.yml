@@ -161,7 +161,7 @@ secret_detection:
     - cp .devcontainer/.env.local.example .devcontainer/.env.local
     # Change version in .env file
     - echo "Change version in .env file..."
-    - cd .devcontainer && sed -i "s/^APP_IMAGE=.*/APP_IMAGE=$(echo ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} | sed 's/\//\\\//g')/" .env
+    - sed -i "s/^APP_IMAGE=.*/APP_IMAGE=$(echo ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} | sed 's/\//\\\//g')/" .devcontainer/.env
     # Starte Docker Compose
     - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
     # Warte, bis die Container bereit sind
