@@ -11,6 +11,7 @@ variables:
   CI_DOCKER_DIND_IMAGE: docker:26.1.1-dind
   CI_NODE_IMAGE: node:21
   CI_ALPINE_IMAGE: alpine:3.19
+  CI_CYPRESS_IMAGE: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
   # Tell docker CLI how to talk to Docker daemon; see
   # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
   DOCKER_HOST: tcp://docker:2375/
@@ -141,27 +142,25 @@ code_quality:
 
 ## End-to-End Tests
 "End-to-End Test":
-  image: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
+  image: $CI_DOCKER_CLI_IMAGE
   stage: test
   services:
-    - name: docker:20.10.16-dind
+    - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
-  variables:
-    DOCKER_DRIVER: overlay2
+  needs: ["Build & Push Dev Image"]
   before_script:
-    # Install Docker CLI
-    - apk add --no-cache docker-cli
     # Start Docker daemon
     - docker info
-  script:
     # Starte Docker Compose
-    - docker-compose -f .devcontainer/docker-compose.yml --profile test up -d
+    - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
     # Warte, bis die Container bereit sind
     - sleep 30
-    # install dependencies
-    - npm ci
-    # run Cypress tests
-    - npx cypress run --browser firefox
+  script:
+    # Run Tests in Container
+    - docker run --rm -v .:/e2e -w /e2e cypress/browsers sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
+  after_script:
+    # Stoppe Docker Compose
+    - docker compose -f .devcontainer/docker-compose.yml --profile test down
   artifacts:
     when: always
     paths:
