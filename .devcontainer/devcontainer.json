@@ -4,6 +4,7 @@
   "name": "WHS Timetable - Dev Container",
   "dockerComposeFile": ["docker-compose.yml"],
   "service": "dev",
+  "runServices": ["dev", "app_db", "splan_db"],
   "workspaceFolder": "/workspaces",
   "postCreateCommand": "git config --global --add safe.directory /workspaces && git config commit.gpgsign false",
   "customizations": {
