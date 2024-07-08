@@ -55,3 +55,72 @@ Benutzer sind Personen zugeordnet; einer Person können mehrere Benutzer zugeord
 Im Programm werden Lehrveranstaltungen folgender Maßen eingerichtet:
 ![Lehrveranstaltungen](./lehrveranstaltungen-s5-01074214.png)
 Veranstaltungen werden über mehrere Relationen definiert.
+
+
+### Diagramm splan
+
+![splan_diagramm](./splan_diagramm.drawio.svg)
+
+
+### start_time und end_time in Zeitstempel umwandeln
+sie werden erstmal in Minuten umgewandelt, dann in Zeitstempel
+Beispiel sql Query
+```sql
+    SELECT DISTINCT a.start_date,
+        to_timestamp((a.start_time * 60)) as start_time,
+        a.end_date,
+        to_timestamp((a.end_time * 60))   as end_time
+```
+
+### Verbindung zwischen Tabellen 
+
+- Tabellen share_of_lecture und Person
+  
+  Beispiel 
+  ```sql
+     FROM splan.share_of_lecture sl
+        JOIN splan.person p
+        ON sl.person_id = p.id
+  ``` 
+    Dieser Teil der Abfrage gibt an, dass die Daten aus der Tabelle splan.share_of_lecture stammen.
+    sl ist ein Alias (eine Abkürzung) für diese Tabelle
+
+
+- Tabellen appointment, room, building, physical_happening, physical_happening_belongs_to_planning_group_and_org_lecture, org_lecture, planning_group, planning_unit
+  
+  Beispiel
+  ````sql
+    FROM splan.appointment a
+       JOIN splan.room r ON r.id = a.room_id
+       JOIN splan.building b ON r.building_id = b.id
+       JOIN splan.physical_happening ph ON ph.id = a.physical_happening_id
+       JOIN splan.physical_happening_belongs_to_planning_group_and_org_lecture phpgo
+            ON phpgo.physical_happening_id = ph.id
+       JOIN splan.org_lecture ol ON phpgo.org_lecture_id = ol.id
+       JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
+       JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
+  ````
+
+
+### Schlüsselwörter
+
+- Select Distinct =>  wird verwendet, um Spalten zurückzugeben, jedoch nur eindeutige (nicht duplizierte) Zeilen.
+  
+- From: Gibt die Tabelle(n) an, aus der/dem die Daten abgerufen werden.
+  
+- ON: Verwendet in JOIN-Anweisungen, um die Verknüpfungsbedingungen zwischen Tabellen zu definieren.
+  
+- Select string agg: string_agg ist eine Funktion, die in SQL verwendet wird, um eine Liste von Zeichenfolgen in einer einzelnen Zeichenfolge zusammenzufassen, getrennt durch ein angegebenes Trennzeichen
+  
+- Where: Verwendet, um Bedingungen zu definieren, die die zurückgegebenen Datensätze filtern.
+  
+- Join: Verwendet, um Datensätze aus zwei oder mehr Tabellen basierend auf einer verwandten Spalte zu kombinieren.
+  
+- Group by: Gruppiert Zeilen, die gleiche Werte in den angegebenen Spalten haben
+  
+- As lecture => Das Ergebnis der inneren Abfrage wird als 'lecture' aliasiert und kann in der äußeren Abfrage weiterverwendet werden.
+
+
+
+
+
