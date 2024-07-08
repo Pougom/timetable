@@ -19,25 +19,22 @@ services:
   app_db:
     image: postgres:${POSTGRES_VERSION}
     restart: unless-stopped
+    environment:
+      - TZ=Europe/Berlin
     env_file:
       - env_vars/.env_app_db
     volumes:
       - app_db-data:/var/lib/postgresql/data
-    
-  adminer:
-    image: adminer:${ADMINER_VERSION}
-    restart: unless-stopped
     networks:
       - default
-      - caddy_default
-    depends_on:
-      - app_db
-
+      - adminer_default
 
 volumes:
   app_db-data:
 
 networks:
+  adminer_default:
+    external: true
   caddy_default:
     external: true
   splan_db_default:
