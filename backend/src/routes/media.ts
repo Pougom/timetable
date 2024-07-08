@@ -18,7 +18,7 @@ interface MulterRequest extends Request {
 
 router.post("/", authMiddleware, upload.single("file"), async (req: MulterRequest, res: Response) => {
   try {
-    const { displayOption, mediaName } = req.body;
+    const { displayOption, mediaName, duration } = req.body;
     const file = req.file;
     if (!file) {
       return res.status(400).json({ message: "No file uploaded" });
@@ -27,7 +27,7 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
     const fileName = file.originalname;
     const fileType = file.mimetype;
 
-    if (!displayOption || !fileBuffer || !fileName || !fileType) {
+    if (!displayOption || !fileBuffer || !fileName || !fileType || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
     if (checkName(mediaName)) {
@@ -36,9 +36,9 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 
     await app_db.query(
       `
-        INSERT INTO media (name, file_name, file_type, file_data, display_option) 
-        VALUES ($1, $2, $3, $4, $5)`,
-      [mediaName, fileName, fileType, fileBuffer, displayOption]
+        INSERT INTO media (name, file_name, file_type, file_data, duration, display_option) 
+        VALUES ($1, $2, $3, $4, $5, $6)`,
+      [mediaName, fileName, fileType, fileBuffer, duration, displayOption],
     );
     res.status(200).send("File uploaded successfully");
   } catch (err: any) {
@@ -109,5 +109,7 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     res.status(500).json({ message: "Error deleting media" });
   }
 });
+
+router.get("/fullscreen-interval");
 
 export default router;
