@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS media (
   file_name TEXT NOT NULL,
   file_type TEXT NOT NULL,
   file_data BYTEA NOT NULL,
+  duration INTEGER NOT NULL,
   display_option VARCHAR(10) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
