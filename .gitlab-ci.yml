@@ -173,6 +173,8 @@ secret_detection:
     # Run Tests in Container
     - docker run --rm --network host -v .:/e2e -w /e2e $CI_CYPRESS_IMAGE sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
   after_script:
+    # Speichere Logs in eine Datei
+    - docker compose -f .devcontainer/docker-compose.yml logs
     # Stoppe Docker Compose
     - docker compose -f .devcontainer/docker-compose.yml --profile test down
   artifacts:
