@@ -1,9 +1,9 @@
-import { Router } from "express";
-import { authMiddleware } from "src/auth.js";
-import { checkAppDBConnection, checkSplanDBConnection } from "src/services/db.js";
-import { checkMailConnection } from "src/services/mailer.js";
-import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
-import { serviceStatusLimiter } from "src/utils/rateLimiter.js";
+import { Router, Response } from "express";
+import { authMiddleware } from "../auth.js";
+import { checkAppDBConnection, checkSplanDBConnection } from "../services/db.js";
+import { checkMailConnection } from "../services/mailer.js";
+import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
+import { serviceStatusLimiter } from "../utils/rateLimiter.js";
 
 const router = Router();
 
@@ -21,9 +21,10 @@ router.get("/database/app", authMiddleware, serviceStatusLimiter, async (_req: A
     const status = await checkAppDBConnection(_req);
     res.json(status);
   } catch (error: Error | any) {
-    res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+    res.status(500).json({ message: "Error at testing app database connection.", error: error?.message || error });
   }
 });
+
 router.get(
   "/database/splan",
   authMiddleware,
@@ -33,7 +34,7 @@ router.get(
       const status = await checkSplanDBConnection(_req);
       res.json(status);
     } catch (error: Error | any) {
-      res.status(500).json({ message: "Error at testing mailserver connection.", error: error?.message || error });
+      res.status(500).json({ message: "Error at testing splan database connection.", error: error?.message || error });
     }
   },
 );
