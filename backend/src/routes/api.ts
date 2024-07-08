@@ -5,6 +5,7 @@ import syncAppointmentsRoute from "../syncAppointments.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import courseRoutes from "./course.js";
 import mediaRoutes from "./media.js";
+import statusRoutes from "./status.js";
 import userRoutes from "./user.js";
 import usersRoutes from "./users.js";
 
@@ -20,6 +21,7 @@ router.use("/users", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
 router.use("/cron", cronRoutes);
+router.use("/status", statusRoutes);
 
 /**
  * API routes
