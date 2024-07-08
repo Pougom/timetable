@@ -11,6 +11,8 @@ interface StatusTableProps {
 }
 
 export default function StatusTable({ status, user }: StatusTableProps) {
+
+
   return (
     <Table aria-label="simple table" size="small">
       <TableBody>
@@ -23,39 +25,41 @@ export default function StatusTable({ status, user }: StatusTableProps) {
           <TableCell>{status.latency}</TableCell>
         </TableRow>
 
-        {"mailAddress" in status && (
+        {(status as MailServiceStatus).mailAddress && (
           <TableRow>
             <TableCell>Address</TableCell>
-            <TableCell>{status.mailAddress}</TableCell>
+            <TableCell>{(status as MailServiceStatus).mailAddress}</TableCell>
           </TableRow>
         )}
 
         {user?.isadmin && (
           <>
-            {"name" in status && (
+            {(status as DatabaseServiceStatus).name && (
               <TableRow>
                 <TableCell>Name</TableCell>
-                <TableCell>{status.name}</TableCell>
+                <TableCell>{(status as DatabaseServiceStatus).name}</TableCell>
               </TableRow>
             )}
-            {"host" in status && (
-              <TableRow>
-                <TableCell>Host</TableCell>
-                <TableCell>{status.host}</TableCell>
-              </TableRow>
-            )}
-            {"port" in status && (
-              <TableRow>
-                <TableCell>Port</TableCell>
-                <TableCell>{status.port}</TableCell>
-              </TableRow>
-            )}
-            {"user" in status && (
-              <TableRow>
-                <TableCell>User</TableCell>
-                <TableCell>{status.user}</TableCell>
-              </TableRow>
-            )}
+            {(status as DatabaseServiceStatus).host && (
+              
+                <TableRow>
+                  <TableCell>Host</TableCell>
+                  <TableCell>{(status as DatabaseServiceStatus).host}</TableCell>
+                </TableRow>
+              )}
+              {(status as DatabaseServiceStatus).port && (
+                <TableRow>
+                  <TableCell>Port</TableCell>
+                  <TableCell>{(status as DatabaseServiceStatus).port}</TableCell>
+                </TableRow>
+              )}
+              {(status as DatabaseServiceStatus).user && (
+                <TableRow>
+                  <TableCell>User</TableCell>
+                  <TableCell>{(status as DatabaseServiceStatus).user}</TableCell>
+                </TableRow>
+              )}
+            
           </>
         )}
       </TableBody>
