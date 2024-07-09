@@ -1,0 +1,144 @@
+import { Request, Response } from "express";
+
+import { app_db, splan_db } from "./services/db.js";
+
+export async function syncAppointments(): Promise<void> {
+  console.log("Syncing appointments...");
+  // Clear the Tables
+  await app_db.query(`
+  DO $$
+  BEGIN
+      EXECUTE 'truncate table appointments cascade';
+      EXECUTE 'truncate table courses cascade';
+  END $$;
+  `);
+
+  // Hole die Daten aus der SPLAN-DB
+  const res = await splan_db.query(`
+  SELECT DISTINCT a.start_date,
+                to_timestamp((a.start_time * 60))                                as start_time,
+                a.end_date,
+                to_timestamp((a.end_time * 60))                                  as end_time,
+                (SELECT string_agg((CASE
+                                        WHEN p.title IS NOT NULL THEN
+                                            concat(p.title, ' ', p.name)
+                                        ELSE concat(p.name, ' ', p.first_name)
+                    END), ', ')
+                 FROM splan.share_of_lecture sl
+                          JOIN splan.person p
+                               ON sl.person_id = p.id
+                 WHERE sl.physical_happening_id = ph.id
+                   AND sl.responsible = true)                                    AS lecture,
+                ol.name,
+                ph.short_name,
+                a.extended_info,
+                CASE
+                    WHEN r.short_name LIKE 'HS%' THEN r.short_name
+                    ELSE concat(b.short_name, ' ', r.short_name)
+                    END                                                          as room,
+                string_agg(DISTINCT CAST(pg.teaching_semester AS VARCHAR), ', ') as teaching_semester,
+                pu.default_location_id,
+                a.repeats,
+                a.exceptions
+FROM splan.appointment a
+         JOIN splan.room r ON r.id = a.room_id
+         JOIN splan.building b ON r.building_id = b.id
+         JOIN splan.physical_happening ph ON ph.id = a.physical_happening_id
+         JOIN splan.physical_happening_belongs_to_planning_group_and_org_lecture phpgo
+              ON phpgo.physical_happening_id = ph.id
+         JOIN splan.org_lecture ol ON phpgo.org_lecture_id = ol.id
+         JOIN splan.planning_group pg ON phpgo.planning_group_id = pg.id
+         JOIN splan.planning_unit pu on pu.id = ph.planning_unit_id
+WHERE pu.end_of_lecture_date >= CURRENT_DATE
+GROUP BY a.start_date, a.start_time, a.end_date, a.end_time, ol.name, ph.short_name, a.extended_info,
+         a.repeats, pu.default_location_id, a.exceptions, ph.id, r.short_name, b.short_name;
+  `);
+
+  // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
+  for (const row of res.rows) {
+    let { start_time, end_time, repeats, exceptions } = row;
+
+    start_time = new Date(row.start_date.getTime() + start_time.getTime());
+    end_time = new Date(row.end_date.getTime() + end_time.getTime());
+
+    const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
+
+    const insertCourseResult = await app_db.query(
+      `
+    INSERT INTO courses ( short_name, name, lecturer, teaching_semester, room, location_id, extended_info)
+    VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id;
+    `,
+      [
+        row.short_name,
+        row.name,
+        row.lecture,
+        row.teaching_semester,
+        row.room,
+        row.default_location_id,
+        row.extended_info,
+      ],
+    );
+
+    if (insertCourseResult.rowCount === 0) {
+      throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+    }
+    const courseId = insertCourseResult.rows[0].id;
+
+    const insertQuery = `
+        INSERT INTO appointments (start_time, end_time, course_id)
+            VALUES ($1, $2, $3);
+            `;
+
+    for (let i = 0; i <= repeats; i++) {
+      if (!auslassungenSet.has(i)) {
+        await app_db.query(insertQuery, [start_time, end_time, courseId]);
+      }
+      // Erhöhe das Startdatum um 7 Tage
+      start_time.setDate(start_time.getDate() + 7);
+      end_time.setDate(end_time.getDate() + 7);
+    }
+  }
+  console.log("Appointments synced.");
+}
+
+export default async function syncAppointmentsRoute(_req: Request, res: Response) {
+  try {
+    await syncLocations();
+    await syncAppointments();
+    res.json({ message: "Daten erfolgreich geladen." });
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("Error executing query", err.message);
+    } else {
+      console.error("Error executing query", err);
+    }
+    res.status(500).json({ message: "Server error", error: err });
+  }
+}
+
+export async function syncLocations(): Promise<void> {
+  console.log("Syncing locations...");
+
+  // Clear the Tables
+  await app_db.query(`
+  DO $$
+  BEGIN
+      EXECUTE 'truncate table locations cascade';
+  END $$;
+  `);
+
+  // Hole die Daten aus der SPLAN-DB
+  const res = await splan_db.query("SELECT id,version, name, parent_location_id, archived FROM splan.location;");
+
+  // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
+  for (const row of res.rows) {
+    await app_db.query(
+      `
+    INSERT INTO locations (id, version, name, parent_location_id, archived)
+    VALUES ($1, $2, $3, $4, $5);
+    `,
+      [row.id, row.version, row.name, row.parent_location_id, row.archived],
+    );
+  }
+  console.log("Locations synced.");
+}
