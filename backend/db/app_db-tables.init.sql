@@ -1,4 +1,12 @@
--- CREATE OR UPDATE TABLE courses
+CREATE TABLE IF NOT EXISTS locations
+(
+    id                 SERIAL PRIMARY KEY,
+    version            integer      NOT NULL,
+    name               varchar(255) NOT NULL,
+    parent_location_id integer REFERENCES locations (id),
+    archived           BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
 CREATE TABLE IF NOT EXISTS courses
 (
     id                SERIAL PRIMARY KEY,
@@ -6,11 +14,11 @@ CREATE TABLE IF NOT EXISTS courses
     name              varchar(100) NOT NULL,
     lecturer          varchar(255),
     teaching_semester varchar(25)  NOT NULL,
-    room              varchar(15)  NOT NULL,
+    room              varchar(32)  NOT NULL,
+    location_id       integer      NOT NULL REFERENCES locations (id),
     extended_info     varchar(100)
 );
 
--- CREATE OR UPDATE TABLE appointments
 CREATE TABLE IF NOT EXISTS appointments
 (
     id         SERIAL PRIMARY KEY,
@@ -19,7 +27,6 @@ CREATE TABLE IF NOT EXISTS appointments
     course_id  integer                     NOT NULL REFERENCES courses (id)
 );
 
--- CREATE OR UPDATE TABLE users
 CREATE TABLE IF NOT EXISTS users
 (
     id         SERIAL PRIMARY KEY,
@@ -29,7 +36,6 @@ CREATE TABLE IF NOT EXISTS users
     isAdmin    BOOLEAN      NOT NULL DEFAULT FALSE
 );
 
--- CREATE OR UPDATE TABLE sessions
 CREATE TABLE IF NOT EXISTS sessions
 (
     sid    VARCHAR      NOT NULL COLLATE "default",
@@ -38,13 +44,30 @@ CREATE TABLE IF NOT EXISTS sessions
     PRIMARY KEY (sid)
 );
 
--- CREATE OR UPDATE TABLE media
-CREATE TABLE IF NOT EXISTS media (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100) NOT NULL UNIQUE,
-  file_name TEXT NOT NULL,
-  file_type TEXT NOT NULL,
-  file_data BYTEA NOT NULL,
-  display_option VARCHAR(10) NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS media
+(
+    id             SERIAL PRIMARY KEY,
+    name           VARCHAR(100) NOT NULL UNIQUE,
+    file_name      TEXT         NOT NULL,
+    file_type      TEXT         NOT NULL,
+    file_data      BYTEA        NOT NULL,
+    display_option VARCHAR(10)  NOT NULL,
+    created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+DO
+$$
+    BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'setting_types') THEN
+            CREATE TYPE setting_types AS ENUM ('string', 'integer', 'boolean', 'timestamp');
+        END IF;
+    END
+$$;
+
+CREATE TABLE IF NOT EXISTS settings
+(
+    key         varchar(64) PRIMARY KEY,
+    value       varchar(255)  NOT NULL,
+    type        setting_types NOT NULL DEFAULT 'string',
+    description varchar(255)
 );

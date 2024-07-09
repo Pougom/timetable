@@ -10,7 +10,7 @@ import Login from "./pages/Login";
 import Logout from "./pages/Logout";
 import NoPage from "./pages/NoPage";
 import ResetPassword from "./pages/ResetPassword";
-import Allgemein from "./pages/settings/Allgemein";
+import Allgemein from "./pages/settings/Allgemein/Allgemein";
 import Media from "./pages/settings/Media";
 import Layout from "./pages/settings/SettingsLayout";
 import Users from "./pages/settings/Users";

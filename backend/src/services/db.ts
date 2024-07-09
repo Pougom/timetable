@@ -57,7 +57,7 @@ export async function tableHasData(tableName: string) {
         AND table_name = $1
       )
     `,
-      [tableName]
+      [tableName],
     );
 
     const tableExists = tableExistsRes.rows[0].exists;

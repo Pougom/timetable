@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import User from "../../models/User";
+import User from "../../types/User";
 import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
 import DeleteUserButton from "./DeleteUserButton";
 

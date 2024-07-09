@@ -1,5 +1,5 @@
 import axios from "axios";
-import User from "../models/User";
+import User from "../types/User";
 
 export async function getUser(): Promise<User | null> {
   try {

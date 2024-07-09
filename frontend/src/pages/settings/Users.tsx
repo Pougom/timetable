@@ -5,7 +5,7 @@ import CreateUserForm from "../../components/users/CreateUserForm";
 import EditOwnUserForm from "../../components/users/EditOwnUserForm";
 import EditUserForm from "../../components/users/EditUserForm";
 import { useAuth } from "../../context/AuthProvider";
-import User from "../../models/User";
+import User from "../../types/User";
 
 export default function Users() {
   const [users, setUsers] = useState<User[]>([]);
