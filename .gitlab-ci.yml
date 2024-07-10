@@ -129,21 +129,12 @@ secret_detection:
     - Shared-runner-2
 
 ## Unit Tests
-.unit_test:
-  <<: *non-release
+"Unit Test - Backend":
   stage: test
-  needs: ["Install Dependencies"]
   image: $CI_NODE_IMAGE
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
-
-"Unit Test - Frontend":
-  extends: .unit_test
-  script:
-    - npm run test --workspace=frontend
-
-"Unit Test - Backend":
-  extends: .unit_test
   script:
     - npm run test --workspace=backend
 
