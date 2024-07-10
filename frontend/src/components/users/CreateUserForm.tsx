@@ -14,7 +14,7 @@ export default function CreateUserForm() {
     event.preventDefault();
 
     try {
-      const response = await axios.post("/api/users", {
+      const response = await axios.post("/api/user", {
         email,
         username,
         password,

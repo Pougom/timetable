@@ -15,7 +15,7 @@ export default function Users() {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await axios.get("/api/users");
+        const response = await axios.get("/api/user");
 
         const users = response.data as User[];
         // sort users by isadmin and than by name
