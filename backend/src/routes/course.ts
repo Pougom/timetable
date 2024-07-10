@@ -16,7 +16,7 @@ SELECT a.start_time,
        c.extended_info
 FROM appointments a
          JOIN courses c ON a.course_id = c.id
-WHERE DATE(a.start_time) = CURRENT_DATE + 1
+WHERE DATE(a.start_time) = CURRENT_DATE
   AND (c.location_id = (SELECT CAST(value AS INTEGER) FROM settings WHERE key = 'location_id')
     OR NOT EXISTS (SELECT 1 FROM settings WHERE key = 'location_id'))
 ORDER BY a.start_time, c.name;
