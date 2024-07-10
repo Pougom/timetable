@@ -5,8 +5,8 @@ import { Paper, Table, TableBody, TableContainer, TableHead, TableRow } from "@m
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import { styled } from "@mui/material/styles";
 
+import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
-import TimetableData from "./TimetableData";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -43,7 +43,6 @@ export default function Timetable() {
         for (const course of response.data) {
           course.start_time = new Date(course.start_time);
           course.end_time = new Date(course.end_time);
-          course.teaching_semester = parseInt(course.teaching_semester);
         }
 
         setTimetableData(response.data);
@@ -59,6 +58,14 @@ export default function Timetable() {
     // Cleanup the interval on component unmount
     return () => clearInterval(interval);
   }, []); // Empty dependency array to ensure this runs only once on mount
+
+  function arrayToString<T>(array: T[], separator: string = ", "): string {
+    let result = "";
+    array.map((lecture, i) => {
+      result += i === array.length - 1 ? lecture : lecture + separator;
+    });
+    return result;
+  }
 
   return (
     <TableContainer component={Paper}>
@@ -100,11 +107,11 @@ export default function Timetable() {
                           : ""}
                     </StyledTableCell>
                     <StyledTableCell> {formatTime(row.start_time)} </StyledTableCell>
-                    <StyledTableCell> {row.name} </StyledTableCell>
-                    <StyledTableCell> {row.lecturer} </StyledTableCell>
-                    <StyledTableCell> {row.teaching_semester} </StyledTableCell>
+                    <StyledTableCell> {row.name && row.name[0]} </StyledTableCell>
+                    <StyledTableCell> {arrayToString(row.lecturer)}</StyledTableCell>
+                    <StyledTableCell> {arrayToString(row.teaching_semester)} </StyledTableCell>
                     <StyledTableCell> {row.room} </StyledTableCell>
-                    <StyledTableCell> {row.extended_info} </StyledTableCell>
+                    <StyledTableCell> {arrayToString(row.extended_info, "; ")} </StyledTableCell>
                   </StyledTableRow>
                 );
               })

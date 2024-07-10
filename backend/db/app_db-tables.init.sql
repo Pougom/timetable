@@ -9,14 +9,18 @@ CREATE TABLE IF NOT EXISTS locations
 
 CREATE TABLE IF NOT EXISTS courses
 (
-    id                SERIAL PRIMARY KEY,
-    short_name        varchar(25)  NOT NULL,
-    name              varchar(100) NOT NULL,
-    lecturer          varchar(255),
-    teaching_semester varchar(25)  NOT NULL,
-    room              varchar(32)  NOT NULL,
-    location_id       integer      NOT NULL REFERENCES locations (id),
-    extended_info     varchar(100)
+    id                         SERIAL PRIMARY KEY,
+    short_name                 VARCHAR(25)    NOT NULL,
+    name                       VARCHAR(100)[] NOT NULL,
+    lecturer                   VARCHAR(255)[],
+    teaching_semester          VARCHAR(25)[]  NOT NULL,
+    room                       VARCHAR(32)    NOT NULL,
+    location_id                INTEGER        REFERENCES locations (id),
+    extended_info              VARCHAR(100)[],
+    appointment_id             BIGINT[]       NOT NULL,
+    appointment_version        INTEGER[]      NOT NULL,
+    physical_happening_id      BIGINT[]       NOT NULL,
+    physical_happening_version INTEGER[]      NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS appointments
