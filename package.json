@@ -12,7 +12,7 @@
   "scripts": {
     "build": "npm run build --workspace=frontend && npm run build --workspace=backend",
     "dev": "concurrently -k -p \"[{name}]\" -n \"NodeJS,React\" -c \"cyan.bold,green.bold\"  \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
-    "start": "npm run build && npm run start --workspace=backend",
+    "start": "npm run start --workspace=backend",
     "lint": "concurrently -k -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"  \"npm run lint --workspace=frontend\" \"npm run lint --workspace=backend\"",
     "test": "concurrently -p \"[{name}]\" -n \"React,NodeJS\" -c \"green.bold,cyan.bold\"   \"npm run test --workspace=frontend\" \"npm run test --workspace=backend\"",
     "cy:run": "npm run cy:run --workspace=frontend",

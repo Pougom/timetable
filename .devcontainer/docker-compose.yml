@@ -30,6 +30,7 @@ services:
     profiles:
       - dev
       - test
+      - debug
 
   splan_db:
     image: postgres:16-bookworm
@@ -49,8 +50,9 @@ services:
     profiles:
       - dev
       - test
+      - debug
 
-  app:
+  app_test:
     image: ${APP_IMAGE}
     restart: unless-stopped
     environment:
@@ -62,6 +64,22 @@ services:
       - "8080:8080"
     profiles:
       - test
+
+  app_debug:
+    image: ${APP_IMAGE}
+    build: ..
+    restart: unless-stopped
+    command: node --inspect=0.0.0.0:9229 server.js
+    environment:
+      - PORT=8080
+    env_file:
+      - app.env
+      - .env.local
+    ports:
+      - "8080:8080"
+      - "9229:9229" # Debugging
+    profiles:
+      - debug
 
 volumes:
   app_db_data:

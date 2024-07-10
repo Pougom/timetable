@@ -47,7 +47,7 @@ export default function EditUserForm({ user }: { user: User }) {
         return;
       }
 
-      const response = await axios.patch(`/api/users/${user?.id}`, data);
+      const response = await axios.patch(`/api/user/${user?.id}`, data);
 
       setIsError(false);
       setMessage(response.data.message);
