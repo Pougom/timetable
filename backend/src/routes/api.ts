@@ -6,7 +6,7 @@ import courseRoutes from "./course.js";
 import locationRoutes from "./location.js";
 import mediaRoutes from "./media.js";
 import settingRoutes from "./setting.js";
-import userRoutes from "./user.js";
+import userRoutes from "./auth.js";
 import usersRoutes from "./users.js";
 
 const router = Router();
@@ -14,8 +14,8 @@ const router = Router();
 /**
  * Routes with Router
  */
-router.use("/user", userRoutes);
-router.use("/users", usersRoutes);
+router.use("/auth", userRoutes);
+router.use("/user", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
 router.use("/setting", settingRoutes);

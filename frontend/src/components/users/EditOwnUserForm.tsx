@@ -22,7 +22,7 @@ export default function UpdateOwnData() {
     event.preventDefault();
 
     try {
-      const response = await axios.patch(`/api/users/${user?.id}`, {
+      const response = await axios.patch(`/api/user/${user?.id}`, {
         email: email !== user?.email ? email : undefined,
         username: username !== user?.username ? username : undefined,
         password: password || undefined,

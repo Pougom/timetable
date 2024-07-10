@@ -24,7 +24,7 @@ describe("CreateUserForm", () => {
 
     fireEvent.click(submitButton);
 
-    expect(axios.post).toHaveBeenCalledWith("/api/users", {
+    expect(axios.post).toHaveBeenCalledWith("/api/user", {
       email: "test@example.com",
       username: "testuser",
       password: "password123",
