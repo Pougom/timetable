@@ -8,6 +8,8 @@ import { styled } from "@mui/material/styles";
 import { formatTime } from "../../utils/time";
 import TimetableData from "./TimetableData";
 
+import FullScreenMediaLoader from "../media/FullScreenMediaLoader";
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -59,7 +61,10 @@ export default function Timetable() {
     // Cleanup the interval on component unmount
     return () => clearInterval(interval);
   }, []); // Empty dependency array to ensure this runs only once on mount
-
+  const hasNoAppointmentsToday = timetableData?.length === 0; //Boolean to check if we need to show a Fullscreen Media
+  if (hasNoAppointmentsToday) {
+    return <FullScreenMediaLoader />;
+  }
   return (
     <TableContainer component={Paper}>
       <Table stickyHeader sx={{ minWidth: 700 }} aria-label="customized table">
