@@ -46,7 +46,7 @@ export default function Timetable() {
           course.teaching_semester = parseInt(course.teaching_semester);
         }
 
-        setTimetableData(response.data);
+        setTimetableData(response.data); // Speichern der verarbeiteten Daten im State
       } catch (error) {
         console.error("Error fetching Timetable data:", error);
       }

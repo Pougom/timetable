@@ -1,13 +1,10 @@
-import { useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
 import Media from "../components/media/Media";
-import MediaPreview from "../components/media/MediaPreview";
-import displayOptions from "../components/media/displayOptions";
+import MediaLoader from "../components/media/MediaLoader";
 import TimeIndicator from "../components/text/TimeIndicator";
 import Timetable from "../components/timetable/Timetable";
 import { fetchMedia, fetchMediaList } from "../services/media";
-
 interface SelectedMedia {
   bottom: number;
   right: number;
@@ -24,7 +21,6 @@ export default function Home() {
   const loading = useRef(false);
 
   const theme = useTheme();
-  const isXlUp = useMediaQuery("(min-width: 1280px)");
 
   async function loadMediaList() {
     if (loading.current) {
@@ -179,29 +175,7 @@ export default function Home() {
             />
           </div>
         </div>
-        <div className="flex w-full overflow-y-hidden xl:flex-grow-0 xl:items-center">
-          {isXlUp
-            ? selectedMediaId.current.right !== -1 &&
-              mediaList?.[selectedMediaId.current.right]?.file && (
-                <div className="w-full xl:flex">
-                  <MediaPreview
-                    file={mediaList[selectedMediaId.current.right].file}
-                    width={displayOptions.right.width}
-                    height={displayOptions.right.height}
-                  />
-                </div>
-              )
-            : selectedMediaId.current.bottom !== -1 &&
-              mediaList?.[selectedMediaId.current.bottom]?.file && (
-                <div className="w-full sm:flex-col">
-                  <MediaPreview
-                    file={mediaList[selectedMediaId.current.bottom].file}
-                    width={displayOptions.bottom.width}
-                    height={displayOptions.bottom.height}
-                  />
-                </div>
-              )}
-        </div>
+        <MediaLoader />
       </div>
     </div>
   );
