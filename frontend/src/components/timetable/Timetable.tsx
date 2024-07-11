@@ -107,11 +107,11 @@ export default function Timetable() {
                           : ""}
                     </StyledTableCell>
                     <StyledTableCell> {formatTime(row.start_time)} </StyledTableCell>
-                    <StyledTableCell> {row.name && row.name[0]} </StyledTableCell>
+                    <StyledTableCell> {row.name} </StyledTableCell>
                     <StyledTableCell> {arrayToString(row.lecturer)}</StyledTableCell>
                     <StyledTableCell> {arrayToString(row.teaching_semester)} </StyledTableCell>
                     <StyledTableCell> {row.room} </StyledTableCell>
-                    <StyledTableCell> {arrayToString(row.extended_info, "; ")} </StyledTableCell>
+                    <StyledTableCell> {row.extended_info} </StyledTableCell>
                   </StyledTableRow>
                 );
               })

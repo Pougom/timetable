@@ -11,16 +11,16 @@ CREATE TABLE IF NOT EXISTS courses
 (
     id                         SERIAL PRIMARY KEY,
     short_name                 VARCHAR(25)    NOT NULL,
-    name                       VARCHAR(100)[] NOT NULL,
+    name                       VARCHAR(100) NOT NULL,
     lecturer                   VARCHAR(255)[],
     teaching_semester          VARCHAR(25)[]  NOT NULL,
-    room                       VARCHAR(32)    NOT NULL,
+    room                       VARCHAR(32),
     location_id                INTEGER        REFERENCES locations (id),
-    extended_info              VARCHAR(100)[],
-    appointment_id             BIGINT[]       NOT NULL,
-    appointment_version        INTEGER[]      NOT NULL,
-    physical_happening_id      BIGINT[]       NOT NULL,
-    physical_happening_version INTEGER[]      NOT NULL
+    extended_info              VARCHAR(100),
+    appointment_id             BIGINT       NOT NULL,
+    appointment_version        INTEGER      NOT NULL,
+    physical_happening_id      BIGINT       NOT NULL,
+    physical_happening_version INTEGER      NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS appointments
