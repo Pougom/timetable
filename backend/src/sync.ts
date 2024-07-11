@@ -16,9 +16,9 @@ export async function syncAppointments(): Promise<void> {
   // Hole die Daten aus der SPLAN-DB
   const res = await splan_db.query(`
 SELECT DISTINCT a.start_date,
-                to_timestamp((a.start_time * 60))        AS start_time,
+                to_timestamp((a.start_time * 60))                        AS start_time,
                 a.end_date,
-                to_timestamp((a.end_time * 60))          AS end_time,
+                to_timestamp((a.end_time * 60))                          AS end_time,
                 a.extended_info,
     /*
      Intervall Art:
@@ -34,8 +34,8 @@ SELECT DISTINCT a.start_date,
                 a.repeats,
                 -- Welche wochen werden ausgelassen
                 a.exceptions,
-                a.id                                     AS appointment_id,
-                a.version                                AS appointment_version,
+                a.id                                                     AS appointment_id,
+                a.version                                                AS appointment_version,
     /* Alte Query benutzt splan.org_lecture.name für den Namen
     array_agg(DISTINCT ol.name)              AS name,
       */
@@ -47,12 +47,17 @@ SELECT DISTINCT a.start_date,
                                        WHEN p.title IS NOT NULL THEN
                                            concat(p.title, ' ', p.name)
                                        ELSE concat(p.name, ' ', p.first_name)
-                    END)                                 AS lecture,
+                    END)                                                 AS lecture,
                 CASE
-                    WHEN r.short_name LIKE 'HS%' THEN r.short_name
+                    WHEN r.short_name LIKE 'HS%' OR r.short_name LIKE 'Mensa' THEN r.short_name
                     ELSE CONCAT(b.short_name, ' ', r.short_name)
-                    END                                  AS room,
-                array_agg(DISTINCT pg.teaching_semester) AS teaching_semester,
+                    END                                                  AS room,
+                CASE
+                    --- booking_type siehe unten
+                    WHEN ph.booking_type = 4
+                        THEN
+                        array_agg(DISTINCT pg.teaching_semester)
+                    ELSE array_agg(DISTINCT ol.examination_semester) END AS teaching_semester,
     /*
      "0" = Feiertage,
      "1" = Info Veranstaltungen(unklar),
@@ -66,8 +71,8 @@ SELECT DISTINCT a.start_date,
      "3,4,6" = Prof. Prüfungsberechtigt
      */
                 --  p.status,
-                ph.id                                    AS physical_happening_id,
-                ph.version                               AS physical_happening_version
+                ph.id                                                    AS physical_happening_id,
+                ph.version                                               AS physical_happening_version
 FROM splan.appointment a
          JOIN splan.physical_happening ph ON a.physical_happening_id = ph.id
          JOIN splan.share_of_lecture sol ON sol.physical_happening_id = ph.id
@@ -79,7 +84,6 @@ FROM splan.appointment a
               ON ph.id = ph_pg_og.physical_happening_id
          JOIN splan.org_lecture ol ON ph_pg_og.org_lecture_id = ol.id
          JOIN splan.planning_group pg ON ph_pg_og.planning_group_id = pg.id
-         JOIN splan.org_group og ON pg.org_group_id = og.id
 WHERE
   -- Used to hide test semester or test appointments
     ph.visible_on_web AND pu.visible_on_web
