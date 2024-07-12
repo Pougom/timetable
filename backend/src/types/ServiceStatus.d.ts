@@ -1,20 +1,14 @@
-export interface BackendStatus {
-  available: boolean;
-  latency: number | null;
-}
-
-interface ServiceStatus {
-  available: boolean;
-  latency: number | null;
-  port: string | null;
-  host: string | null;
-  user: string | null;
+interface ServiceStatus extends BackendStatus {
+  latency: number;
+  port?: string;
+  host?: string;
+  user?: string;
 }
 
 export interface MailServiceStatus extends ServiceStatus {
-  mailAddress: string | null;
+  mail?: string;
 }
 
 export interface DatabaseServiceStatus extends ServiceStatus {
-  name: string | null;
+  name?: string;
 }

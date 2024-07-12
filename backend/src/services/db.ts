@@ -79,25 +79,17 @@ export async function tableHasData(tableName: string) {
 }
 
 export async function checkDBConnection(db: pg.Pool): Promise<DatabaseServiceStatus> {
-  let available = null;
   const startTime = Date.now();
   let latency = -1;
   try {
     await db.query("SELECT 1");
-    available = true;
     latency = Date.now() - startTime;
   } catch (err) {
-    available = false;
     console.error("Error connecting to database:", err);
   }
 
   return {
-    available: available,
     latency: latency,
-    name: null,
-    port: null,
-    host: null,
-    user: null,
   };
 }
 
@@ -113,13 +105,7 @@ export async function checkAppDBConnection(req: AuthenticatedRequest) {
       user: process.env.DB_APP_USER,
     };
   } else {
-    return {
-      ...dbConnection,
-      name: null,
-      port: null,
-      host: null,
-      user: null,
-    };
+    return dbConnection;
   }
 }
 
@@ -135,12 +121,6 @@ export async function checkSplanDBConnection(req: AuthenticatedRequest) {
       user: process.env.DB_SPLAN_USER,
     };
   } else {
-    return {
-      ...dbConnection,
-      name: null,
-      port: null,
-      host: null,
-      user: null,
-    };
+    return dbConnection;
   }
 }

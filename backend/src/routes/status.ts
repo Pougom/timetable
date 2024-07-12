@@ -16,7 +16,7 @@ router.get("/mailserver", authMiddleware, serviceStatusLimiter, async (_req: Aut
   }
 });
 
-router.get("/database/app", authMiddleware, serviceStatusLimiter, async (_req: AuthenticatedRequest, res: Response) => {
+router.get("/database/app", authMiddleware, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkAppDBConnection(_req);
     res.json(status);

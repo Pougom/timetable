@@ -2,23 +2,15 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
-import User from "../../../models/User";
 import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../../../types/ServiceStatus";
 
-interface StatusTableProps {
-  status: MailServiceStatus | DatabaseServiceStatus | BackendStatus;
-  user?: User | null;
-}
-
-export default function StatusTable({ status, user }: StatusTableProps) {
-
-
+export default function StatusTable({ status }: { status: MailServiceStatus | DatabaseServiceStatus | BackendStatus }) {
   return (
     <Table aria-label="simple table" size="small">
       <TableBody>
         <TableRow>
-          <TableCell>Available</TableCell>
-          <TableCell className={"w-2/3 rounded-xl " + (status.available ? "bg-green-600" : "bg-red-600")}></TableCell>
+          <TableCell className={"rounded-l-xl " + (status.latency == -1 ? "bg-red-600" : "bg-green-600")}></TableCell>
+          <TableCell className={"rounded-r-xl " + (status.latency == -1 ? "bg-red-600" : "bg-green-600")}></TableCell>
         </TableRow>
         <TableRow>
           <TableCell>Ping</TableCell>
@@ -32,35 +24,29 @@ export default function StatusTable({ status, user }: StatusTableProps) {
           </TableRow>
         )}
 
-        {user?.isadmin && (
-          <>
-            {(status as DatabaseServiceStatus).name && (
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>{(status as DatabaseServiceStatus).name}</TableCell>
-              </TableRow>
-            )}
-            {(status as DatabaseServiceStatus).host && (
-              
-                <TableRow>
-                  <TableCell>Host</TableCell>
-                  <TableCell>{(status as DatabaseServiceStatus).host}</TableCell>
-                </TableRow>
-              )}
-              {(status as DatabaseServiceStatus).port && (
-                <TableRow>
-                  <TableCell>Port</TableCell>
-                  <TableCell>{(status as DatabaseServiceStatus).port}</TableCell>
-                </TableRow>
-              )}
-              {(status as DatabaseServiceStatus).user && (
-                <TableRow>
-                  <TableCell>User</TableCell>
-                  <TableCell>{(status as DatabaseServiceStatus).user}</TableCell>
-                </TableRow>
-              )}
-            
-          </>
+        {(status as DatabaseServiceStatus).name && (
+          <TableRow>
+            <TableCell>Name</TableCell>
+            <TableCell>{(status as DatabaseServiceStatus).name}</TableCell>
+          </TableRow>
+        )}
+        {(status as DatabaseServiceStatus).host && (
+          <TableRow>
+            <TableCell>Host</TableCell>
+            <TableCell>{(status as DatabaseServiceStatus).host}</TableCell>
+          </TableRow>
+        )}
+        {(status as DatabaseServiceStatus).port && (
+          <TableRow>
+            <TableCell>Port</TableCell>
+            <TableCell>{(status as DatabaseServiceStatus).port}</TableCell>
+          </TableRow>
+        )}
+        {(status as DatabaseServiceStatus).user && (
+          <TableRow>
+            <TableCell>User</TableCell>
+            <TableCell>{(status as DatabaseServiceStatus).user}</TableCell>
+          </TableRow>
         )}
       </TableBody>
     </Table>

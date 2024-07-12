@@ -1,154 +1,64 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
-import { useAuth } from "../../../context/AuthProvider";
-import { queryAppDBStatus, querySplanDBStatus } from "../../../services/Database";
-import { queryMailServerStatus } from "../../../services/MailServer";
+import {
+  fetchAppDBStatus,
+  fetchBackendStatus,
+  fetchMailServerStatus,
+  fetchSplanDBStatus,
+} from "../../../services/ServiceStatus";
 import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../../../types/ServiceStatus";
 import StatusTable from "./StatusTable";
 
-function refreshMailServerStatus(setMailServerStatus: React.Dispatch<React.SetStateAction<MailServiceStatus>>) {
-  queryMailServerStatus().then((mailServerStatus) => {
-    if (mailServerStatus) {
-      setMailServerStatus(mailServerStatus);
-    } else {
-      setMailServerStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
+async function refreshStatus<T>(setStatus: React.Dispatch<React.SetStateAction<T>>, fetchStatus: () => Promise<T>) {
+  const status = await fetchStatus();
+  setStatus((prevStatus) => ({
+    ...prevStatus,
+    ...status,
+  }));
 }
 
-function refreshAppDBStatus(setAppDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
-  queryAppDBStatus().then((appDBStatus) => {
-    if (appDBStatus) {
-      setAppDBStatus(appDBStatus);
-    } else {
-      setAppDBStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
-}
-
-function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
-  querySplanDBStatus().then((splanDBStatus) => {
-    if (splanDBStatus) {
-      setSplanDBStatus(splanDBStatus);
-    } else {
-      setSplanDBStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
-}
-
-async function refreshBackendStatus(setBackendStatus: React.Dispatch<React.SetStateAction<BackendStatus>>) {
-  const timestamp = new Date().valueOf();
-  try {
-  await axios.get("/api/ping");
-  
-    setBackendStatus({
-      available: true,
-      latency: new Date().valueOf() - timestamp,
-    });
-  } catch (error) {
-    setBackendStatus({
-      available: false,
-      latency: -1,
-    });
-  }
-}
+const requestInterval = 10000;
+const initStatus = { latency: -1 };
 
 export default function ServiceStatus() {
-  const requestInterval = 10000;
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>(initStatus);
+  const [mailServerStatus, setMailServerStatus] = useState<MailServiceStatus>(initStatus);
+  const [appDBStatus, setAppDBStatus] = useState<DatabaseServiceStatus>(initStatus);
+  const [splanDBStatus, setSplanDBStatus] = useState<DatabaseServiceStatus>(initStatus);
 
-  const { user } = useAuth();
-
-  const [backendStatus, setBackendStatus] = useState<BackendStatus>({
-    available: false,
-    latency: null,
-  });
-
-  const [mailServerStatus, setMailServerStatus] = useState<MailServiceStatus>({
-    available: false,
-    latency: null,
-    mailAddress: null,
-    port: null,
-    host: null,
-    user: null,
-  });
-
-  const [appDBStatus, setAppDBStatus] = useState<DatabaseServiceStatus>({
-    available: false,
-    latency: null,
-    name: null,
-    port: null,
-    host: null,
-    user: null,
-  });
-
-  const [splanDBStatus, setSplanDBStatus] = useState<DatabaseServiceStatus>({
-    available: false,
-    latency: null,
-    name: null,
-    port: null,
-    host: null,
-    user: null,
-  });
+  async function refreshAll() {
+    await refreshStatus(setBackendStatus, fetchBackendStatus);
+    await refreshStatus(setAppDBStatus, fetchAppDBStatus);
+    await refreshStatus(setSplanDBStatus, fetchSplanDBStatus);
+    await refreshStatus(setMailServerStatus, fetchMailServerStatus);
+  }
 
   useEffect(() => {
     const interval = setInterval(() => {
-      refreshBackendStatus(setBackendStatus);
+      refreshAll();
     }, requestInterval);
-    refreshBackendStatus(setBackendStatus);
-    return () => clearInterval(interval);
-  }, []);
+    refreshAll();
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refreshMailServerStatus(setMailServerStatus);
-    }, requestInterval);
-    refreshMailServerStatus(setMailServerStatus);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refreshAppDBStatus(setAppDBStatus);
-    }, requestInterval);
-    refreshAppDBStatus(setAppDBStatus);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refreshSplanDBStatus(setSplanDBStatus);
-    }, requestInterval);
-    refreshSplanDBStatus(setSplanDBStatus);
     return () => clearInterval(interval);
   }, []);
 
   return (
-      <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <div className="w-fit min-w-64">
-          <h2>Backend</h2>
-          <StatusTable status={backendStatus} user={user} />
-        </div>
-        <div className="w-fit min-w-64">
-          <h2>Mailserver</h2>
-          <StatusTable status={mailServerStatus} user={user} />
-        </div>
-        <div className="w-fit min-w-64">
-          <h2>App DB</h2>
-          <StatusTable status={appDBStatus} user={user} />
-        </div>
-        <div className="w-fit min-w-64">
-          <h2>Splan DB</h2>
-          <StatusTable status={splanDBStatus} user={user} />
-        </div>
+    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="w-fit min-w-64">
+        <h2>Backend</h2>
+        <StatusTable status={backendStatus} />
       </div>
+      <div className="w-fit min-w-64">
+        <h2>Mailserver</h2>
+        <StatusTable status={mailServerStatus} />
+      </div>
+      <div className="w-fit min-w-64">
+        <h2>App DB</h2>
+        <StatusTable status={appDBStatus} />
+      </div>
+      <div className="w-fit min-w-64">
+        <h2>Splan DB</h2>
+        <StatusTable status={splanDBStatus} />
+      </div>
+    </div>
   );
 }

@@ -35,29 +35,24 @@ export async function checkMailConnection(req: AuthenticatedRequest) {
     }
     available = success;
   });
-  while (available === null) {
+
+  while (available === null || Date.now() - startTime < 10000) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const endTime = Date.now();
-  const latency = endTime - startTime;
+  const latency = available ? Date.now() - startTime : -1;
 
   if (await isAdmin(Number(req.session.userId))) {
     return {
-      available: available,
       latency: latency,
-      mailAddress: process.env.SMTP_MAIL,
       port: process.env.SMTP_PORT,
       host: process.env.SMTP_HOST,
       user: process.env.SMTP_USER,
+      mailAddress: process.env.SMTP_MAIL,
     };
   } else {
     return {
-      available: available,
       latency: latency,
       mailAddress: process.env.SMTP_MAIL,
-      port: null,
-      host: null,
-      user: null,
     };
   }
 }
