@@ -1,10 +1,10 @@
-interface ServiceStatus extends BackendStatus {
+interface ServiceStatus {
   isRunning: boolean;
   latency: number;
   port?: string;
   host?: string;
   user?: string;
-  lastChecked: number;
+  lastChecked: Date;
   error?: string;
 }
 

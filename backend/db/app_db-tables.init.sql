@@ -75,3 +75,29 @@ CREATE TABLE IF NOT EXISTS settings
     type        setting_types NOT NULL DEFAULT 'string',
     description varchar(255)
 );
+
+CREATE TABLE IF NOT EXISTS service_status (
+    id SERIAL PRIMARY KEY,
+    type VARCHAR(50) NOT NULL,
+    latency INTEGER NOT NULL,
+    is_running BOOLEAN NOT NULL,
+    error TEXT,
+    last_checked TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_service_status_type ON service_status(type);
+CREATE INDEX IF NOT EXISTS idx_service_status_last_checked ON service_status(last_checked);
+
+--- Delete old entries from service_status table
+CREATE OR REPLACE FUNCTION delete_old_entries() RETURNS TRIGGER AS $$
+BEGIN
+    DELETE FROM service_status WHERE last_checked < NOW() - INTERVAL '1 week';
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE TRIGGER delete_old_entries_trigger
+AFTER INSERT ON service_status
+FOR EACH STATEMENT
+EXECUTE FUNCTION delete_old_entries();
+
+

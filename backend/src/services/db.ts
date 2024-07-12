@@ -1,7 +1,6 @@
 import fs from "fs";
 import pg from "pg";
 import { DatabaseServiceStatus } from "../types/ServiceStatus.js";
-import { isAdmin } from "./user.js";
 
 const { Pool, DatabaseError } = pg;
 
@@ -98,38 +97,6 @@ export async function checkDBConnection(db: pg.Pool): Promise<DatabaseServiceSta
     latency: latency,
     isRunning: running,
     error: message,
-    lastChecked: Date.now(),
+    lastChecked: new Date(),
   };
-}
-
-export async function checkAppDBConnection(userId: number): Promise<DatabaseServiceStatus> {
-  const dbConnection = await checkDBConnection(app_db);
-
-  if (await isAdmin(userId)) {
-    return {
-      ...dbConnection,
-      name: process.env.DB_APP_NAME,
-      port: process.env.DB_APP_PORT,
-      host: process.env.DB_APP_HOST,
-      user: process.env.DB_APP_USER,
-    };
-  } else {
-    return dbConnection;
-  }
-}
-
-export async function checkSplanDBConnection(userId: number): Promise<DatabaseServiceStatus> {
-  const dbConnection = await checkDBConnection(splan_db);
-
-  if (await isAdmin(userId)) {
-    return {
-      ...dbConnection,
-      name: process.env.DB_SPLAN_NAME,
-      port: process.env.DB_SPLAN_PORT,
-      host: process.env.DB_SPLAN_HOST,
-      user: process.env.DB_SPLAN_USER,
-    };
-  } else {
-    return dbConnection;
-  }
 }

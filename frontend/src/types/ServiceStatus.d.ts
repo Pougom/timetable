@@ -1,7 +1,7 @@
 export interface BackendStatus {
   isRunning: boolean;
   latency: number;
-  lastChecked: number;
+  lastChecked: Date;
   error?: string;
 }
 

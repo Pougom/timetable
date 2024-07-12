@@ -18,7 +18,7 @@ async function refreshStatus<T>(setStatus: React.Dispatch<React.SetStateAction<T
 }
 
 const requestInterval = 5000;
-const initStatus = { latency: -1, isRunning: false, lastChecked: 0 };
+const initStatus = { latency: -1, isRunning: false, lastChecked: new Date(0) };
 
 export default function ServiceStatus() {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(initStatus);
