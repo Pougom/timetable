@@ -1,7 +1,8 @@
 services:
   # Update this to the name of the service you want to work with in your docker-compose.yml file
   dev:
-    image: mcr.microsoft.com/devcontainers/typescript-node:20-bookworm
+    build: .
+    image: timetable-dev
     volumes:
       - ..:/workspaces/:cached
       - node_modules:/workspaces/node_modules
@@ -25,11 +26,14 @@ services:
       - SMTP_MAIL=swt.fb5@w-hs.de
       - SMTP_PORT=587
     env_file:
+      - app.env
       - .env.local
     command: >
       sh -c "
       chown -R node:node /workspaces/node_modules && 
       sleep infinity"
+    profiles:
+      - dev
 
   app_db:
     image: postgres:16-bookworm
@@ -42,6 +46,10 @@ services:
       - app_db_data:/var/lib/postgresql/data
     ports:
       - "5434:5432"
+    profiles:
+      - dev
+      - test
+      - debug
 
   splan_db:
     image: postgres:16-bookworm
@@ -58,6 +66,39 @@ services:
       - ./splan_db.init.sql:/docker-entrypoint-initdb.d/10-splan.init.sql:ro
     ports:
       - "5433:5432"
+    profiles:
+      - dev
+      - test
+      - debug
+
+  app_test:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    environment:
+      - PORT=8080
+    env_file:
+      - app.env
+      - .env.local
+    ports:
+      - "8080:8080"
+    profiles:
+      - test
+
+  app_debug:
+    image: ${APP_IMAGE}
+    build: ..
+    restart: unless-stopped
+    command: node --inspect=0.0.0.0:9229 server.js
+    environment:
+      - PORT=8080
+    env_file:
+      - app.env
+      - .env.local
+    ports:
+      - "8080:8080"
+      - "9229:9229" # Debugging
+    profiles:
+      - debug
 
 volumes:
   app_db_data:

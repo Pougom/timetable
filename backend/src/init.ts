@@ -1,5 +1,5 @@
 import { app_db, executeSqlFile, splan_db, tableHasData } from "./services/db.js";
-import { syncAppointments } from "./syncAppointments.js";
+import { syncAppointments, syncLocations } from "./sync.js";
 
 export default async function init() {
   // Initialisierung
@@ -40,6 +40,7 @@ export default async function init() {
     await initTables();
     await initDefaults();
 
+    await syncLocations();
     await syncAppointments();
   } catch (err: unknown) {
     if (err instanceof Error) {
@@ -60,7 +61,7 @@ async function initTables() {
 
 async function initDefaults() {
   try {
-    if (!(await tableHasData("users"))) {
+    if (!(await tableHasData("users")) && !(await tableHasData("settings"))) {
       await executeSqlFile(app_db, "db/app_db-data.init.sql");
       console.log("APP_DB: Default Data initialized.");
     } else {

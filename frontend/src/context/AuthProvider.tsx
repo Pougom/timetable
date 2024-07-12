@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
-import User from "../models/User";
 import LoadingPage from "../pages/LoadingPage";
 import { getUser } from "../services/user";
+import User from "../types/User";
 
 interface AuthContextType {
   isAuthenticated: boolean | null;

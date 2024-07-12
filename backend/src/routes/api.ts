@@ -1,12 +1,13 @@
 import { Request, Response, Router } from "express";
 import { authMiddleware, login, logout, resetPassword } from "../auth.js";
 import cronRoutes from "../cron/cron.js";
-import syncAppointmentsRoute from "../syncAppointments.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
+import authRoutes from "./auth.js";
 import courseRoutes from "./course.js";
+import locationRoutes from "./location.js";
 import mediaRoutes from "./media.js";
+import settingRoutes from "./setting.js";
 import statusRoutes from "./status.js";
-import userRoutes from "./user.js";
 import usersRoutes from "./users.js";
 
 // Initiale Tests beim Start
@@ -16,12 +17,14 @@ const router = Router();
 /**
  * Routes with Router
  */
-router.use("/user", userRoutes);
-router.use("/users", usersRoutes);
+router.use("/auth", authRoutes);
+router.use("/user", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
 router.use("/cron", cronRoutes);
 router.use("/status", statusRoutes);
+router.use("/setting", settingRoutes);
+router.use("/location", locationRoutes);
 
 /**
  * API routes
@@ -51,7 +54,5 @@ router.post("/reset-password", (req: Request, res: Response) => {
 router.get("/checkAuth", authMiddleware, (req: AuthenticatedRequest, res: Response) => {
   res.json({ authenticated: true, userId: Number(req.session.userId) });
 });
-
-router.post("/createInstance", syncAppointmentsRoute);
 
 export default router;

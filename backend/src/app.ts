@@ -26,7 +26,7 @@ app.use(
   cors({
     origin: "*",
     methods: ["GET", "POST", "DELETE", "PATCH"],
-  }),
+  })
 );
 
 /**
@@ -57,10 +57,6 @@ if (app.get("env") === "development") {
   staticPath = path.join(__dirname, "..", "..", "frontend", "dist");
 } else {
   staticPath = path.join(__dirname, "public");
-
-  if (sessionOptions.cookie) {
-    sessionOptions.cookie.secure = true;
-  }
 }
 
 app.use(session(sessionOptions));

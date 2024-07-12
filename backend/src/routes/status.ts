@@ -1,4 +1,4 @@
-import { Router, Response } from "express";
+import { Response, Router } from "express";
 import { authMiddleware } from "../auth.js";
 import { checkAppDBConnection, checkSplanDBConnection } from "../services/db.js";
 import { checkMailConnection } from "../services/mailer.js";

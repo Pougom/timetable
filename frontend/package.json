@@ -9,7 +9,10 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "start": "npm run preview",
     "preview": "vite preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run cy:run",
+    "cy:run": "cypress run",
+    "cy:open": "cypress open",
+    "cy:install": "cypress install"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -17,6 +20,7 @@
     "@mui/icons-material": "^5.15.18",
     "@mui/material": "^5.15.18",
     "axios": "^1.6.8",
+    "cypress": "^13.13.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.23.0"

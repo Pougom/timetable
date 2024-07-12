@@ -3,7 +3,7 @@ import { DatabaseServiceStatus } from "../types/ServiceStatus";
 
 export async function queryAppDBStatus(): Promise<DatabaseServiceStatus | null> {
   try {
-    const response = await axios.get("/api/database/app");
+    const response = await axios.get("/api/status/database/app");
 
     // handle success
     const data = response.data as DatabaseServiceStatus;
@@ -17,7 +17,7 @@ export async function queryAppDBStatus(): Promise<DatabaseServiceStatus | null> 
 
 export async function querySplanDBStatus(): Promise<DatabaseServiceStatus | null> {
   try {
-    const response = await axios.get("/api/database/splan");
+    const response = await axios.get("/api/status/database/splan");
 
     // handle success
     const data = response.data as DatabaseServiceStatus;

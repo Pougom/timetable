@@ -1,9 +1,9 @@
 import axios from "axios";
-import User from "../models/User";
+import User from "../types/User";
 
 export async function getUser(): Promise<User | null> {
   try {
-    const res = await axios.get("/api/user");
+    const res = await axios.get("/api/auth");
     const user = res.data;
     return user;
   } catch (err) {
@@ -25,8 +25,12 @@ export async function getUsername() {
   }
 
   try {
-    const res = await axios.get("/api/user");
-    const username = res.data?.username;
+    const user = await getUser();
+    if (!user) {
+      return "";
+    }
+
+    const username = user?.username;
 
     if (username) {
       sessionStorage.setItem("username", username);

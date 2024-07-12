@@ -11,6 +11,7 @@ variables:
   CI_DOCKER_DIND_IMAGE: docker:26.1.1-dind
   CI_NODE_IMAGE: node:21
   CI_ALPINE_IMAGE: alpine:3.19
+  CI_CYPRESS_IMAGE: cypress/browsers:node-20.14.0-chrome-126.0.6478.114-1-ff-127.0.1-edge-126.0.2592.61-1
   # Tell docker CLI how to talk to Docker daemon; see
   # https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker-executor
   DOCKER_HOST: tcp://docker:2375/
@@ -99,34 +100,80 @@ container_scanning:
   <<: *non-release
   stage: test
   needs: ["Build & Push Dev Image"]
+  tags:
+    - docker
   variables:
     CS_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA}
 
+code_quality:
+  <<: *non-release
+  tags:
+    - docker
+
 semgrep-sast:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
 
 gemnasium-dependency_scanning:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
 
 secret_detection:
   <<: *non-release
+  needs: ["Install Dependencies"]
   tags:
     - Shared-runner-2
 
-code_quality:
-  <<: *non-release
+## Unit Tests
+"Unit Test - Backend":
+  stage: test
+  image: $CI_NODE_IMAGE
+  needs: ["Install Dependencies"]
+  tags:
+    - Shared-runner-2
+  script:
+    - npm run test --workspace=backend
 
-## Tests
-#"Test Application":
-#  <<: *non-release
-#  stage: test
-#  image: $CI_NODE_IMAGE
-#  script:
-#    - echo "npm run test"
+## End-to-End Tests
+"End-to-End Test":
+  <<: *non-release
+  image: $CI_DOCKER_CLI_IMAGE
+  stage: test
+  services:
+    - name: $CI_DOCKER_DIND_IMAGE
+      alias: docker
+  needs: ["Build & Push Dev Image"]
+  before_script:
+    # Copy env file
+    - cp .devcontainer/.env.local.example .devcontainer/.env.local
+    # Change version in .env file
+    - echo "Change version in .env file..."
+    - sed -i "s/^APP_IMAGE=.*/APP_IMAGE=$(echo ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} | sed 's/\//\\\//g')/" .devcontainer/.env
+    # Logging into Docker Registry
+    - echo "Logging into Docker Registry..."
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    # Starte Docker Compose
+    - docker compose -f .devcontainer/docker-compose.yml --profile test up -d
+    # Warte, bis die Container bereit sind
+    - sleep 30
+  script:
+    # Run Tests in Container
+    - docker run --rm --network host -v .:/e2e -w /e2e $CI_CYPRESS_IMAGE sh -c "npm ci && npx --workspace=frontend cypress run -b chrome"
+  after_script:
+    # Speichere Logs in eine Datei
+    - docker compose -f .devcontainer/docker-compose.yml logs
+    # Stoppe Docker Compose
+    - docker compose -f .devcontainer/docker-compose.yml --profile test down
+  artifacts:
+    when: always
+    paths:
+      - frontend/cypress/videos/**/*.mp4
+      - frontend/cypress/screenshots/**/*.png
+    expire_in: 1 day
 
 #
 # Deploy Stage

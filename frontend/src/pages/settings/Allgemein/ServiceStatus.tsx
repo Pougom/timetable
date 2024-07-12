@@ -6,7 +6,63 @@ import { queryMailServerStatus } from "../../../services/MailServer";
 import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../../../types/ServiceStatus";
 import StatusTable from "./StatusTable";
 
-export default function Allgemein() {
+function refreshMailServerStatus(setMailServerStatus: React.Dispatch<React.SetStateAction<MailServiceStatus>>) {
+  queryMailServerStatus().then((mailServerStatus) => {
+    if (mailServerStatus) {
+      setMailServerStatus(mailServerStatus);
+    } else {
+      setMailServerStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
+}
+
+function refreshAppDBStatus(setAppDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
+  queryAppDBStatus().then((appDBStatus) => {
+    if (appDBStatus) {
+      setAppDBStatus(appDBStatus);
+    } else {
+      setAppDBStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
+}
+
+function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
+  querySplanDBStatus().then((splanDBStatus) => {
+    if (splanDBStatus) {
+      setSplanDBStatus(splanDBStatus);
+    } else {
+      setSplanDBStatus((prevStatus) => ({
+        ...prevStatus,
+        latency: -1,
+      }));
+    }
+  });
+}
+
+async function refreshBackendStatus(setBackendStatus: React.Dispatch<React.SetStateAction<BackendStatus>>) {
+  const timestamp = new Date().valueOf();
+  try {
+  await axios.get("/api/ping");
+  
+    setBackendStatus({
+      available: true,
+      latency: new Date().valueOf() - timestamp,
+    });
+  } catch (error) {
+    setBackendStatus({
+      available: false,
+      latency: -1,
+    });
+  }
+}
+
+export default function ServiceStatus() {
   const requestInterval = 10000;
 
   const { user } = useAuth();
@@ -76,8 +132,6 @@ export default function Allgemein() {
   }, []);
 
   return (
-    <>
-      <h1 className="mx-auto text-2xl">Allgemeine Einstellungen</h1>
       <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <div className="w-fit min-w-64">
           <h2>Backend</h2>
@@ -96,60 +150,5 @@ export default function Allgemein() {
           <StatusTable status={splanDBStatus} user={user} />
         </div>
       </div>
-    </>
   );
-}
-function refreshMailServerStatus(setMailServerStatus: React.Dispatch<React.SetStateAction<MailServiceStatus>>) {
-  queryMailServerStatus().then((mailServerStatus) => {
-    if (mailServerStatus) {
-      setMailServerStatus(mailServerStatus);
-    } else {
-      setMailServerStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
-}
-
-function refreshAppDBStatus(setAppDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
-  queryAppDBStatus().then((appDBStatus) => {
-    if (appDBStatus) {
-      setAppDBStatus(appDBStatus);
-    } else {
-      setAppDBStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
-}
-
-function refreshSplanDBStatus(setSplanDBStatus: React.Dispatch<React.SetStateAction<DatabaseServiceStatus>>) {
-  querySplanDBStatus().then((splanDBStatus) => {
-    if (splanDBStatus) {
-      setSplanDBStatus(splanDBStatus);
-    } else {
-      setSplanDBStatus((prevStatus) => ({
-        ...prevStatus,
-        latency: -1,
-      }));
-    }
-  });
-}
-
-async function refreshBackendStatus(setBackendStatus: React.Dispatch<React.SetStateAction<BackendStatus>>) {
-  const timestamp = new Date().valueOf();
-  const response = await axios.get("/api/ping");
-  if (response.data.message === "pong") {
-    setBackendStatus({
-      available: true,
-      latency: new Date().valueOf() - timestamp,
-    });
-  } else {
-    setBackendStatus({
-      available: false,
-      latency: -1,
-    });
-  }
 }
