@@ -1,5 +1,6 @@
 import { Table, TableBody, TableHead, TableRow } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useAuth } from "../../../context/AuthProvider";
 import {
   fetchAppDBStatus,
   fetchBackendStatus,
@@ -26,6 +27,8 @@ export default function ServiceStatus() {
   const [appDBStatus, setAppDBStatus] = useState<DatabaseServiceStatus>(initStatus);
   const [splanDBStatus, setSplanDBStatus] = useState<DatabaseServiceStatus>(initStatus);
 
+  const { user } = useAuth();
+
   async function refreshAll() {
     await refreshStatus(setBackendStatus, fetchBackendStatus);
     await refreshStatus(setAppDBStatus, fetchAppDBStatus);
@@ -49,8 +52,12 @@ export default function ServiceStatus() {
           <BoldTableCell />
           <BoldTableCell>Service</BoldTableCell>
           <BoldTableCell>Ping</BoldTableCell>
-          <BoldTableCell>Host</BoldTableCell>
-          <BoldTableCell>Port</BoldTableCell>
+          {user?.isadmin && (
+            <>
+              <BoldTableCell>Host</BoldTableCell>
+              <BoldTableCell>Port</BoldTableCell>
+            </>
+          )}
           <BoldTableCell>User / mail</BoldTableCell>
           <BoldTableCell></BoldTableCell>
         </TableRow>

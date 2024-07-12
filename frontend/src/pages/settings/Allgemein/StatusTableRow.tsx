@@ -1,4 +1,5 @@
 import { styled, TableCell, tableCellClasses, TableRow } from "@mui/material";
+import { useAuth } from "../../../context/AuthProvider";
 import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../../../types/ServiceStatus";
 
 export const BoldTableCell = styled(TableCell)(() => ({
@@ -15,6 +16,8 @@ export default function StatusTableRow({
   status: MailServiceStatus | DatabaseServiceStatus | BackendStatus;
   name: string;
 }) {
+  const { user } = useAuth();
+
   return (
     <TableRow>
       <TableCell>
@@ -23,8 +26,12 @@ export default function StatusTableRow({
       <BoldTableCell>{name}</BoldTableCell>
       <TableCell>{status.latency}</TableCell>
 
-      <TableCell> {(status as DatabaseServiceStatus).host && (status as DatabaseServiceStatus).host}</TableCell>
-      <TableCell> {(status as DatabaseServiceStatus).port && (status as DatabaseServiceStatus).port}</TableCell>
+      {user?.isadmin && (
+        <>
+          <TableCell> {(status as DatabaseServiceStatus).host && (status as DatabaseServiceStatus).host}</TableCell>
+          <TableCell> {(status as DatabaseServiceStatus).port && (status as DatabaseServiceStatus).port}</TableCell>
+        </>
+      )}
 
       <TableCell>
         {(status as DatabaseServiceStatus).name
