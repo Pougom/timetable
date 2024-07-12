@@ -18,6 +18,7 @@ app.set("port", process.env.PORT || 8081);
 /**
  * Middleware
  */
+// define rate limiter
 app.use(apiLimiter);
 // define middleware body parser
 app.use(express.json({ limit: "2mb" }));
@@ -26,7 +27,7 @@ app.use(
   cors({
     origin: "*",
     methods: ["GET", "POST", "DELETE", "PATCH"],
-  })
+  }),
 );
 
 /**

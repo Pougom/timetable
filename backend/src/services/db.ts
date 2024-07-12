@@ -1,6 +1,7 @@
 import fs from "fs";
 import pg from "pg";
-import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
+import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
+import { DatabaseServiceStatus } from "../types/ServiceStatus.js";
 import { isAdmin } from "./user.js";
 
 const { Pool } = pg;
@@ -77,26 +78,35 @@ export async function tableHasData(tableName: string) {
   }
 }
 
-export async function checkAppDBConnection(req: AuthenticatedRequest) {
+export async function checkDBConnection(db: pg.Pool): Promise<DatabaseServiceStatus> {
   let available = null;
-  const client = await app_db.connect();
   const startTime = Date.now();
-  let endTime: number;
+  let latency = -1;
   try {
-    await client.query("SELECT 1");
+    await db.query("SELECT 1");
     available = true;
+    latency = Date.now() - startTime;
   } catch (err) {
     available = false;
     console.error("Error connecting to database:", err);
-  } finally {
-    await client.release();
-    endTime = Date.now();
   }
-  const latency = endTime - startTime;
+
+  return {
+    available: available,
+    latency: latency,
+    name: null,
+    port: null,
+    host: null,
+    user: null,
+  };
+}
+
+export async function checkAppDBConnection(req: AuthenticatedRequest) {
+  const dbConnection = await checkDBConnection(app_db);
+
   if (await isAdmin(Number(req.session.userId))) {
     return {
-      available: available,
-      latency: latency,
+      ...dbConnection,
       name: process.env.DB_APP_NAME,
       port: process.env.DB_APP_PORT,
       host: process.env.DB_APP_HOST,
@@ -104,8 +114,7 @@ export async function checkAppDBConnection(req: AuthenticatedRequest) {
     };
   } else {
     return {
-      available: available,
-      latency: latency,
+      ...dbConnection,
       name: null,
       port: null,
       host: null,
@@ -115,26 +124,11 @@ export async function checkAppDBConnection(req: AuthenticatedRequest) {
 }
 
 export async function checkSplanDBConnection(req: AuthenticatedRequest) {
-  let available = null;
-  const client = await splan_db.connect();
-  const startTime = Date.now();
-  let endTime: number;
-  try {
-    await client.query("SELECT 1");
-    available = true;
-  } catch (err) {
-    available = false;
-    console.error("Error connecting to database:", err);
-  } finally {
-    await client.release();
-    endTime = Date.now();
-  }
-  const latency = endTime - startTime;
+  const dbConnection = await checkDBConnection(splan_db);
 
   if (await isAdmin(Number(req.session.userId))) {
     return {
-      available: available,
-      latency: latency,
+      ...dbConnection,
       name: process.env.DB_SPLAN_NAME,
       port: process.env.DB_SPLAN_PORT,
       host: process.env.DB_SPLAN_HOST,
@@ -142,8 +136,7 @@ export async function checkSplanDBConnection(req: AuthenticatedRequest) {
     };
   } else {
     return {
-      available: available,
-      latency: latency,
+      ...dbConnection,
       name: null,
       port: null,
       host: null,
