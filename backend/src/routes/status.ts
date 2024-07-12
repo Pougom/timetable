@@ -3,11 +3,10 @@ import { authMiddleware } from "../auth.js";
 import { checkAppDBConnection, checkSplanDBConnection } from "../services/db.js";
 import { checkMailConnection } from "../services/mailer.js";
 import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
-import { serviceStatusLimiter } from "../utils/rateLimiter.js";
 
 const router = Router();
 
-router.get("/mailserver", authMiddleware, serviceStatusLimiter, async (req: AuthenticatedRequest, res: Response) => {
+router.get("/mailserver", authMiddleware, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await checkMailConnection(Number(req.session.userId));
     res.json(status);

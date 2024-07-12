@@ -18,7 +18,7 @@ async function refreshStatus<T>(setStatus: React.Dispatch<React.SetStateAction<T
 }
 
 const requestInterval = 5000;
-const initStatus = { latency: -1 };
+const initStatus = { latency: -1, isRunning: false, lastChecked: 0 };
 
 export default function ServiceStatus() {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(initStatus);
@@ -48,10 +48,11 @@ export default function ServiceStatus() {
         <TableRow>
           <BoldTableCell />
           <BoldTableCell>Service</BoldTableCell>
-          <BoldTableCell>Latency</BoldTableCell>
+          <BoldTableCell>Ping</BoldTableCell>
           <BoldTableCell>Host</BoldTableCell>
           <BoldTableCell>Port</BoldTableCell>
           <BoldTableCell>User / mail</BoldTableCell>
+          <BoldTableCell></BoldTableCell>
         </TableRow>
       </TableHead>
       <TableBody>

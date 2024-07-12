@@ -1,18 +1,26 @@
 import axios from "axios";
-import { DatabaseServiceStatus, MailServiceStatus } from "../types/ServiceStatus";
+import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../types/ServiceStatus";
 
-export async function fetchBackendStatus(): Promise<{ latency: number }> {
+export async function fetchBackendStatus(): Promise<BackendStatus> {
   try {
     const timestamp = Date.now();
     await axios.get("/api/ping");
 
     return {
       latency: Date.now() - timestamp,
+      isRunning: true,
+      lastChecked: Date.now(),
     };
   } catch (error) {
     console.debug("Error Querying Backend status: ", error);
+
+    const status = { latency: -1, isRunning: false, lastChecked: Date.now() };
+    if (error instanceof Error) {
+      return { ...status, error: error.message };
+    } else {
+      return { ...status, error: "Unknown Error" };
+    }
   }
-  return { latency: -1 };
 }
 
 export async function fetchMailServerStatus(): Promise<MailServiceStatus> {
@@ -26,7 +34,7 @@ export async function fetchMailServerStatus(): Promise<MailServiceStatus> {
   } catch (error) {
     console.debug("Error Querying Mailserver status: ", error);
   }
-  return { latency: -1 };
+  return { latency: -1, isRunning: false, lastChecked: Date.now() };
 }
 
 async function fetchDBStatus(apiPath: string): Promise<DatabaseServiceStatus> {
@@ -40,7 +48,7 @@ async function fetchDBStatus(apiPath: string): Promise<DatabaseServiceStatus> {
   } catch (error) {
     console.debug("Error Querying DB status: ", error);
   }
-  return { latency: -1 };
+  return { latency: -1, isRunning: false, lastChecked: Date.now() };
 }
 
 export async function fetchAppDBStatus(): Promise<DatabaseServiceStatus> {

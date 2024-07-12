@@ -13,7 +13,4 @@ const defaultOptions: Partial<Options> = {
 
 const apiLimiter = rateLimit(defaultOptions);
 
-const serviceStatusLimiter = rateLimit({ ...defaultOptions, limit: 10 });
-
-export { serviceStatusLimiter };
 export default apiLimiter;

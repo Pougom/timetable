@@ -1,5 +1,8 @@
 export interface BackendStatus {
+  isRunning: boolean;
   latency: number;
+  lastChecked: number;
+  error?: string;
 }
 
 interface ServiceStatus extends BackendStatus {

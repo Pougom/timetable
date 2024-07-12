@@ -27,32 +27,42 @@ export async function sendMail(to: string, subject: string, text: string, html?:
 
 export async function checkMailConnection(userId: number): Promise<MailServiceStatus> {
   const startTime = Date.now();
-  let available = null;
+  let isRunning = null;
+  let message;
 
-  transporter.verify(function (error, success) {
+  transporter.verify((error) => {
     if (error) {
       console.debug("Mailserver not available: ", error.message);
+      message = error.message;
+      isRunning = false;
+    } else {
+      isRunning = true;
     }
-    available = success;
   });
 
-  while (available === null || Date.now() - startTime < 10000) {
+  while (isRunning == null && Date.now() - startTime < 10000) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const latency = available ? Date.now() - startTime : -1;
+  const latency = isRunning == null ? -1 : Date.now() - startTime;
 
   if (await isAdmin(userId)) {
     return {
       latency: latency,
+      isRunning: isRunning == null ? false : isRunning,
+      mail: process.env.SMTP_MAIL,
       port: process.env.SMTP_PORT,
       host: process.env.SMTP_HOST,
       user: process.env.SMTP_USER,
-      mail: process.env.SMTP_MAIL,
+      error: message,
+      lastChecked: Date.now(),
     };
   } else {
     return {
       latency: latency,
+      isRunning: isRunning == null ? false : isRunning,
       mail: process.env.SMTP_MAIL,
+      error: message,
+      lastChecked: Date.now(),
     };
   }
 }

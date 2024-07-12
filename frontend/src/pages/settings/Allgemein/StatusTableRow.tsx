@@ -17,18 +17,22 @@ export default function StatusTableRow({
 }) {
   return (
     <TableRow>
-      <TableCell className={`rounded-3xl ${status.latency === -1 ? "bg-red-600" : "bg-green-600"}`} />
+      <TableCell>
+        <div className={`h-4 w-4 rounded-3xl ${status.isRunning ? "bg-green-600" : "bg-red-600"}`}></div>
+      </TableCell>
       <BoldTableCell>{name}</BoldTableCell>
       <TableCell>{status.latency}</TableCell>
 
-      {(status as DatabaseServiceStatus).host && <TableCell>{(status as DatabaseServiceStatus).host}</TableCell>}
-      {(status as DatabaseServiceStatus).port && <TableCell>{(status as DatabaseServiceStatus).port}</TableCell>}
+      <TableCell> {(status as DatabaseServiceStatus).host && (status as DatabaseServiceStatus).host}</TableCell>
+      <TableCell> {(status as DatabaseServiceStatus).port && (status as DatabaseServiceStatus).port}</TableCell>
 
-      {(status as DatabaseServiceStatus).name ? (
-        <TableCell>{(status as DatabaseServiceStatus).user}</TableCell>
-      ) : (
-        (status as MailServiceStatus).mail && <TableCell>{(status as MailServiceStatus).mail}</TableCell>
-      )}
+      <TableCell>
+        {(status as DatabaseServiceStatus).name
+          ? (status as DatabaseServiceStatus).user
+          : (status as MailServiceStatus).mail && (status as MailServiceStatus).mail}
+      </TableCell>
+
+      <TableCell> {(status as MailServiceStatus).error && (status as MailServiceStatus).error}</TableCell>
     </TableRow>
   );
 }

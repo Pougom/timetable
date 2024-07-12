@@ -3,7 +3,7 @@ import pg from "pg";
 import { DatabaseServiceStatus } from "../types/ServiceStatus.js";
 import { isAdmin } from "./user.js";
 
-const { Pool } = pg;
+const { Pool, DatabaseError } = pg;
 
 const app_db: pg.Pool = new Pool({
   user: process.env.DB_APP_USER,
@@ -80,15 +80,25 @@ export async function tableHasData(tableName: string) {
 export async function checkDBConnection(db: pg.Pool): Promise<DatabaseServiceStatus> {
   const startTime = Date.now();
   let latency = -1;
+  let running = true;
+  let message;
   try {
     await db.query("SELECT 1");
     latency = Date.now() - startTime;
+    running = true;
   } catch (err) {
+    if (err instanceof DatabaseError) {
+      message = err.message;
+    }
     console.error("Error connecting to database:", err);
+    running = false;
   }
 
   return {
     latency: latency,
+    isRunning: running,
+    error: message,
+    lastChecked: Date.now(),
   };
 }
 
