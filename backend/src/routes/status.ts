@@ -55,10 +55,9 @@ async function setServiceStatus(serviceKey: string, status: DatabaseServiceStatu
 
 export async function queryNewStatus(
   serviceKey: string,
-  checkFunction: (userId: number) => Promise<MailServiceStatus | DatabaseServiceStatus>,
-  userId: number,
+  checkFunctionPromise: Promise<MailServiceStatus | DatabaseServiceStatus>,
 ): Promise<MailServiceStatus | DatabaseServiceStatus> {
-  const newStatus = await checkFunction(userId);
+  const newStatus = await checkFunctionPromise;
   setServiceStatus(serviceKey, newStatus);
   return newStatus;
 }
@@ -87,7 +86,7 @@ router.get("/mailserver", authMiddleware, async (req: AuthenticatedRequest, res:
     const status = await getServiceStatus("mail");
 
     if (status === null || Date.now() - status.lastChecked.getTime() > POLLING_INTERVAL) {
-      return res.json(await queryNewStatus("mail", checkMailConnectionRoute, Number(req.session.userId)));
+      return res.json(await queryNewStatus("mail", checkMailConnectionRoute(Number(req.session.userId))));
     } else {
       return res.json(status);
     }
@@ -142,7 +141,7 @@ router.get("/database/splan", authMiddleware, async (req: AuthenticatedRequest, 
     const status = await getServiceStatus("splan-db");
 
     if (status === null || Date.now() - status.lastChecked.getTime() > POLLING_INTERVAL) {
-      return res.json(await queryNewStatus("splan-db", checkSplanDBConnection, Number(req.session.userId)));
+      return res.json(await queryNewStatus("splan-db", checkSplanDBConnection(Number(req.session.userId))));
     } else {
       return res.json(status);
     }
