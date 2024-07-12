@@ -1,3 +1,4 @@
+import { Table, TableBody, TableHead, TableRow } from "@mui/material";
 import { useEffect, useState } from "react";
 import {
   fetchAppDBStatus,
@@ -6,7 +7,7 @@ import {
   fetchSplanDBStatus,
 } from "../../../services/ServiceStatus";
 import { BackendStatus, DatabaseServiceStatus, MailServiceStatus } from "../../../types/ServiceStatus";
-import StatusTable from "./StatusTable";
+import StatusTableRow, { BoldTableCell } from "./StatusTableRow";
 
 async function refreshStatus<T>(setStatus: React.Dispatch<React.SetStateAction<T>>, fetchStatus: () => Promise<T>) {
   const status = await fetchStatus();
@@ -16,7 +17,7 @@ async function refreshStatus<T>(setStatus: React.Dispatch<React.SetStateAction<T
   }));
 }
 
-const requestInterval = 10000;
+const requestInterval = 5000;
 const initStatus = { latency: -1 };
 
 export default function ServiceStatus() {
@@ -42,23 +43,23 @@ export default function ServiceStatus() {
   }, []);
 
   return (
-    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      <div className="w-fit min-w-64">
-        <h2>Backend</h2>
-        <StatusTable status={backendStatus} />
-      </div>
-      <div className="w-fit min-w-64">
-        <h2>Mailserver</h2>
-        <StatusTable status={mailServerStatus} />
-      </div>
-      <div className="w-fit min-w-64">
-        <h2>App DB</h2>
-        <StatusTable status={appDBStatus} />
-      </div>
-      <div className="w-fit min-w-64">
-        <h2>Splan DB</h2>
-        <StatusTable status={splanDBStatus} />
-      </div>
-    </div>
+    <Table aria-label="simple table" size="small">
+      <TableHead>
+        <TableRow>
+          <BoldTableCell />
+          <BoldTableCell>Service</BoldTableCell>
+          <BoldTableCell>Latency</BoldTableCell>
+          <BoldTableCell>Host</BoldTableCell>
+          <BoldTableCell>Port</BoldTableCell>
+          <BoldTableCell>User / mail</BoldTableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        <StatusTableRow name="Backend" status={backendStatus} />
+        <StatusTableRow name="Mailserver" status={mailServerStatus} />
+        <StatusTableRow name="App DB" status={appDBStatus} />
+        <StatusTableRow name="SPLAN DB" status={splanDBStatus} />
+      </TableBody>
+    </Table>
   );
 }

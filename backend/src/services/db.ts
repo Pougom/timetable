@@ -1,6 +1,5 @@
 import fs from "fs";
 import pg from "pg";
-import AuthenticatedRequest from "../types/AuthenticatedRequest.js";
 import { DatabaseServiceStatus } from "../types/ServiceStatus.js";
 import { isAdmin } from "./user.js";
 
@@ -93,10 +92,10 @@ export async function checkDBConnection(db: pg.Pool): Promise<DatabaseServiceSta
   };
 }
 
-export async function checkAppDBConnection(req: AuthenticatedRequest) {
+export async function checkAppDBConnection(userId: number): Promise<DatabaseServiceStatus> {
   const dbConnection = await checkDBConnection(app_db);
 
-  if (await isAdmin(Number(req.session.userId))) {
+  if (await isAdmin(userId)) {
     return {
       ...dbConnection,
       name: process.env.DB_APP_NAME,
@@ -109,10 +108,10 @@ export async function checkAppDBConnection(req: AuthenticatedRequest) {
   }
 }
 
-export async function checkSplanDBConnection(req: AuthenticatedRequest) {
+export async function checkSplanDBConnection(userId: number): Promise<DatabaseServiceStatus> {
   const dbConnection = await checkDBConnection(splan_db);
 
-  if (await isAdmin(Number(req.session.userId))) {
+  if (await isAdmin(userId)) {
     return {
       ...dbConnection,
       name: process.env.DB_SPLAN_NAME,

@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import AuthenticatedRequest from "src/types/AuthenticatedRequest.js";
+import { MailServiceStatus } from "src/types/ServiceStatus.js";
 import { isAdmin } from "./user.js";
 
 const transporter = nodemailer.createTransport({
@@ -25,7 +25,7 @@ export async function sendMail(to: string, subject: string, text: string, html?:
   });
 }
 
-export async function checkMailConnection(req: AuthenticatedRequest) {
+export async function checkMailConnection(userId: number): Promise<MailServiceStatus> {
   const startTime = Date.now();
   let available = null;
 
@@ -41,18 +41,18 @@ export async function checkMailConnection(req: AuthenticatedRequest) {
   }
   const latency = available ? Date.now() - startTime : -1;
 
-  if (await isAdmin(Number(req.session.userId))) {
+  if (await isAdmin(userId)) {
     return {
       latency: latency,
       port: process.env.SMTP_PORT,
       host: process.env.SMTP_HOST,
       user: process.env.SMTP_USER,
-      mailAddress: process.env.SMTP_MAIL,
+      mail: process.env.SMTP_MAIL,
     };
   } else {
     return {
       latency: latency,
-      mailAddress: process.env.SMTP_MAIL,
+      mail: process.env.SMTP_MAIL,
     };
   }
 }
