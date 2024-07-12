@@ -11,11 +11,11 @@ describe("GET /today", () => {
         {
           id: 0,
           short_name: "SWT",
-          name: ["Softwaretechnik"],
+          name: "Softwaretechnik",
           lecturer: ["Herr Prof. Dr. Mustermann"],
           teaching_semester: ["2"],
           room: "A123",
-          extended_info: ["V"],
+          extended_info: "V",
         },
       ] as Course[],
     });
