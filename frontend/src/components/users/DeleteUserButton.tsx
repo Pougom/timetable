@@ -4,7 +4,7 @@ import axios from "axios";
 export default function DeleteUserButton({ userId, disabled }: { userId: number; disabled?: boolean }) {
   const handleDelete = async () => {
     try {
-      const response = await axios.delete(`/api/users/${userId}`);
+      const response = await axios.delete(`/api/user/${userId}`);
       alert(response.data.message);
       window.location.reload();
     } catch (err) {

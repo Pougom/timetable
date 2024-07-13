@@ -5,8 +5,8 @@ import { Paper, Table, TableBody, TableContainer, TableHead, TableRow } from "@m
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import { styled } from "@mui/material/styles";
 
+import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
-import TimetableData from "./TimetableData";
 
 import FullScreenMediaLoader from "../media/FullScreenMediaLoader";
 
@@ -45,7 +45,6 @@ export default function Timetable() {
         for (const course of response.data) {
           course.start_time = new Date(course.start_time);
           course.end_time = new Date(course.end_time);
-          course.teaching_semester = parseInt(course.teaching_semester);
         }
 
         setTimetableData(response.data); // Speichern der verarbeiteten Daten im State
@@ -65,6 +64,15 @@ export default function Timetable() {
   if (hasNoAppointmentsToday) {
     return <FullScreenMediaLoader />;
   }
+
+  function arrayToString<T>(array: T[], separator: string = ", "): string {
+    let result = "";
+    array.map((lecture, i) => {
+      result += i === array.length - 1 ? lecture : lecture + separator;
+    });
+    return result;
+  }
+
   return (
     <TableContainer component={Paper}>
       <Table stickyHeader sx={{ minWidth: 700 }} aria-label="customized table">
@@ -106,8 +114,8 @@ export default function Timetable() {
                     </StyledTableCell>
                     <StyledTableCell> {formatTime(row.start_time)} </StyledTableCell>
                     <StyledTableCell> {row.name} </StyledTableCell>
-                    <StyledTableCell> {row.lecturer} </StyledTableCell>
-                    <StyledTableCell> {row.teaching_semester} </StyledTableCell>
+                    <StyledTableCell> {arrayToString(row.lecturer)}</StyledTableCell>
+                    <StyledTableCell> {arrayToString(row.teaching_semester)} </StyledTableCell>
                     <StyledTableCell> {row.room} </StyledTableCell>
                     <StyledTableCell> {row.extended_info} </StyledTableCell>
                   </StyledTableRow>

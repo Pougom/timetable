@@ -5,7 +5,7 @@ import CreateUserForm from "../../components/users/CreateUserForm";
 import EditOwnUserForm from "../../components/users/EditOwnUserForm";
 import EditUserForm from "../../components/users/EditUserForm";
 import { useAuth } from "../../context/AuthProvider";
-import User from "../../models/User";
+import User from "../../types/User";
 
 export default function Users() {
   const [users, setUsers] = useState<User[]>([]);
@@ -15,7 +15,7 @@ export default function Users() {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await axios.get("/api/users");
+        const response = await axios.get("/api/user");
 
         const users = response.data as User[];
         // sort users by isadmin and than by name

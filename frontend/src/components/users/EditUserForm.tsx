@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import User from "../../models/User";
+import User from "../../types/User";
 import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
 import DeleteUserButton from "./DeleteUserButton";
 
@@ -47,7 +47,7 @@ export default function EditUserForm({ user }: { user: User }) {
         return;
       }
 
-      const response = await axios.patch(`/api/users/${user?.id}`, data);
+      const response = await axios.patch(`/api/user/${user?.id}`, data);
 
       setIsError(false);
       setMessage(response.data.message);
