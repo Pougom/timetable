@@ -1,4 +1,5 @@
 import app from "./app.js";
+import "./cron/cron.js";
 import init from "./init.js";
 
 // Initialisation
