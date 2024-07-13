@@ -9,12 +9,12 @@ export async function fetchBackendStatus(): Promise<BackendStatus> {
     return {
       latency: Date.now() - timestamp,
       isRunning: true,
-      lastChecked: Date.now(),
+      lastChecked: new Date(),
     };
   } catch (error) {
     console.debug("Error Querying Backend status: ", error);
 
-    const status = { latency: -1, isRunning: false, lastChecked: Date.now() };
+    const status = { latency: -1, isRunning: false, lastChecked: new Date() };
     if (error instanceof Error) {
       return { ...status, error: error.message };
     } else {
@@ -34,7 +34,7 @@ export async function fetchMailServerStatus(): Promise<MailServiceStatus> {
   } catch (error) {
     console.debug("Error Querying Mailserver status: ", error);
   }
-  return { latency: -1, isRunning: false, lastChecked: Date.now() };
+  return { latency: -1, isRunning: false, lastChecked: new Date() };
 }
 
 async function fetchDBStatus(apiPath: string): Promise<DatabaseServiceStatus> {
@@ -48,7 +48,7 @@ async function fetchDBStatus(apiPath: string): Promise<DatabaseServiceStatus> {
   } catch (error) {
     console.debug("Error Querying DB status: ", error);
   }
-  return { latency: -1, isRunning: false, lastChecked: Date.now() };
+  return { latency: -1, isRunning: false, lastChecked: new Date() };
 }
 
 export async function fetchAppDBStatus(): Promise<DatabaseServiceStatus> {
