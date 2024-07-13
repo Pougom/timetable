@@ -5,16 +5,14 @@ import MediaPreview from "./MediaPreview";
 import displayOptions from "./displayOptions";
 
 interface SelectedMedia {
-  bottom: number;
-  right: number;
   fullscreen: number;
 }
 
 export default function FullScreenMediaLoader() {
   const [mediaList, setMediaList] = useState<Media[]>([]);
   const [selectedMediaId, setSelectedMediaId] = useState<{ current: SelectedMedia; next: SelectedMedia }>({
-    current: { bottom: -1, right: -1, fullscreen: -1 },
-    next: { bottom: -1, right: -1, fullscreen: -1 },
+    current: { fullscreen: -1 },
+    next: { fullscreen: -1 },
   });
   const [initializing, setInitializing] = useState(true);
 
@@ -105,14 +103,6 @@ export default function FullScreenMediaLoader() {
     console.debug("Selecting next media IDs...");
 
     if (mediaList) {
-      if (selectedMediaId.next.right === -1) {
-        selectedMediaId.next.right = findNextIndex("right", -1);
-        console.debug(`Selected media IDs - right: ${selectedMediaId.next.right}`);
-      }
-      if (selectedMediaId.next.bottom === -1) {
-        selectedMediaId.next.bottom = findNextIndex("bottom", -1);
-        console.debug(`Selected media IDs - bottom: ${selectedMediaId.next.bottom}`);
-      }
       if (selectedMediaId.next.fullscreen === -1) {
         selectedMediaId.next.fullscreen = findNextIndex("fullscreen", -1);
         console.debug(`Selected media IDs - fullscreen: ${selectedMediaId.next.fullscreen}`);
@@ -137,20 +127,6 @@ export default function FullScreenMediaLoader() {
         loadMediaFile(mediaList[selectedMediaId.next.fullscreen]).then(() => {
           selectedMediaId.current.fullscreen = selectedMediaId.next.fullscreen;
           selectedMediaId.next.fullscreen = -1;
-          setSelectedMediaId(selectedMediaId);
-        });
-      }
-      if (selectedMediaId.next.bottom !== -1) {
-        loadMediaFile(mediaList[selectedMediaId.next.bottom]).then(() => {
-          selectedMediaId.current.bottom = selectedMediaId.next.bottom;
-          selectedMediaId.next.bottom = -1;
-          setSelectedMediaId(selectedMediaId);
-        });
-      }
-      if (selectedMediaId.next.right !== -1) {
-        loadMediaFile(mediaList[selectedMediaId.next.right]).then(() => {
-          selectedMediaId.current.right = selectedMediaId.next.right;
-          selectedMediaId.next.right = -1;
           setSelectedMediaId(selectedMediaId);
         });
       }
