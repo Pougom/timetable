@@ -8,6 +8,7 @@ import { styled } from "@mui/material/styles";
 import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
 
+import LoadingPage from "../../pages/LoadingPage";
 import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -60,13 +61,18 @@ export default function Timetable() {
     // Cleanup the interval on component unmount
     return () => clearInterval(interval);
   }, []); // Empty dependency array to ensure this runs only once on mount
-  const hasNoAppointmentsToday = timetableData?.length === 0; //Boolean to check if we need to show a Fullscreen Media
-  if (hasNoAppointmentsToday) {
+
+  if (!timetableData) return <LoadingPage />;
+
+  const now = new Date();
+
+  //Boolean to check if we need to show a Fullscreen Media
+  if (timetableData?.length === 0 || timetableData[timetableData.length - 1]?.end_time < now) {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <div className="w-full text-center">
           <MediaLoader displayOption="fullscreen" />
-          <h1 className="p-5">Heute keine weiteren Termine</h1>
+          <h1 className="p-5">keine weiteren Termine</h1>
         </div>
       </div>
     );
@@ -99,7 +105,6 @@ export default function Timetable() {
             // Render the schedule data
             timetableData &&
               timetableData.map((row: TimetableData, index) => {
-                const now = new Date();
                 const startsSoon = row.start_time > now && row.start_time <= new Date(now.getTime() + 15 * 60 * 1000);
                 const isActive = row.start_time <= now && row.end_time >= now;
 
