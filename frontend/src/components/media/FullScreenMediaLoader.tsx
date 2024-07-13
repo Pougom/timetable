@@ -144,7 +144,7 @@ export default function FullScreenMediaLoader() {
   return (
     <div className="w-full overflow-y-hidden text-center xl:items-center">
       <div className="p-5">
-        <p>Heute keine Termine </p>
+        <p>Heute keine Termine</p>
       </div>
       {selectedMediaId.current.fullscreen !== -1 && mediaList?.[selectedMediaId.current.fullscreen]?.file && (
         <div className="w-full xl:flex">
