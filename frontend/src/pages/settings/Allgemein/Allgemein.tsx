@@ -11,7 +11,9 @@ export default function Allgemein() {
         <Divider />
         <div className="space-y-5">
           <h2>Service Status</h2>
-          <ServiceStatus />
+          <div className="overflow-x-auto">
+            <ServiceStatus />
+          </div>
         </div>
 
         <Divider />
