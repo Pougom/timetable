@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchMedia, fetchMediaList } from "../../services/media";
-import Media from "../media/Media";
+import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 import displayOptions from "./displayOptions";
 

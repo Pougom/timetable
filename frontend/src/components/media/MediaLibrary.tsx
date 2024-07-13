@@ -5,7 +5,7 @@ import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/materia
 
 import LoadingPage from "../../pages/LoadingPage";
 import { fetchMedia, fetchMediaList } from "../../services/media";
-import Media from "./Media";
+import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 
 export default function MediaLibrary() {
