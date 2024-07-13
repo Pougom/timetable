@@ -26,7 +26,14 @@ export default function Home() {
             />
           </div>
         </div>
-        <MediaLoader />
+        <div className="flex w-full overflow-y-hidden xl:flex-grow-0 xl:items-center">
+          <div className="hidden w-full xl:flex">
+            <MediaLoader displayOption="right" />
+          </div>
+          <div className="w-full sm:flex-col xl:hidden">
+            <MediaLoader displayOption="bottom" />
+          </div>
+        </div>
       </div>
     </div>
   );

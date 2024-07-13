@@ -8,7 +8,7 @@ import { styled } from "@mui/material/styles";
 import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
 
-import FullScreenMediaLoader from "../media/FullScreenMediaLoader";
+import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -62,7 +62,14 @@ export default function Timetable() {
   }, []); // Empty dependency array to ensure this runs only once on mount
   const hasNoAppointmentsToday = timetableData?.length === 0; //Boolean to check if we need to show a Fullscreen Media
   if (hasNoAppointmentsToday) {
-    return <FullScreenMediaLoader />;
+    return (
+      <div className="flex h-full w-full items-center justify-center">
+        <div className="w-full text-center">
+          <MediaLoader displayOption="fullscreen" />
+          <h1 className="p-5">Heute keine weiteren Termine</h1>
+        </div>
+      </div>
+    );
   }
 
   function arrayToString<T>(array: T[], separator: string = ", "): string {

@@ -38,7 +38,7 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
       `
         INSERT INTO media (name, file_name, file_type, file_data, display_option) 
         VALUES ($1, $2, $3, $4, $5)`,
-      [mediaName, fileName, fileType, fileBuffer, displayOption]
+      [mediaName, fileName, fileType, fileBuffer, displayOption],
     );
     res.status(200).send("File uploaded successfully");
   } catch (err: any) {
@@ -53,7 +53,9 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 
 router.get("/", async (_req: Request, res: Response) => {
   try {
-    const result = await app_db.query("SELECT id, name, file_name, file_type, display_option, created_at FROM media");
+    const result = await app_db.query(
+      "SELECT id, name, file_name, file_type, display_option, created_at FROM media ORDER BY id ASC",
+    );
     res.json(result.rows);
   } catch (err) {
     console.error("Error querying media list:", err);

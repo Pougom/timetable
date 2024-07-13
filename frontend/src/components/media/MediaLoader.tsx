@@ -1,108 +1,59 @@
-import { useMediaQuery } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useMedia } from "../../context/MediaProvider";
 import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 import displayOptions from "./displayOptions";
 
-interface SelectedMedia {
-  bottom?: Media;
-  right?: Media;
-}
+export default function MediaLoader({ displayOption }: { displayOption: string }) {
+  const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
 
-export default function MediaLoader() {
-  const [selectedMedia, setSelectedMedia] = useState<{ current: SelectedMedia; next: SelectedMedia }>({
-    current: { bottom: undefined, right: undefined },
-    next: { bottom: undefined, right: undefined },
-  });
+  const { mediaList, getMedia, loadMediaFile, refreshMediaList } = useMedia();
 
-  const isXlUp = useMediaQuery("(min-width: 1280px)");
-
-  const { mediaList, loadMediaFile, refreshMediaList } = useMedia();
-
-  function findNext(displayOption: string, oldMedia: Media | undefined): Media | undefined {
+  function findNext(currentMediaId: number): Media | undefined {
     if (!mediaList.length) return undefined;
 
-    let media;
+    // Finde das erste Medium, das eine größere ID als currentMediaId hat und displayOption entspricht
+    const newMedia = mediaList.find((media) => media.id > currentMediaId && media.display_option === displayOption);
+    if (newMedia) return newMedia;
 
-    if (oldMedia?.id) {
-      media = mediaList.find((media) => media.id > oldMedia.id && media.display_option === displayOption);
-    }
-
-    if (media === undefined) {
-      media = mediaList.find((media) => media.display_option === displayOption);
-    }
-    return media;
+    // Falls kein Medium mit größerer ID gefunden wurde, finde das erste Medium mit displayOption
+    return mediaList.find((media) => media.display_option === displayOption);
   }
 
-  function selectNextMediaId() {
-    console.debug("Selecting next media IDs...");
+  async function selectNext(): Promise<void> {
+    const nextMedia = findNext(selectedMediaId);
 
-    if (mediaList) {
-      selectedMedia.next.right = findNext("right", selectedMedia.next.right);
-      console.debug(`Selected media IDs - right: ${selectedMedia.next.right}`);
+    console.debug(`Selected media ID - ${displayOption} - old: ${selectedMediaId}, new: ${nextMedia?.id}`);
 
-      selectedMedia.next.bottom = findNext("bottom", selectedMedia.next.bottom);
-      console.debug(`Selected media IDs - bottom: ${selectedMedia.next.bottom}`);
-
-      setSelectedMedia({ ...selectedMedia });
+    if (selectedMediaId !== nextMedia?.id && nextMedia) {
+      try {
+        await loadMediaFile(nextMedia.id);
+        setSelectedMediaId(nextMedia.id);
+      } catch (error) {
+        console.error("Error loading media file:", error);
+      }
     }
   }
 
   useEffect(() => {
-    const interval = setInterval(selectNextMediaId, 1000 * 10); // 10 seconds
-
-    selectNextMediaId();
-
+    const interval = setInterval(selectNext, 1000 * 10); // 10 seconds
     return () => clearInterval(interval);
-  }, []);
+  }, [selectedMediaId]);
 
   useEffect(() => {
     const interval = setInterval(refreshMediaList, 1000 * 60 * 5); // 5 minutes
     return () => clearInterval(interval);
-  }, []);
+  }, [selectedMediaId]);
 
   useEffect(() => {
-    if (mediaList) {
-      if (selectedMedia.next.right)
-        loadMediaFile(selectedMedia.next.right.id).then((media) => {
-          selectedMedia.current.right = media;
-          selectedMedia.next.right = undefined;
-          setSelectedMedia({ ...selectedMedia });
-        });
-      if (selectedMedia.next.bottom) {
-        loadMediaFile(selectedMedia.next.bottom.id).then((media) => {
-          selectedMedia.current.bottom = media;
-          selectedMedia.next.bottom = undefined;
-          setSelectedMedia({ ...selectedMedia });
-        });
-      }
-    }
-  }, [loadMediaFile, mediaList, selectedMedia]);
+    selectNext();
+  }, [mediaList]);
 
   return (
-    <div className="flex w-full overflow-y-hidden xl:flex-grow-0 xl:items-center">
-      {isXlUp
-        ? selectedMedia.current.right &&
-          selectedMedia.current.right?.file && (
-            <div className="w-full xl:flex">
-              <MediaPreview
-                file={selectedMedia.current.right?.file}
-                width={displayOptions.right.width}
-                height={displayOptions.right.height}
-              />
-            </div>
-          )
-        : selectedMedia.current.bottom &&
-          selectedMedia.current.bottom?.file && (
-            <div className="w-full sm:flex-col">
-              <MediaPreview
-                file={selectedMedia.current.bottom?.file}
-                width={displayOptions.bottom.width}
-                height={displayOptions.bottom.height}
-              />
-            </div>
-          )}
-    </div>
+    <MediaPreview
+      file={getMedia(selectedMediaId)?.file}
+      width={displayOptions.right.width}
+      height={displayOptions.right.height}
+    />
   );
 }
