@@ -1,23 +1,27 @@
+import { Box, Button, FormControl, Grid, InputLabel, LinearProgress, NativeSelect, TextField } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from "react";
-
-import { Box, Button, FormControl, Grid, InputLabel, NativeSelect, TextField } from "@mui/material";
-
-import UploadFile from "../input/UploadFile";
-import MediaPreview from "./MediaPreview";
-import displayOptions, { DisplayOption } from "./displayOptions";
+import UploadFile from "../../../components/input/UploadFile";
+import MediaPreview from "../../../components/media/MediaPreview";
+import displayOptions from "../../../config/displayOptions";
+import { useMedia } from "../../../context/MediaProvider";
+import DisplayOption from "../../../types/DisplayOption";
 
 export default function UploadMediaForm() {
-  const [formState, setFormState] = useState({
+  const [uploadFormData, setUploadFormData] = useState({
     file: null as File | null,
     mediaName: "",
     displayOption: "fullscreen",
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
+  const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const { refreshMediaList } = useMedia();
 
   function handleFileChange(e: BaseSyntheticEvent) {
     if (e.target?.files?.length > 0) {
-      setFormState((prevState) => ({
+      setUploadFormData((prevState) => ({
         ...prevState,
         file: e.target.files[0],
       }));
@@ -26,7 +30,7 @@ export default function UploadMediaForm() {
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
-    setFormState((prevState) => ({
+    setUploadFormData((prevState) => ({
       ...prevState,
       [name]: value,
     }));
@@ -34,7 +38,7 @@ export default function UploadMediaForm() {
 
   function handleSelectChange(e: ChangeEvent<HTMLSelectElement>) {
     const { name, value } = e.target;
-    setFormState((prevState) => ({
+    setUploadFormData((prevState) => ({
       ...prevState,
       [name]: value,
     }));
@@ -42,15 +46,20 @@ export default function UploadMediaForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const { file, mediaName, displayOption } = formState;
+    setLoading(true);
+    setUploadProgress(0);
+
+    const { file, mediaName, displayOption } = uploadFormData;
 
     if (!file) {
       alert("Please select a file");
+      setLoading(false);
       return;
     }
 
     if (!mediaName) {
       alert("Please enter a media name");
+      setLoading(false);
       return;
     }
 
@@ -64,14 +73,21 @@ export default function UploadMediaForm() {
         headers: {
           "Content-Type": "multipart/form-data",
         },
+        onUploadProgress: (progressEvent) => {
+          console.log(progressEvent);
+          if (progressEvent.total) {
+            const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(progress);
+          }
+        },
       });
       alert("File uploaded successfully!");
-      setFormState({
+      setUploadFormData({
         file: null,
         mediaName: "",
         displayOption: "fullscreen",
       });
-      window.location.reload();
+      refreshMediaList();
     } catch (error) {
       console.error("Error uploading file:", error);
       if (axios.isAxiosError(error)) {
@@ -79,17 +95,19 @@ export default function UploadMediaForm() {
         const data = axiosError.response?.data as { message?: string };
         alert(data?.message || "Error uploading file");
       }
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    const option = displayOptions[formState.displayOption as keyof typeof displayOptions] as DisplayOption;
+    const option = displayOptions[uploadFormData.displayOption as keyof typeof displayOptions] as DisplayOption;
     if (option) {
       setMediaDimensions({ width: option.width, height: option.height });
     } else {
       setMediaDimensions({ width: 0, height: 0 });
     }
-  }, [formState.displayOption]);
+  }, [uploadFormData.displayOption]);
 
   return (
     <div className="flex w-full flex-col space-y-10">
@@ -103,7 +121,7 @@ export default function UploadMediaForm() {
               variant="standard"
               label="Media Name"
               name="mediaName"
-              value={formState.mediaName}
+              value={uploadFormData.mediaName}
               fullWidth
               onChange={handleInputChange}
             />
@@ -119,7 +137,7 @@ export default function UploadMediaForm() {
                     name: "displayOption",
                     id: "displayOption",
                   }}
-                  value={formState.displayOption}
+                  value={uploadFormData.displayOption}
                   onChange={handleSelectChange}
                 >
                   {Object.values(displayOptions).map((option: DisplayOption) => (
@@ -133,15 +151,16 @@ export default function UploadMediaForm() {
           </Grid>
         </Grid>
 
-        <Button type="submit" variant="contained">
-          Upload
+        {loading && <LinearProgress variant="determinate" value={uploadProgress} />}
+        <Button type="submit" variant="contained" disabled={loading}>
+          {loading ? `Uploading (${uploadProgress}%)` : "Upload"}
         </Button>
       </form>
 
-      {formState.file && (
+      {uploadFormData.file && (
         <div className="flex flex-col items-center">
           <h2>Preview:</h2>
-          <MediaPreview file={formState.file} width={mediaDimensions.width} height={mediaDimensions.height} />
+          <MediaPreview file={uploadFormData.file} width={mediaDimensions.width} height={mediaDimensions.height} />
         </div>
       )}
     </div>

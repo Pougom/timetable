@@ -3,57 +3,32 @@ import { ChangeEvent, useEffect, useState } from "react";
 
 import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/material";
 
-import LoadingPage from "../../pages/LoadingPage";
-import { fetchMedia, fetchMediaList } from "../../services/media";
-import Media from "./Media";
-import MediaPreview from "./MediaPreview";
+import MediaPreview from "../../../components/media/MediaPreview";
+import { useMedia } from "../../../context/MediaProvider";
+import LoadingPage from "../../LoadingPage";
 
 export default function MediaLibrary() {
-  const [mediaList, setMediaList] = useState<Media[] | null>(null);
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
-  const [file, setFile] = useState<File | null>(null);
+
+  const { mediaList, getMedia, refreshMediaList, loadMediaFile } = useMedia();
 
   useEffect(() => {
-    const loadMediaList = async () => {
-      try {
-        const mediaList = await fetchMediaList();
-        setMediaList(mediaList);
-      } catch (error) {
-        console.error("Error fetching media list:", error);
-      }
-    };
-
-    loadMediaList();
-  }, []);
-
-  useEffect(() => {
-    const loadMedia = async (id: number) => {
-      try {
-        const media = await fetchMedia(id);
-        setFile(media);
-      } catch (error) {
-        console.error("Error fetching media:", error);
-      }
-    };
-
     if (selectedMediaId !== -1) {
-      loadMedia(selectedMediaId);
-    } else {
-      setFile(null);
+      loadMediaFile(selectedMediaId);
     }
-  }, [selectedMediaId]);
+  }, [selectedMediaId, mediaList]);
 
   async function handleDelete() {
-    if (selectedMediaId === -1 || !mediaList) return;
+    if (selectedMediaId === -1) return;
 
-    const media = mediaList.find((m) => m.id === selectedMediaId);
+    const media = getMedia(selectedMediaId);
     if (!media) return;
 
     try {
       await axios.delete(`/api/media/${media.id}`);
-      alert(`Media ${media.name} deleted successfully`);
-      setMediaList(mediaList.filter((m) => m.id !== media.id));
+      await refreshMediaList();
       setSelectedMediaId(-1);
+      alert(`Media ${media.name} deleted successfully`);
     } catch (error) {
       console.error("Error deleting media:", error);
       if (axios.isAxiosError(error)) {
@@ -66,10 +41,6 @@ export default function MediaLibrary() {
 
   function handleSelectChange(e: ChangeEvent<HTMLSelectElement>) {
     setSelectedMediaId(Number(e.target.value));
-  }
-
-  if (!mediaList) {
-    return <LoadingPage />;
   }
 
   return (
@@ -109,11 +80,14 @@ export default function MediaLibrary() {
         </Button>
       </div>
 
-      {file && (
-        <div className="flex flex-col items-center">
-          <MediaPreview file={file} width={"50%"} />
-        </div>
-      )}
+      {selectedMediaId !== -1 &&
+        (getMedia(selectedMediaId)?.file ? (
+          <div className="flex flex-col items-center">
+            <MediaPreview file={getMedia(selectedMediaId)?.file} width={"50%"} />
+          </div>
+        ) : (
+          <LoadingPage />
+        ))}
     </div>
   );
 }

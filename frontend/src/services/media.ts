@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import Media from "../components/media/Media";
+import Media from "../types/Media";
 
 export async function fetchMediaList(): Promise<Media[]> {
   try {
