@@ -2,7 +2,7 @@ import { Button, TextField } from "@mui/material";
 import axios from "axios";
 import { BaseSyntheticEvent, useEffect, useState } from "react";
 
-export default function MediaFullScreenInterval() {
+export default function MediaFullScreenIntervalForm() {
   const [interval, setInterval] = useState(-1);
 
   useEffect(() => {

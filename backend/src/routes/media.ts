@@ -41,7 +41,7 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
         VALUES ($1, $2, $3, $4, $5, $6)`,
       [mediaName, fileName, fileType, fileBuffer, duration, displayOption],
     );
-    res.status(200).send("File uploaded successfully");
+    res.status(200).json({ message: "File uploaded successfully" });
   } catch (err: any) {
     if (err.code === "23505") {
       return res.status(403).json({ message: "Media Name already exists" });
@@ -98,7 +98,6 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     return res.status(401).json({ message: "Please provide an ID." });
   }
   const mediaId = parseInt(req.params.id, 10);
-
   if (isNaN(mediaId)) {
     return res.status(400).json({ message: "Invalid media ID" });
   }
@@ -117,6 +116,54 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-router.get("/fullscreen-interval");
+router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
+  if (!req.params.id) {
+    return res.status(401).json({ message: "Please provide an ID." });
+  }
+  const mediaId = parseInt(req.params.id, 10);
+  if (isNaN(mediaId)) {
+    return res.status(400).json({ message: "Invalid media ID" });
+  }
+
+  try {
+    const { display_option, name, duration } = req.body;
+
+    if (!display_option && !duration && !name) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+    if (name && checkName(name)) {
+      return res.status(400).json({ message: `Invalid media name: ${checkName(name)}` });
+    }
+
+    const client = await app_db.connect();
+    try {
+      await client.query("BEGIN");
+
+      if (display_option) {
+        await client.query("UPDATE media SET display_option = $1 WHERE id = $2", [display_option, mediaId]);
+      }
+      if (name) {
+        await client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]);
+      }
+      if (duration) {
+        await client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]);
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    res.status(200).json({ message: "File edit successfully" });
+  } catch (err: any) {
+    if (err.code === "23505") {
+      return res.status(403).json({ message: "Media Name already exists" });
+    } else {
+      console.error("Error edit Media:", err);
+      res.status(500).json({ message: "Unknown Server error" });
+    }
+  }
+});
 
 export default router;

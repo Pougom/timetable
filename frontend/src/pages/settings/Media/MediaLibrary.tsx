@@ -3,9 +3,10 @@ import { ChangeEvent, useEffect, useState } from "react";
 
 import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/material";
 
-import MediaPreview from "../../../components/media/MediaPreview";
 import { useMedia } from "../../../context/MediaProvider";
 import LoadingPage from "../../LoadingPage";
+import MediaEditForm from "./MediaEditForm";
+import MediaUploadForm from "./MediaUploadForm";
 
 export default function MediaLibrary() {
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
@@ -43,6 +44,8 @@ export default function MediaLibrary() {
     setSelectedMediaId(Number(e.target.value));
   }
 
+  const currentMedia = selectedMediaId !== -1 ? getMedia(selectedMediaId) : undefined;
+
   return (
     <div className="space-y-5">
       <div className="flex space-x-5">
@@ -59,7 +62,7 @@ export default function MediaLibrary() {
               value={selectedMediaId}
               onChange={handleSelectChange}
             >
-              <option value={-1}>None</option>
+              <option value={-1}></option>
               {mediaList.map((media) => (
                 <option key={media.id} value={media.id}>
                   {media.name} - {media.display_option}
@@ -80,14 +83,17 @@ export default function MediaLibrary() {
         </Button>
       </div>
 
-      {selectedMediaId !== -1 &&
-        (getMedia(selectedMediaId)?.file ? (
+      {selectedMediaId !== -1 ? (
+        currentMedia?.file ? (
           <div className="flex flex-col items-center">
-            <MediaPreview file={getMedia(selectedMediaId)?.file} width={"50%"} />
+            <MediaEditForm media={currentMedia} />
           </div>
         ) : (
           <LoadingPage />
-        ))}
+        )
+      ) : (
+        <MediaUploadForm />
+      )}
     </div>
   );
 }

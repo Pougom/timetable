@@ -1,8 +1,7 @@
 import Divider from "@mui/material/Divider";
 
-import MediaFullScreenInterval from "./MediaFullScreenInterval";
+import MediaFullScreenIntervalForm from "./MediaFullScreenIntervalForm";
 import MediaLibrary from "./MediaLibrary";
-import UploadMediaForm from "./MediaUploadForm";
 
 export default function Media() {
   return (
@@ -11,17 +10,12 @@ export default function Media() {
       <div className="space-y-10">
         <Divider />
 
-        <MediaFullScreenInterval />
-
-        <div className="space-y-5">
-          <h2>Media Upload</h2>
-          <UploadMediaForm />
-        </div>
+        <MediaFullScreenIntervalForm />
 
         <Divider />
 
         <div className="space-y-5">
-          <h2>Media Library</h2>
+          <h2>Media erstellen / bearbeiten</h2>
           <MediaLibrary />
         </div>
       </div>
