@@ -97,6 +97,13 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
     refreshMediaList();
   }, []);
 
+  // TODO: Refresh will only start if no file was loaded and intervall was not started again
+  useEffect(() => {
+    console.debug("Starting interval for media list refresh");
+    const interval = setInterval(refreshMediaList, 1000 * 60); // 1 minutes
+    return () => clearInterval(interval);
+  }, [mediaList]);
+
   return (
     <MediaContext.Provider
       value={{

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import displayOptions from "../../config/displayOptions";
 import { useMedia } from "../../context/MediaProvider";
 import Media from "../../types/Media";
@@ -6,8 +6,11 @@ import MediaPreview from "./MediaPreview";
 
 export default function MediaLoader({ displayOption }: { displayOption: string }) {
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
+  const [initializing, setInitializing] = useState(true);
 
-  const { mediaList, getMedia, loadMediaFile, refreshMediaList } = useMedia();
+  const selectedMediaIdRef = useRef<number>(selectedMediaId);
+
+  const { mediaList, getMedia, loadMediaFile } = useMedia();
 
   function findNext(currentMediaId: number): Media | undefined {
     if (!mediaList.length) return undefined;
@@ -21,11 +24,11 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
   }
 
   async function selectNext(): Promise<void> {
-    const nextMedia = findNext(selectedMediaId);
+    const nextMedia = findNext(selectedMediaIdRef.current);
 
-    console.debug(`Selected media ID - ${displayOption} - old: ${selectedMediaId}, new: ${nextMedia?.id}`);
+    console.debug(`${displayOption} - Selected new Media ID: ${selectedMediaIdRef.current} -> ${nextMedia?.id}`);
 
-    if (selectedMediaId !== nextMedia?.id && nextMedia) {
+    if (selectedMediaIdRef.current !== nextMedia?.id && nextMedia) {
       try {
         await loadMediaFile(nextMedia.id);
         setSelectedMediaId(nextMedia.id);
@@ -36,18 +39,24 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
   }
 
   useEffect(() => {
+    selectedMediaIdRef.current = selectedMediaId;
+  }, [selectedMediaId]);
+
+  useEffect(() => {
+    console.debug(`${displayOption} - Starting interval for media selection`);
     const interval = setInterval(selectNext, 1000 * 10); // 10 seconds
+
     return () => clearInterval(interval);
-  }, [selectedMediaId]);
+  }, [mediaList, displayOption]);
 
   useEffect(() => {
-    const interval = setInterval(refreshMediaList, 1000 * 60 * 5); // 5 minutes
-    return () => clearInterval(interval);
-  }, [selectedMediaId]);
-
-  useEffect(() => {
-    selectNext();
-  }, [mediaList]);
+    if (initializing)
+      if (mediaList.length > 0) {
+        console.debug(`${displayOption} - Initial media selection`);
+        selectNext();
+        setInitializing(false);
+      }
+  }, [displayOption, mediaList, initializing]);
 
   return (
     <MediaPreview
