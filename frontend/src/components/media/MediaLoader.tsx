@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import displayOptions from "../../config/displayOptions";
 import { useMedia } from "../../context/MediaProvider";
+import MediaPreview from "../../pages/settings/Media/MediaPreview";
 import Media from "../../types/Media";
-import MediaPreview from "./MediaPreview";
-import displayOptions from "./displayOptions";
 
 export default function MediaLoader({ displayOption }: { displayOption: string }) {
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);

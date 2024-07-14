@@ -3,9 +3,9 @@ import { ChangeEvent, useEffect, useState } from "react";
 
 import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/material";
 
-import LoadingPage from "../../pages/LoadingPage";
-import { fetchMedia, fetchMediaList } from "../../services/media";
-import Media from "../../types/Media";
+import { fetchMedia, fetchMediaList } from "../../../services/media";
+import Media from "../../../types/Media";
+import LoadingPage from "../../LoadingPage";
 import MediaPreview from "./MediaPreview";
 
 export default function MediaLibrary() {

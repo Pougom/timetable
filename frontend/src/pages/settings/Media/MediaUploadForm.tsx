@@ -1,11 +1,10 @@
+import { Box, Button, FormControl, Grid, InputLabel, NativeSelect, TextField } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from "react";
-
-import { Box, Button, FormControl, Grid, InputLabel, NativeSelect, TextField } from "@mui/material";
-
-import UploadFile from "../input/UploadFile";
+import UploadFile from "../../../components/input/UploadFile";
+import displayOptions from "../../../config/displayOptions";
+import DisplayOption from "../../../types/DisplayOption";
 import MediaPreview from "./MediaPreview";
-import displayOptions, { DisplayOption } from "./displayOptions";
 
 export default function UploadMediaForm() {
   const [formState, setFormState] = useState({

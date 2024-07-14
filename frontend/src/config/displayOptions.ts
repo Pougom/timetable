@@ -1,9 +1,4 @@
-export interface DisplayOption {
-  value: string;
-  label: string;
-  width: number;
-  height: number;
-}
+import DisplayOption from "../types/DisplayOption";
 
 const displayOptions: {
   [key in "fullscreen" | "bottom" | "right"]: DisplayOption;

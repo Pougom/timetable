@@ -1,7 +1,7 @@
 import Divider from "@mui/material/Divider";
 
-import UploadMediaForm from "../../components/media/MediaUploadForm";
-import MediaLibrary from "../../components/media/MediaLibrary";
+import MediaLibrary from "./MediaLibrary";
+import UploadMediaForm from "./MediaUploadForm";
 
 export default function Media() {
   return (
