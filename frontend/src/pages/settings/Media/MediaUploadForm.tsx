@@ -2,9 +2,10 @@ import { Box, Button, FormControl, Grid, InputLabel, NativeSelect, TextField } f
 import axios, { AxiosError } from "axios";
 import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from "react";
 import UploadFile from "../../../components/input/UploadFile";
+import MediaPreview from "../../../components/media/MediaPreview";
 import displayOptions from "../../../config/displayOptions";
+import { useMedia } from "../../../context/MediaProvider";
 import DisplayOption from "../../../types/DisplayOption";
-import MediaPreview from "./MediaPreview";
 
 export default function UploadMediaForm() {
   const [formState, setFormState] = useState({
@@ -13,6 +14,8 @@ export default function UploadMediaForm() {
     displayOption: "fullscreen",
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
+
+  const { refreshMediaList } = useMedia();
 
   function handleFileChange(e: BaseSyntheticEvent) {
     if (e.target?.files?.length > 0) {
@@ -70,7 +73,7 @@ export default function UploadMediaForm() {
         mediaName: "",
         displayOption: "fullscreen",
       });
-      window.location.reload();
+      refreshMediaList();
     } catch (error) {
       console.error("Error uploading file:", error);
       if (axios.isAxiosError(error)) {

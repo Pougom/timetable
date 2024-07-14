@@ -103,8 +103,12 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
   }
 
   try {
-    const query = "DELETE FROM media WHERE id = $1";
-    await app_db.query(query, [mediaId]);
+    const response = await app_db.query("DELETE FROM media WHERE id = $1", [mediaId]);
+
+    if (response.rowCount === 0) {
+      return res.status(404).json({ message: "Media not found" });
+    }
+
     res.status(200).json({ message: "Media deleted successfully" });
   } catch (error) {
     console.error("Error deleting media:", error);

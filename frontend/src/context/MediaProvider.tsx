@@ -65,7 +65,7 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
         updatedMediaList.push(newMedia);
       }
 
-      if (changed) {
+      if (changed || oldMediaMap.size > 0) {
         dispatch({ type: "SET", payload: updatedMediaList });
       }
     } catch (error) {
