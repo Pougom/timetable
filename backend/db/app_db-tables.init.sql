@@ -48,15 +48,16 @@ CREATE TABLE IF NOT EXISTS sessions
     PRIMARY KEY (sid)
 );
 
-CREATE TABLE IF NOT EXISTS media
-(
-    id             SERIAL PRIMARY KEY,
-    name           VARCHAR(100) NOT NULL UNIQUE,
-    file_name      TEXT         NOT NULL,
-    file_type      TEXT         NOT NULL,
-    file_data      BYTEA        NOT NULL,
-    display_option VARCHAR(10)  NOT NULL,
-    created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+-- CREATE OR UPDATE TABLE media
+CREATE TABLE IF NOT EXISTS media (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  file_name TEXT NOT NULL,
+  file_type TEXT NOT NULL,
+  file_data BYTEA NOT NULL,
+  duration INTEGER NOT NULL,
+  display_option VARCHAR(10) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 DO

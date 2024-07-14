@@ -12,6 +12,7 @@ export default function UploadMediaForm() {
     file: null as File | null,
     mediaName: "",
     displayOption: "fullscreen",
+    duration: 10 as number,
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
   const [loading, setLoading] = useState(false);
@@ -26,6 +27,13 @@ export default function UploadMediaForm() {
         file: e.target.files[0],
       }));
     }
+  }
+
+  function handleDurationChange(e: BaseSyntheticEvent) {
+    setUploadFormData((prevState) => ({
+      ...prevState,
+      duration: Number(e.target.value),
+    }));
   }
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
@@ -49,7 +57,7 @@ export default function UploadMediaForm() {
     setLoading(true);
     setUploadProgress(0);
 
-    const { file, mediaName, displayOption } = uploadFormData;
+    const { file, mediaName, displayOption, duration } = uploadFormData;
 
     if (!file) {
       alert("Please select a file");
@@ -63,10 +71,16 @@ export default function UploadMediaForm() {
       return;
     }
 
+    if (!duration) {
+      alert("Please enter a duration");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("displayOption", displayOption);
     formData.append("mediaName", mediaName);
+    formData.append("duration", duration.toString());
 
     try {
       await axios.post("/api/media", formData, {
@@ -86,6 +100,7 @@ export default function UploadMediaForm() {
         file: null,
         mediaName: "",
         displayOption: "fullscreen",
+        duration: 10,
       });
       refreshMediaList();
     } catch (error) {
@@ -113,17 +128,25 @@ export default function UploadMediaForm() {
     <div className="flex w-full flex-col space-y-10">
       <form onSubmit={handleSubmit} className="flex flex-col justify-center space-y-5">
         <UploadFile onChange={handleFileChange}>Upload Media</UploadFile>
-
+        <TextField
+          id="standard-basic"
+          variant="standard"
+          label="Media Name"
+          name="mediaName"
+          value={uploadFormData.mediaName}
+          fullWidth
+          onChange={handleInputChange}
+        />
         <Grid container columnSpacing={3}>
           <Grid item xs={6}>
             <TextField
               id="standard-basic"
               variant="standard"
-              label="Media Name"
-              name="mediaName"
-              value={uploadFormData.mediaName}
+              label="Anzeigedauer in Sekunden"
+              name="mediaDuration"
+              value={uploadFormData.duration}
               fullWidth
-              onChange={handleInputChange}
+              onChange={handleDurationChange}
             />
           </Grid>
           <Grid item xs={6}>
