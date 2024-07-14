@@ -4,5 +4,5 @@ VALUES ('swt.fb5@w-hs.de', 'admin', '$2b$10$qH/LajiFoJMQA/sN41j66ezc6bx3/L0KJrT9
 
 --- Default Location
 INSERT INTO settings (key, value, type, description)
-VALUES ('location_id', '1', 'integer', 'The location id of the university'), 
+VALUES ('location_id', '1', 'integer', 'The location id of the university'),
        ('fullscreen_interval', '10', 'integer', 'The interval in seconds for the fullscreen mode');
