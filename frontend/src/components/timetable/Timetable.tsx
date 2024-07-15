@@ -9,15 +9,18 @@ import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
 
 import LoadingPage from "../../pages/LoadingPage";
-import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
     color: theme.palette.common.white,
+    fontSize: 16, // Schriftgröße für Header-Zellen anpassen (z.B. 16px)
+    fontWeight: "bold", // Fettdruck hinzufügen
+    padding: 17, // Zusätzlicher Innenabstand für Header-Zellen
   },
   [`&.${tableCellClasses.body}`]: {
-    fontSize: 14,
+    fontSize: 16, // Schriftgröße für Körper-Zellen anpassen (z.B. 14px)
+    padding: 8, // Zusätzlicher Innenabstand für Körper-Zellen
   },
 }));
 
@@ -25,10 +28,10 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
   },
-  // hide last border
   "&:last-child td, &:last-child th": {
     border: 0,
   },
+  height: 60, // Anpassung der Zeilenhöhe hier (z.B. 60 Pixel)
 }));
 
 // Polling interval in milliseconds for newer data
