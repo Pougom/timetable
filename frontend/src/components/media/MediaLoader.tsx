@@ -4,7 +4,9 @@ import { useMedia } from "../../context/MediaProvider";
 import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 
+
 export default function MediaLoader({ displayOption }: { displayOption: string }) {
+
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
   const [initializing, setInitializing] = useState(true);
 
@@ -23,6 +25,7 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
     return mediaList.find((media) => media.display_option === displayOption);
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   async function selectNext(): Promise<void> {
     const nextMedia = findNext(selectedMediaIdRef.current);
 
@@ -44,10 +47,10 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
 
   useEffect(() => {
     console.debug(`${displayOption} - Starting interval for media selection`);
-    const interval = setInterval(selectNext, 1000 * 10); // 10 seconds
+    const interval = setInterval(selectNext, mediaList[selectedMediaId].duration); 
 
     return () => clearInterval(interval);
-  }, [mediaList, displayOption]);
+  }, [mediaList, displayOption, selectedMediaId, selectNext]);
 
   useEffect(() => {
     if (initializing)
@@ -56,7 +59,7 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
         selectNext();
         setInitializing(false);
       }
-  }, [displayOption, mediaList, initializing]);
+  }, [displayOption, mediaList, initializing, selectNext]);
 
   return (
     <MediaPreview
