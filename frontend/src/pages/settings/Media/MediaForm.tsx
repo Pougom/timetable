@@ -59,11 +59,37 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
 
   function changeUploadFormData() {
     setUploadFormData((prevUploadFormData) => {
-      const newUseGlobalDuration = !prevUploadFormData.useGlobalDuration;
-      const newDuration = newUseGlobalDuration ? Number(getSetting('global_media_duration')?.value) : prevUploadFormData.duration;
-      return { ...prevUploadFormData, useGlobalDuration: newUseGlobalDuration, duration: newDuration };
+      const fileExtension = media?.file_name.split('.').pop()?.toLowerCase();
+  
+      // Prüfe, ob das Format eines der gewünschten Videoformate ist
+      if (fileExtension === 'mp4' || fileExtension === 'avi' || fileExtension === 'mov') {
+        if (prevUploadFormData.useGlobalDuration) {
+          // Versuche, die Videodauer aus dem vorhandenen File-Objekt zu ermitteln
+          if (media?.file) {
+            const video = document.createElement('video');
+            video.src = URL.createObjectURL(media.file);
+  
+            video.onloadedmetadata = () => {
+              // Wenn die Metadaten geladen sind, aktualisiere die Dauer im Formular
+              const videoDuration = video.duration;
+              setUploadFormData(prev => ({ ...prev, duration: videoDuration }));
+              URL.revokeObjectURL(video.src);
+            };
+  
+            video.onerror = () => {
+              console.error('Error loading video file.');
+              URL.revokeObjectURL(video.src);
+            };
+          }
+        }
+      }
+  
+      // Wechsel den Zustand von useGlobalDuration und aktualisiere die Dauer entsprechend
+      const newDuration = !prevUploadFormData.useGlobalDuration ? Number(getSetting('global_media_duration')?.value) : prevUploadFormData.duration;
+      return { ...prevUploadFormData, useGlobalDuration: !prevUploadFormData.useGlobalDuration, duration: newDuration };
     });
   }
+  
 
   function handleDurationChange(e: BaseSyntheticEvent) {
     const duration = Number(e.target.value);
