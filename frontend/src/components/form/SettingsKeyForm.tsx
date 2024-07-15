@@ -16,7 +16,7 @@ export default function SettingsKeyForm({
 
   useEffect(() => {
     axios
-      .get(`/api/setting/${settingsKey}`)
+      .get(`/api/settings/${settingsKey}`)
       .then((response) => {
         const { value, type } = response.data;
         setValue(value);
@@ -34,7 +34,7 @@ export default function SettingsKeyForm({
   async function handleSubmit(e: BaseSyntheticEvent) {
     e.preventDefault();
     try {
-      const response = await axios.patch(`/api/setting/${settingsKey}`, {
+      const response = await axios.patch(`/api/settings/${settingsKey}`, {
         value: value,
       });
       alert(label || settingsKey + " erfolgreich angepasst: " + response.data?.message);

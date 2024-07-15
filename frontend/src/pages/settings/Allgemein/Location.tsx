@@ -3,7 +3,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { SlideSnackbar } from "../../../components/text/Snackbar";
 import CampusLocation from "../../../types/Location";
-import Setting from "../../../types/Setting";
+import Settings from "../../../types/Settings";
 
 export default function Location() {
   const [locations, setLocations] = useState<CampusLocation[]>([]);
@@ -14,7 +14,7 @@ export default function Location() {
 
   async function updateLocation(location: number) {
     try {
-      await axios.patch("/api/setting/location_id", {
+      await axios.patch("/api/settings/location_id", {
         value: location,
       });
     } catch (error) {
@@ -26,9 +26,9 @@ export default function Location() {
 
   useEffect(() => {
     axios
-      .get("/api/setting/location_id")
+      .get("/api/settings/location_id")
       .then((response) => {
-        setLocation(Number((response.data as Setting)?.value));
+        setLocation(Number((response.data as Settings)?.value));
       })
       .catch((error) => {
         console.error(error);
