@@ -43,11 +43,13 @@ export default function SettingsKeyForm({
         fullWidth
         onChange={(e: BaseSyntheticEvent) => {
           const newValue = e.target.value;
-          if (type === "number" && isNaN(Number(newValue))) {
-            return;
-          }
-          if (validator && !validator(newValue)) {
-            return;
+          if(newValue !== "") {
+            if (type === "number" && isNaN(Number(newValue))) {
+              return;
+            }
+            if (validator && !validator(newValue)) {
+              return;
+            }
           }
           setValue(newValue);
         }}
