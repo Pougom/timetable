@@ -46,6 +46,21 @@ router.post("/", async (req, res) => {
   }
 });
 
+router.get("/", async (_req, res) => {
+  try {
+    const result = await app_db.query("SELECT * FROM settings");
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Setting not found" });
+    }
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 router.get("/:key", async (req, res) => {
   const key = req.params.key;
 
@@ -82,13 +97,17 @@ router.patch("/:key", async (req, res) => {
       return res.status(404).json({ message: "Setting not found" });
     }
 
-    await client.query(
-      "UPDATE settings SET value = COALESCE($1, value), type = COALESCE($2, type), description = COALESCE($3, description) WHERE key = $4",
+    const response = await client.query(
+      "UPDATE settings SET value = COALESCE($1, value), type = COALESCE($2, type), description = COALESCE($3, description) WHERE key = $4 RETURNING *",
       [value, type, description, key],
     );
+    if (response.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return res.status(500).json({ message: "Nothing updated." });
+    }
 
     await client.query("COMMIT");
-    res.json({ message: "Setting updated" });
+    res.json({ message: "Setting updated", data: response.rows[0] });
   } catch (err) {
     await client.query("ROLLBACK");
 

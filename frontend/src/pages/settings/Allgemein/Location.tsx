@@ -2,8 +2,8 @@ import { AlertColor, CircularProgress, NativeSelect } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { SlideSnackbar } from "../../../components/text/Snackbar";
+import { useSettings } from "../../../context/SettingsProvider";
 import CampusLocation from "../../../types/Location";
-import Settings from "../../../types/Settings";
 
 export default function Location() {
   const [locations, setLocations] = useState<CampusLocation[]>([]);
@@ -12,28 +12,19 @@ export default function Location() {
   const [message, setMessage] = useState<string | undefined>(undefined);
   const [severity, setSeverity] = useState<AlertColor | undefined>(undefined);
 
+  const { getSetting, updateSetting } = useSettings();
+
   async function updateLocation(location: number) {
-    try {
-      await axios.patch("/api/settings/location_id", {
-        value: location,
-      });
-    } catch (error) {
-      console.error(error);
-      setMessage("Fehler beim Speichern");
-      setSeverity("error");
-    }
+    updateSetting("location_id", location.toString());
+    setSeverity("success");
+    setMessage("Standort erfolgreich aktualisiert.");
   }
 
   useEffect(() => {
-    axios
-      .get("/api/settings/location_id")
-      .then((response) => {
-        setLocation(Number((response.data as Settings)?.value));
-      })
-      .catch((error) => {
-        console.error(error);
-        setLocation(-1);
-      });
+    const setting = getSetting("location_id");
+    if (setting) {
+      setLocation(parseInt(setting.value));
+    }
   }, []);
 
   useEffect(() => {
@@ -77,7 +68,6 @@ export default function Location() {
           updateLocation(newLocation);
         }}
       >
-        <option value={-1}></option>
         {locations.map((loc) =>
           loc.archived === false && loc.parent_location_id === null ? (
             <option key={loc.id} value={loc.id}>

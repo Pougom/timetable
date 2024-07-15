@@ -4,6 +4,7 @@ import AuthProvider from "./context/AuthProvider";
 import DarkModeProvider from "./context/DarkModeProvider";
 import MediaProvider from "./context/MediaProvider";
 import ProtectedRoute from "./context/ProtectedRoute";
+import SettingsProvider from "./context/SettingsProvider";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/Home";
 import LoadingPage from "./pages/LoadingPage";
@@ -75,9 +76,11 @@ export default function App() {
   return (
     <DarkModeProvider>
       <AuthProvider>
-        <MediaProvider>
-          <RouterProvider router={router} fallbackElement={<LoadingPage />} />
-        </MediaProvider>
+        <SettingsProvider>
+          <MediaProvider>
+            <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+          </MediaProvider>
+        </SettingsProvider>
       </AuthProvider>
     </DarkModeProvider>
   );

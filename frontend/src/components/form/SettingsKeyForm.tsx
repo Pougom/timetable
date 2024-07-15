@@ -1,6 +1,6 @@
 import { Button, TextField } from "@mui/material";
-import axios from "axios";
 import { BaseSyntheticEvent, useEffect, useState } from "react";
+import { useSettings } from "../../context/SettingsProvider";
 
 export default function SettingsKeyForm({
   settingsKey,
@@ -14,34 +14,20 @@ export default function SettingsKeyForm({
   const [value, setValue] = useState<string | number | undefined>();
   const [type, setType] = useState<React.HTMLInputTypeAttribute | undefined>();
 
-  useEffect(() => {
-    axios
-      .get(`/api/settings/${settingsKey}`)
-      .then((response) => {
-        const { value, type } = response.data;
-        setValue(value);
-        setType(isValidType(type) ? type : "text");
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }, [settingsKey]);
+  const { getSetting, updateSetting } = useSettings();
 
-  const isValidType = (type: string): type is React.HTMLInputTypeAttribute => {
-    return ["text", "number", "password", "email", "url", "tel", "search"].includes(type);
-  };
+  useEffect(() => {
+    const setting = getSetting(settingsKey);
+    if (setting) {
+      setValue(setting.value);
+      setType(setting.type as React.HTMLInputTypeAttribute);
+    }
+  }, [settingsKey]);
 
   async function handleSubmit(e: BaseSyntheticEvent) {
     e.preventDefault();
-    try {
-      const response = await axios.patch(`/api/settings/${settingsKey}`, {
-        value: value,
-      });
-      alert(label || settingsKey + " erfolgreich angepasst: " + response.data?.message);
-    } catch (error) {
-      console.error(error);
-      alert("Fehler beim Speichern");
-    }
+
+    updateSetting(settingsKey, value as string);
   }
 
   return (

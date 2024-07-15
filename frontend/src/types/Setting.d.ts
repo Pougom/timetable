@@ -1,4 +1,4 @@
-export default interface Settings {
+export default interface Setting {
   key: string;
   value: string;
   type?: string;
