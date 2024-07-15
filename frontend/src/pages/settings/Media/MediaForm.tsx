@@ -14,7 +14,7 @@ import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from 
 import UploadFile from "../../../components/input/UploadFile";
 import MediaPreview from "../../../components/media/MediaPreview";
 import displayOptions from "../../../config/displayOptions";
-import getSetting from "../../../context/SettingsProvider";
+import { useSettings } from "../../../context/SettingsProvider";
 import DisplayOption from "../../../types/DisplayOption";
 import Media from "../../../types/Media";
 
@@ -22,7 +22,7 @@ export interface MediaFormData {
   file?: File;
   name: string;
   displayOption: string;
-  duration: number;
+  duration: string;
   useGlobalDuration: boolean;
 }
 
@@ -38,12 +38,14 @@ export interface MediaFormProps {
 }
 
 export default function MediaForm({ media, buttonProps, onSubmit, progress }: MediaFormProps) {
+  const { getSetting } = useSettings(); 
+
   const [uploadFormData, setUploadFormData] = useState<MediaFormData>({
     file: media?.file,
     name: media?.name || "",
     displayOption: media?.display_option || "fullscreen",
     useGlobalDuration: media?.use_global_duration || false,
-    duration: media?.duration || 10,
+    duration: media?.duration.toString() || getSetting('global_media_duration')?.value || "10",
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
   const [loading, setLoading] = useState(false);
@@ -57,49 +59,63 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
     }
   }
 
+  function getVideoDuration(file: File): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+  
+      video.onloadedmetadata = function () {
+        window.URL.revokeObjectURL(video.src);
+        resolve(video.duration);
+      };
+  
+      video.onerror = function () {
+        reject(new Error('Failed to load video metadata'));
+      };
+  
+      video.src = URL.createObjectURL(file);
+    });
+  }
+
   function changeUploadFormData() {
     setUploadFormData((prevUploadFormData) => {
-      const fileExtension = media?.file_name.split('.').pop()?.toLowerCase();
-  
-      // Prüfe, ob das Format eines der gewünschten Videoformate ist
-      if (fileExtension === 'mp4' || fileExtension === 'avi' || fileExtension === 'mov') {
-        if (prevUploadFormData.useGlobalDuration) {
-          // Versuche, die Videodauer aus dem vorhandenen File-Objekt zu ermitteln
-          if (media?.file) {
-            const video = document.createElement('video');
-            video.src = URL.createObjectURL(media.file);
-  
-            video.onloadedmetadata = () => {
-              // Wenn die Metadaten geladen sind, aktualisiere die Dauer im Formular
-              const videoDuration = video.duration;
-              setUploadFormData(prev => ({ ...prev, duration: videoDuration }));
-              URL.revokeObjectURL(video.src);
-            };
-  
-            video.onerror = () => {
-              console.error('Error loading video file.');
-              URL.revokeObjectURL(video.src);
-            };
-          }
-        }
+      let newDuration: string = prevUploadFormData.duration;
+      if (media?.file?.type.startsWith('video') && prevUploadFormData.useGlobalDuration) {
+        console.log('vidoooo');
+        // Verwende das Promise mit then() und catch()
+        getVideoDuration(media.file).then((duration: number) => {
+          console.log('nach Promise');
+          setUploadFormData(currentData => ({
+            ...currentData,
+            duration: duration.toString(),
+            useGlobalDuration: !currentData.useGlobalDuration
+          }));
+        }).catch(error => {
+          console.error('Error getting video duration:', error);
+        });
+        // Return early, since we need to wait for the Promise to resolve
+        return prevUploadFormData;
+      } else {
+        newDuration = !prevUploadFormData.useGlobalDuration ? getSetting('global_media_duration')?.value ?? "" : prevUploadFormData.duration;
+        return { ...prevUploadFormData, useGlobalDuration: !prevUploadFormData.useGlobalDuration, duration: newDuration };
       }
-  
-      // Wechsel den Zustand von useGlobalDuration und aktualisiere die Dauer entsprechend
-      const newDuration = !prevUploadFormData.useGlobalDuration ? Number(getSetting('global_media_duration')?.value) : prevUploadFormData.duration;
-      return { ...prevUploadFormData, useGlobalDuration: !prevUploadFormData.useGlobalDuration, duration: newDuration };
     });
   }
   
+  
+  
 
   function handleDurationChange(e: BaseSyntheticEvent) {
-    const duration = Number(e.target.value);
-    if (isNaN(duration) || duration < 0) {
+    const duration = e.target.value;
+    if (e.target.value !== '' && (isNaN(duration) || duration < 0)) {
       return;
     }
-    setUploadFormData((prevState) => ({
-      ...prevState,
-      duration: Number(e.target.value),
-    }));
+    if((!isNaN(Number(duration)))) {
+      setUploadFormData((prevState) => ({
+        ...prevState,
+        duration: duration,
+      }));
+    }
   }
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
