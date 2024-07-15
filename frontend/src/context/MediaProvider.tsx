@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useContext, useEffect, useReducer } from "react";
+import { createContext, ReactNode, useContext, useEffect, useReducer, useState } from "react";
+import LoadingPage from "../pages/LoadingPage";
 import { fetchMedia, fetchMediaList } from "../services/media";
 import Media from "../types/Media";
 
@@ -38,6 +39,7 @@ function mediaReducer(state: MediaReducerState, action: MediaReducerAction): Med
 
 export default function MediaProvider({ children }: { children: ReactNode }) {
   const [mediaList, dispatch] = useReducer(mediaReducer, []);
+  const [loading, setLoading] = useState(true);
 
   function getMedia(id: number): Media | undefined {
     return mediaList.find((media) => media.id === id);
@@ -94,7 +96,7 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    refreshMediaList();
+    refreshMediaList().finally(() => setLoading(false));
   }, []);
 
   // TODO: Refresh will only start if no file was loaded and intervall was not started again
@@ -103,6 +105,10 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(refreshMediaList, 1000 * 60); // 1 minutes
     return () => clearInterval(interval);
   }, [mediaList]);
+
+  if (loading) {
+    return <LoadingPage />;
+  }
 
   return (
     <MediaContext.Provider

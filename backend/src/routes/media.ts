@@ -14,12 +14,13 @@ interface MulterRequest extends Request {
     displayOption: string;
     mediaName: string;
     duration: number;
+    useGlobalDuration: boolean;
   };
 }
 
 router.post("/", authMiddleware, upload.single("file"), async (req: MulterRequest, res: Response) => {
   try {
-    const { displayOption, mediaName, duration } = req.body;
+    const { displayOption, mediaName, duration, useGlobalDuration } = req.body;
     const file = req.file;
     if (!file) {
       return res.status(400).json({ message: "No file uploaded" });
@@ -28,7 +29,7 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
     const fileName = file.originalname;
     const fileType = file.mimetype;
 
-    if (!displayOption || !fileBuffer || !fileName || !fileType || !duration) {
+    if (!displayOption || !mediaName || !fileBuffer || !fileName || !fileType || !useGlobalDuration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
     if (checkName(mediaName)) {
@@ -37,9 +38,9 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 
     await app_db.query(
       `
-        INSERT INTO media (name, file_name, file_type, file_data, duration, display_option) 
-        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [mediaName, fileName, fileType, fileBuffer, duration, displayOption],
+        INSERT INTO media (name, file_name, file_type, file_data, duration, use_global_duration, display_option) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [mediaName, fileName, fileType, fileBuffer, duration, useGlobalDuration, displayOption],
     );
     res.status(200).json({ message: "File uploaded successfully" });
   } catch (err: any) {
@@ -55,7 +56,11 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 router.get("/", async (_req: Request, res: Response) => {
   try {
     const result = await app_db.query(
-      "SELECT id, name, file_name, file_type, display_option, created_at FROM media ORDER BY id ASC",
+      `
+SELECT id, name,file_name, file_type, use_global_duration, duration, display_option, created_at
+FROM media m
+ORDER BY m.id ASC;
+      `,
     );
     res.json(result.rows);
   } catch (err) {
@@ -75,8 +80,15 @@ router.get("/:id", async (req: Request, res: Response) => {
   }
 
   try {
-    const query = "SELECT * FROM media WHERE id = $1";
-    const result = await app_db.query(query, [mediaId]);
+    const result = await app_db.query(
+      `
+SELECT *
+FROM media m
+WHERE m.id = $1
+ORDER BY m.id ASC;
+    `,
+      [mediaId],
+    );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ message: "Media not found" });
@@ -126,9 +138,9 @@ router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
   }
 
   try {
-    const { display_option, name, duration } = req.body;
+    const { display_option, name, duration, use_global_duration } = req.body;
 
-    if (!display_option && !duration && !name) {
+    if (!display_option && !use_global_duration && !name) {
       return res.status(400).json({ message: "Missing required fields" });
     }
     if (name && checkName(name)) {
@@ -147,6 +159,9 @@ router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
       }
       if (duration) {
         await client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]);
+      }
+      if (use_global_duration) {
+        await client.query("UPDATE media SET use_global_duration = $1 WHERE id = $2", [use_global_duration, mediaId]);
       }
       await client.query("COMMIT");
     } catch (error) {

@@ -1,23 +1,23 @@
+import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { ChangeEvent, useEffect, useState } from "react";
-
-import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/material";
-
 import { useMedia } from "../../../context/MediaProvider";
+import Media from "../../../types/Media";
 import LoadingPage from "../../LoadingPage";
 import MediaEditForm from "./MediaEditForm";
 import MediaUploadForm from "./MediaUploadForm";
 
 export default function MediaLibrary() {
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
+  const [selectedMedia, setSelectedMedia] = useState<Media | undefined>(undefined);
 
   const { mediaList, getMedia, refreshMediaList, loadMediaFile } = useMedia();
 
   useEffect(() => {
-    if (selectedMediaId !== -1) {
-      loadMediaFile(selectedMediaId);
+    if (selectedMediaId !== -1 && selectedMediaId !== selectedMedia?.id) {
+      loadMediaFile(selectedMediaId).then((media) => setSelectedMedia(media));
     }
-  }, [selectedMediaId, mediaList]);
+  }, [selectedMediaId, selectedMedia]);
 
   async function handleDelete() {
     if (selectedMediaId === -1) return;
@@ -41,10 +41,9 @@ export default function MediaLibrary() {
   }
 
   function handleSelectChange(e: ChangeEvent<HTMLSelectElement>) {
+    setSelectedMedia(undefined);
     setSelectedMediaId(Number(e.target.value));
   }
-
-  const currentMedia = selectedMediaId !== -1 ? getMedia(selectedMediaId) : undefined;
 
   return (
     <div className="space-y-5">
@@ -83,11 +82,9 @@ export default function MediaLibrary() {
         </Button>
       </div>
 
-      {selectedMediaId !== -1 ? (
-        currentMedia?.file ? (
-          <div className="flex flex-col items-center">
-            <MediaEditForm media={currentMedia} />
-          </div>
+      {selectedMedia ? (
+        selectedMedia?.file ? (
+          <MediaEditForm media={selectedMedia} />
         ) : (
           <LoadingPage />
         )

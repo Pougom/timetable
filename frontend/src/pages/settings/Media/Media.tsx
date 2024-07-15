@@ -1,6 +1,6 @@
 import Divider from "@mui/material/Divider";
 
-import MediaFullScreenIntervalForm from "./MediaFullScreenIntervalForm";
+import SettingsKeyForm from "../../../components/form/SettingsKeyForm";
 import MediaLibrary from "./MediaLibrary";
 
 export default function Media() {
@@ -10,7 +10,25 @@ export default function Media() {
       <div className="space-y-10">
         <Divider />
 
-        <MediaFullScreenIntervalForm />
+        <div className="space-y-5">
+          <h2>Globale Standardwerte</h2>
+          <SettingsKeyForm
+            settingsKey="fullscreen_interval"
+            label="Vollbild Intervall"
+            validator={(value) => {
+              const number = parseInt(value);
+              return !isNaN(number) && number >= 0;
+            }}
+          />
+          <SettingsKeyForm
+            settingsKey="global_media_duration"
+            label="Globale Medien Anzeigedauer"
+            validator={(value) => {
+              const number = parseInt(value);
+              return !isNaN(number) && number >= 0;
+            }}
+          />
+        </div>
 
         <Divider />
 

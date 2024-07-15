@@ -6,6 +6,7 @@ export default interface Media {
   file_data?: string;
   file?: File;
   display_option: string;
-  duration?: number;
+  duration: number;
+  use_global_duration: boolean;
   created_at: string;
 }

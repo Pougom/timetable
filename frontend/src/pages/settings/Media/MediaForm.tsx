@@ -11,22 +11,24 @@ import {
   TextField,
 } from "@mui/material";
 import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from "react";
+import UploadFile from "../../../components/input/UploadFile";
 import MediaPreview from "../../../components/media/MediaPreview";
 import displayOptions from "../../../config/displayOptions";
 import DisplayOption from "../../../types/DisplayOption";
 import Media from "../../../types/Media";
 
-export interface MediaFormFormData {
+export interface MediaFormData {
   file?: File;
-  mediaName: string;
+  name: string;
   displayOption: string;
   duration: number;
+  useGlobalDuration: boolean;
 }
 
 export interface MediaFormProps {
   media?: Media;
   buttonProps: ButtonProps;
-  onSubmit?: (formData: MediaFormFormData) => Promise<void>;
+  onSubmit?: (formData: MediaFormData) => Promise<void | MediaFormData>;
   /**
    * The value of the progress indicator for the determinate and buffer variants.
    * Value between 0 and 100.
@@ -35,17 +37,30 @@ export interface MediaFormProps {
 }
 
 export default function MediaForm({ media, buttonProps, onSubmit, progress }: MediaFormProps) {
-  const [uploadFormData, setUploadFormData] = useState<MediaFormFormData>({
+  const [uploadFormData, setUploadFormData] = useState<MediaFormData>({
     file: media?.file,
-    mediaName: media?.name || "",
+    name: media?.name || "",
     displayOption: media?.display_option || "fullscreen",
+    useGlobalDuration: media?.use_global_duration || false,
     duration: media?.duration || 10,
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
-  const [useDuration, setUseDefaultDuration] = useState(true);
   const [loading, setLoading] = useState(false);
 
+  function handleFileChange(e: BaseSyntheticEvent) {
+    if (e.target?.files?.length > 0) {
+      setUploadFormData((prevState) => ({
+        ...prevState,
+        file: e.target.files[0],
+      }));
+    }
+  }
+
   function handleDurationChange(e: BaseSyntheticEvent) {
+    const duration = Number(e.target.value);
+    if (isNaN(duration) || duration < 0) {
+      return;
+    }
     setUploadFormData((prevState) => ({
       ...prevState,
       duration: Number(e.target.value),
@@ -79,9 +94,13 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+
     if (onSubmit) {
       setLoading(true);
-      await onSubmit(uploadFormData);
+      const res = await onSubmit(uploadFormData);
+      if (res) {
+        setUploadFormData(res);
+      }
       setLoading(false);
     }
   }
@@ -89,19 +108,25 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
   return (
     <div className="flex w-full flex-col space-y-10">
       <form onSubmit={handleSubmit} className="flex flex-col justify-center space-y-5">
+        {media === undefined && <UploadFile onChange={handleFileChange}>Upload Media</UploadFile>}
         <TextField
           id="standard-basic"
           variant="standard"
           label="Media Name"
-          name="mediaName"
-          value={uploadFormData.mediaName}
-          fullWidth
+          name="name"
+          value={uploadFormData.name}
           onChange={handleInputChange}
+          fullWidth
         />
         <Grid container columnSpacing={3}>
           <Grid item xs={6}>
             <div className="flex space-x-2">
-              <Checkbox checked={useDuration} onChange={() => setUseDefaultDuration(!useDuration)} />
+              <Checkbox
+                checked={!uploadFormData.useGlobalDuration}
+                onChange={() =>
+                  setUploadFormData({ ...uploadFormData, useGlobalDuration: !uploadFormData.useGlobalDuration })
+                }
+              />
               <TextField
                 id="standard-basic"
                 variant="standard"
@@ -111,7 +136,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
                 value={uploadFormData.duration}
                 fullWidth
                 onChange={handleDurationChange}
-                disabled={!useDuration}
+                disabled={uploadFormData.useGlobalDuration}
               />
             </div>
           </Grid>

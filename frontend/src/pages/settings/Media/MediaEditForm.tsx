@@ -2,22 +2,20 @@ import { ButtonProps } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { useMedia } from "../../../context/MediaProvider";
 import Media from "../../../types/Media";
-import MediaForm, { MediaFormFormData } from "./MediaForm";
+import MediaForm, { MediaFormData } from "./MediaForm";
 
 export default function MediaEditForm({ media }: { media: Media }) {
-  const buttonProps = { children: <>Anpassen</> } as ButtonProps;
   const { refreshMediaList } = useMedia();
 
-  async function handleSubmit(formData: MediaFormFormData) {
-    const { mediaName, displayOption, duration } = formData;
-
+  async function handleSubmit(e: MediaFormData) {
     try {
       await axios.patch(
         `/api/media/${media.id}`,
         {
-          name: mediaName,
-          display_option: displayOption,
-          duration: duration,
+          name: e.name,
+          display_option: e.displayOption,
+          duration: e.duration,
+          use_global_duration: e.useGlobalDuration,
         },
         {
           headers: {
@@ -36,6 +34,8 @@ export default function MediaEditForm({ media }: { media: Media }) {
       }
     }
   }
+
+  const buttonProps = { children: <>Anpassen</> } as ButtonProps;
 
   return <MediaForm media={media} buttonProps={buttonProps} onSubmit={handleSubmit} />;
 }
