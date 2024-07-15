@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import getSetting from "../../../context/SettingsProvider";
 import displayOptions from "../../config/displayOptions";
 import { useMedia } from "../../context/MediaProvider";
+import { useSettings } from "../../context/SettingsProvider";
 import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 
@@ -11,6 +11,8 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
   const [initializing, setInitializing] = useState(true);
 
   const selectedMediaIdRef = useRef<number>(selectedMediaId);
+
+  const { getSetting } = useSettings();
 
   const { mediaList, getMedia, loadMediaFile } = useMedia();
 
@@ -49,13 +51,13 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
     console.debug(`${displayOption} - Starting interval for media selection`);
 
     const interval = setInterval(() => {
-      if (mediaList[selectedMediaId] && mediaList[selectedMediaId].duration) {
+      if (selectedMediaId >= 0 && mediaList.length && getMedia(selectedMediaId)?.duration) {
         selectNext();
       }
-    }, mediaList[selectedMediaId]?.duration ? mediaList[selectedMediaId].duration * 1000 :  Number(getSetting('global_media_duration')?.value)) // Default to 1 second if undefined
+    }, (getMedia(selectedMediaId) && getMedia(selectedMediaId)?.duration) ? Number(getMedia(selectedMediaId)?.duration) * 1000 :  Number(getSetting('global_media_duration')?.value)) // Default to 1 second if undefined
 
     return () => clearInterval(interval);
-  }, [mediaList, displayOption, selectedMediaId, selectNext]);
+  }, [mediaList, displayOption]);
 
   useEffect(() => {
     if (initializing && mediaList.length > 0) {
