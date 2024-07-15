@@ -14,6 +14,7 @@ import { BaseSyntheticEvent, ChangeEvent, FormEvent, useEffect, useState } from 
 import UploadFile from "../../../components/input/UploadFile";
 import MediaPreview from "../../../components/media/MediaPreview";
 import displayOptions from "../../../config/displayOptions";
+import getSetting from "../../../context/SettingsProvider";
 import DisplayOption from "../../../types/DisplayOption";
 import Media from "../../../types/Media";
 
@@ -54,6 +55,14 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
         file: e.target.files[0],
       }));
     }
+  }
+
+  function changeUploadFormData() {
+    setUploadFormData((prevUploadFormData) => {
+      const newUseGlobalDuration = !prevUploadFormData.useGlobalDuration;
+      const newDuration = newUseGlobalDuration ? Number(getSetting('global_media_duration')?.value) : prevUploadFormData.duration;
+      return { ...prevUploadFormData, useGlobalDuration: newUseGlobalDuration, duration: newDuration };
+    });
   }
 
   function handleDurationChange(e: BaseSyntheticEvent) {
@@ -124,7 +133,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
               <Checkbox
                 checked={!uploadFormData.useGlobalDuration}
                 onChange={() =>
-                  setUploadFormData({ ...uploadFormData, useGlobalDuration: !uploadFormData.useGlobalDuration })
+                  changeUploadFormData()
                 }
               />
               <TextField
