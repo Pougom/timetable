@@ -4,14 +4,6 @@ import { app_db, splan_db } from "./services/db.js";
 
 export async function syncAppointments(): Promise<void> {
   console.log("Syncing appointments...");
-  // Clear the Tables
-  await app_db.query(`
-  DO $$
-  BEGIN
-      EXECUTE 'truncate table appointments cascade';
-      EXECUTE 'truncate table courses cascade';
-  END $$;
-  `);
 
   // Hole die Daten aus der SPLAN-DB
   const res = await splan_db.query(`
@@ -91,8 +83,10 @@ GROUP BY a.id, ph.id, r.id, b.id, pu.id
 ORDER BY a.start_date, start_time;
   `);
 
+  const splanAppointments = res.rows;
+
   // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
-  for (const row of res.rows) {
+  for (const row of splanAppointments) {
     let { start_time, end_time, repeats, exceptions } = row;
 
     // repeat_unit beachten
@@ -100,32 +94,63 @@ ORDER BY a.start_date, start_time;
     start_time = new Date(row.start_date.getTime() + start_time.getTime());
     end_time = new Date(row.end_date.getTime() + end_time.getTime());
 
-    const insertCourseResult = await app_db.query(
+    const existingCourseResult = await app_db.query(
       `
+SELECT id FROM courses WHERE appointment_id = $1 AND physical_happening_id = $2;
+      `,
+      [row.appointment_id, row.physical_happening_id],
+    );
+
+    let courseId;
+    if (existingCourseResult.rowCount && existingCourseResult.rowCount > 0) {
+      courseId = existingCourseResult.rows[0].id;
+      await app_db.query(
+        `
+UPDATE courses SET short_name = $1, name = $2, lecturer = $3, teaching_semester = $4, room = $5, location_id = $6, extended_info = $7, appointment_version = $8, physical_happening_version = $9
+WHERE id = $10;
+        `,
+        [
+          row.short_name,
+          row.name,
+          row.lecture,
+          row.teaching_semester,
+          row.room,
+          row.default_location_id,
+          row.extended_info,
+          row.appointment_version,
+          row.physical_happening_version,
+          courseId,
+        ],
+      );
+      await app_db.query(`DELETE FROM appointments WHERE course_id = $1;`, [courseId]);
+    } else {
+      const insertCourseResult = await app_db.query(
+        `
 INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, location_id, extended_info,
                      appointment_id, appointment_version, physical_happening_id, physical_happening_version)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 RETURNING id;
-    `,
-      [
-        row.short_name,
-        row.name,
-        row.lecture,
-        row.teaching_semester,
-        row.room,
-        row.default_location_id,
-        row.extended_info,
-        row.appointment_id,
-        row.appointment_version,
-        row.physical_happening_id,
-        row.physical_happening_version,
-      ],
-    );
+        `,
+        [
+          row.short_name,
+          row.name,
+          row.lecture,
+          row.teaching_semester,
+          row.room,
+          row.default_location_id,
+          row.extended_info,
+          row.appointment_id,
+          row.appointment_version,
+          row.physical_happening_id,
+          row.physical_happening_version,
+        ],
+      );
 
-    if (insertCourseResult.rowCount === 0) {
-      throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+      if (insertCourseResult.rowCount === 0) {
+        throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+      }
+      courseId = insertCourseResult.rows[0].id;
     }
-    const courseId = insertCourseResult.rows[0].id;
 
     const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
 
@@ -135,15 +160,28 @@ RETURNING id;
           `
 INSERT INTO appointments (start_time, end_time, course_id)
   VALUES ($1, $2, $3);
-            `,
+          `,
           [start_time, end_time, courseId],
         );
       }
-      // Erhöhe das Startdatum um 'repeat_interval' Tage
       start_time.setDate(start_time.getDate() + repeat_interval);
       end_time.setDate(end_time.getDate() + repeat_interval);
     }
   }
+
+  // Entferne veraltete Kurse und Termine
+  const currentAppointmentsIds = splanAppointments.map((row) => row.appointment_id);
+  const currentPhysicalHappeningIds = splanAppointments.map((row) => row.physical_happening_id);
+
+  await app_db.query(`
+DELETE FROM appointments
+WHERE course_id IN (SELECT id FROM courses WHERE appointment_id NOT IN (${currentAppointmentsIds.join(",")}) AND physical_happening_id NOT IN (${currentPhysicalHappeningIds.join(",")}));
+`);
+
+  await app_db.query(`
+DELETE FROM courses WHERE appointment_id NOT IN (${currentAppointmentsIds.join(",")}) AND physical_happening_id NOT IN (${currentPhysicalHappeningIds.join(",")});
+`);
+
   console.log("Appointments synced.");
 }
 
