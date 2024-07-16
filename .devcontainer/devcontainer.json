@@ -17,7 +17,7 @@
         "bradlc.vscode-tailwindcss",
         "antfu.vite",
         "esbenp.prettier-vscode",
-        "million.million-lint"
+        "million.million-lint@0.1.11"
       ],
       "settings": {
         // General settings
