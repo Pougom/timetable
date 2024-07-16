@@ -6,6 +6,7 @@ import { Button, Link as MuiLink, TextField } from "@mui/material";
 
 import PasswordInput from "../components/input/PasswordInput";
 import { useAuth } from "../context/AuthProvider";
+import { useMessage } from "../context/MessageProvider";
 
 // Define the type for the login response
 interface LoginResponse {
@@ -16,10 +17,10 @@ export default function Login() {
   // Define the types for the state variables
   const [idString, setIdString] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [error, setError] = useState<string>("");
 
   const navigate = useNavigate();
   const { isAuthenticated, refreshAuthStatus } = useAuth();
+  const { showMessage } = useMessage();
 
   useEffect(() => {
     if (isAuthenticated) navigate("/settings");
@@ -37,14 +38,15 @@ export default function Login() {
       if (response.status === 200) {
         await refreshAuthStatus();
         navigate("/settings");
+        showMessage(response.data.message, "success");
       } else {
-        setError("Login failed: " + response.data.message);
+        showMessage("Login failed: " + response.data.message, "error");
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError("Login failed: " + err.response?.data.message);
+        showMessage("Login failed: " + err.response?.data.message, "error");
       } else {
-        setError("Login failed.");
+        showMessage("Login failed.", "error");
         console.error(err);
       }
     }
@@ -85,8 +87,6 @@ export default function Login() {
               </MuiLink>
             </div>
           </form>
-
-          {error && <div className="mt-2 text-sm text-red-500">{error}</div>}
         </div>
       </div>
     </div>

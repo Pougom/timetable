@@ -2,23 +2,25 @@ import { ButtonProps } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { useState } from "react";
 import { useMedia } from "../../../context/MediaProvider";
+import { useMessage } from "../../../context/MessageProvider";
 import MediaForm, { MediaFormData } from "./MediaForm";
 
 export default function UploadMediaForm() {
   const [uploadProgress, setUploadProgress] = useState(-1);
 
   const { refreshMediaList } = useMedia();
+  const { showMessage } = useMessage();
 
   async function handleSubmit(e: MediaFormData): Promise<void | MediaFormData> {
     setUploadProgress(0);
 
     if (!e.file) {
-      alert("Please select a file");
+      showMessage("Please select a file", "warning");
       return;
     }
 
     if (!e.name) {
-      alert("Please enter a media name");
+      showMessage("Please enter a media name", "warning");
       return;
     }
 
@@ -43,7 +45,7 @@ export default function UploadMediaForm() {
         },
       });
       setUploadProgress(100);
-      alert("File uploaded successfully!");
+      showMessage("Media uploaded successfully!", "success");
 
       await refreshMediaList();
       return {
@@ -57,7 +59,7 @@ export default function UploadMediaForm() {
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError;
         const data = axiosError.response?.data as { message?: string };
-        alert(data?.message || "Error uploading file");
+        showMessage(data?.message || "Error uploading file", "error");
       }
     } finally {
       setUploadProgress(-1);

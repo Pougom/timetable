@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Button, Link as MuiLink, TextField } from "@mui/material";
+import { useMessage } from "../context/MessageProvider";
 
 export default function ResetPassword() {
   const [email, setEmail] = useState<string>("");
-  const [message, setMessage] = useState<string>("");
-  const [isErrorMessage, setIsErrorMessage] = useState<boolean>(false);
+
+  const { showMessage } = useMessage();
 
   async function handleResetPassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,16 +17,14 @@ export default function ResetPassword() {
       const res = await axios.post("/api/reset-password", { email });
 
       if (res.status === 200) {
-        setMessage("Password reset email sent.");
-        setIsErrorMessage(false);
+        showMessage("Password reset email sent.", "success");
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setMessage(err.response?.data.message);
+        showMessage("Error resetting password: " + err.response?.data.message, "error");
       } else {
-        setMessage("Error resetting password.");
+        showMessage("Error resetting password.", "error");
       }
-      setIsErrorMessage(true);
     }
   }
 
@@ -58,8 +57,6 @@ export default function ResetPassword() {
               Back to Login
             </MuiLink>
           </form>
-
-          {message && <div className={`mt-2 text-sm ${isErrorMessage && "text-red-500"}`}>{message}</div>}
         </div>
       </div>
     </div>

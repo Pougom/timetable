@@ -1,14 +1,16 @@
-import { Alert, Box, Button, Grid, TextField } from "@mui/material";
+import { Box, Button, Grid, TextField } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { useMessage } from "../../context/MessageProvider";
 import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
 
 export default function UpdateOwnData() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+
+  const { showMessage } = useMessage();
 
   const { user } = useAuth();
   useEffect(() => {
@@ -27,9 +29,9 @@ export default function UpdateOwnData() {
         username: username !== user?.username ? username : undefined,
         password: password || undefined,
       });
-      setMessage(response.data.message);
+      showMessage(response.data.message, "success");
     } catch (error) {
-      setMessage("Error updating data");
+      showMessage("Error updating data.", "error");
     }
   };
 
@@ -80,7 +82,6 @@ export default function UpdateOwnData() {
       <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 2 }}>
         Update
       </Button>
-      {message && <Alert severity={message === "Error updating data" ? "error" : "success"}>{message}</Alert>}
     </Box>
   );
 }

@@ -1,5 +1,4 @@
 import {
-  Alert,
   Box,
   Button,
   Card,
@@ -12,6 +11,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useMessage } from "../../context/MessageProvider";
 import User from "../../types/User";
 import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
 import DeleteUserButton from "./DeleteUserButton";
@@ -21,9 +21,9 @@ export default function EditUserForm({ user }: { user: User }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
-  const [message, setMessage] = useState("");
-  const [isError, setIsError] = useState(false);
   const [editMode, setEditMode] = useState(false);
+
+  const { showMessage } = useMessage();
 
   useEffect(() => {
     setEmail(user.email);
@@ -49,33 +49,15 @@ export default function EditUserForm({ user }: { user: User }) {
 
       const response = await axios.patch(`/api/user/${user?.id}`, data);
 
-      setIsError(false);
-      setMessage(response.data.message);
+      showMessage(response.data.message, "success");
     } catch (error) {
-      setIsError(true);
       if (axios.isAxiosError(error)) {
-        setMessage("Error updating data: " + (error.response?.data.message || error.message));
+        showMessage("Error updating data: " + (error.response?.data.message || error.message), "error");
       } else {
-        setMessage("Error updating data.");
+        showMessage("Error updating data.", "error");
       }
     }
   };
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (message !== "") {
-      interval = setInterval(() => {
-        setMessage("");
-        console.debug("Message cleared");
-      }, 5000);
-    }
-
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [message]);
 
   return (
     <Card>
@@ -149,7 +131,6 @@ export default function EditUserForm({ user }: { user: User }) {
             <DeleteUserButton disabled={!editMode} userId={user.id} />
           </CardActions>
         </Box>
-        {message && <Alert severity={isError ? "error" : "success"}>{message}</Alert>}
       </CardContent>
     </Card>
   );

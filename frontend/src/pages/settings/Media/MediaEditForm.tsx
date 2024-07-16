@@ -1,11 +1,13 @@
 import { ButtonProps } from "@mui/material";
 import axios, { AxiosError } from "axios";
 import { useMedia } from "../../../context/MediaProvider";
+import { useMessage } from "../../../context/MessageProvider";
 import Media from "../../../types/Media";
 import MediaForm, { MediaFormData } from "./MediaForm";
 
 export default function MediaEditForm({ media, resetSelectedMedia }: { media: Media; resetSelectedMedia: () => void }) {
   const { refreshMediaList } = useMedia();
+  const { showMessage } = useMessage();
 
   async function handleSubmit(e: MediaFormData): Promise<void | MediaFormData> {
     try {
@@ -23,7 +25,8 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
           },
         },
       );
-      alert("Media updated successfully!");
+      showMessage("Media updated successfully!", "success");
+
       refreshMediaList();
       resetSelectedMedia();
       return {
@@ -37,7 +40,7 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError;
         const data = axiosError.response?.data as { message?: string };
-        alert(data?.message || "Error updating media");
+        showMessage(data?.message || "Error updating media", "error");
       }
     }
   }

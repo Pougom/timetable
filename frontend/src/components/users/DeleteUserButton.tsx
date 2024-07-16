@@ -1,14 +1,18 @@
 import { Button } from "@mui/material";
 import axios from "axios";
+import { useMessage } from "../../context/MessageProvider";
 
 export default function DeleteUserButton({ userId, disabled }: { userId: number; disabled?: boolean }) {
+  const { showMessage } = useMessage();
+
   const handleDelete = async () => {
     try {
       const response = await axios.delete(`/api/user/${userId}`);
-      alert(response.data.message);
+
+      showMessage(response.data.message, "success");
       window.location.reload();
     } catch (err) {
-      alert("Fehler beim Löschen.");
+      showMessage("Fehler beim Löschen.", "error");
     }
   };
 
