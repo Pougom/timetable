@@ -130,6 +130,7 @@ secret_detection:
 
 ## Unit Tests
 "Unit Test - Backend":
+  <<: *non-release
   stage: test
   image: $CI_NODE_IMAGE
   needs: ["Install Dependencies"]
@@ -227,6 +228,7 @@ secret_detection:
     SSH_PRIVATE_KEY: $STAG_SSH_PRIVATE_KEY
 
 "Deploy Dev Image To Staging":
+  <<: *non-release
   extends: .deploy-staging-template
   needs: ["Build & Push Dev Image"]
   variables:
