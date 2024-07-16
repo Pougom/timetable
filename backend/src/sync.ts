@@ -1,17 +1,13 @@
-import { Request, Response } from "express";
-
 import { app_db, splan_db } from "./services/db.js";
+import Location from "./types/Location.js";
 
 export async function syncAppointments(): Promise<void> {
   console.log("Syncing appointments...");
-  // Clear the Tables
-  await app_db.query(`
-  DO $$
-  BEGIN
-      EXECUTE 'truncate table appointments cascade';
-      EXECUTE 'truncate table courses cascade';
-  END $$;
-  `);
+  let count = 0,
+    updated = 0,
+    created = 0,
+    deleted = 0;
+  const start_time = Date.now();
 
   // Hole die Daten aus der SPLAN-DB
   const res = await splan_db.query(`
@@ -91,100 +87,203 @@ GROUP BY a.id, ph.id, r.id, b.id, pu.id
 ORDER BY a.start_date, start_time;
   `);
 
+  const splanAppointments = res.rows;
+  count = splanAppointments.length;
+
   // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
-  for (const row of res.rows) {
-    let { start_time, end_time, repeats, exceptions } = row;
+  for (const row of splanAppointments) {
+    try {
+      const existingCourseResult = await app_db.query(
+        `
+SELECT id, appointment_version, physical_happening_version FROM courses WHERE appointment_id = $1 AND physical_happening_id = $2;
+      `,
+        [row.appointment_id, row.physical_happening_id],
+      );
 
-    // repeat_unit beachten
-    const repeat_interval = row.repeat_unit === 2 ? 14 : 7;
-    start_time = new Date(row.start_date.getTime() + start_time.getTime());
-    end_time = new Date(row.end_date.getTime() + end_time.getTime());
+      let courseId;
 
-    const insertCourseResult = await app_db.query(
-      `
+      if (
+        existingCourseResult.rowCount &&
+        existingCourseResult.rowCount > 0 &&
+        existingCourseResult.rows[0].appointment_version !== row.appointment_version &&
+        existingCourseResult.rows[0].physical_happening_version !== row.physical_happening_version
+      ) {
+        updated++;
+
+        courseId = existingCourseResult.rows[0].id;
+        await app_db.query(
+          `
+UPDATE courses SET short_name = $1, name = $2, lecturer = $3, teaching_semester = $4, room = $5, location_id = $6, extended_info = $7, appointment_version = $8, physical_happening_version = $9
+WHERE id = $10;
+        `,
+          [
+            row.short_name,
+            row.name,
+            row.lecture,
+            row.teaching_semester,
+            row.room,
+            row.default_location_id,
+            row.extended_info,
+            row.appointment_version,
+            row.physical_happening_version,
+            courseId,
+          ],
+        );
+        await app_db.query(`DELETE FROM appointments WHERE course_id = $1;`, [courseId]);
+      } else if (existingCourseResult.rowCount === 0) {
+        created++;
+
+        const insertCourseResult = await app_db.query(
+          `
 INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, location_id, extended_info,
                      appointment_id, appointment_version, physical_happening_id, physical_happening_version)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 RETURNING id;
-    `,
-      [
-        row.short_name,
-        row.name,
-        row.lecture,
-        row.teaching_semester,
-        row.room,
-        row.default_location_id,
-        row.extended_info,
-        row.appointment_id,
-        row.appointment_version,
-        row.physical_happening_id,
-        row.physical_happening_version,
-      ],
-    );
+        `,
+          [
+            row.short_name,
+            row.name,
+            row.lecture,
+            row.teaching_semester,
+            row.room,
+            row.default_location_id,
+            row.extended_info,
+            row.appointment_id,
+            row.appointment_version,
+            row.physical_happening_id,
+            row.physical_happening_version,
+          ],
+        );
 
-    if (insertCourseResult.rowCount === 0) {
-      throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
-    }
-    const courseId = insertCourseResult.rows[0].id;
+        if (insertCourseResult.rowCount === 0) {
+          throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+        }
+        courseId = insertCourseResult.rows[0].id;
+      } else {
+        continue;
+      }
 
-    const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
+      let { start_time, end_time, repeats, exceptions } = row;
 
-    for (let i = 0; i <= repeats; i++) {
-      if (!auslassungenSet.has(i)) {
-        await app_db.query(
-          `
+      // repeat_unit beachten
+      const repeat_interval = row.repeat_unit === 2 ? 14 : 7;
+      start_time = new Date(row.start_date.getTime() + start_time.getTime());
+      end_time = new Date(row.end_date.getTime() + end_time.getTime());
+
+      const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
+
+      for (let i = 0; i <= repeats; i++) {
+        if (!auslassungenSet.has(i)) {
+          await app_db.query(
+            `
 INSERT INTO appointments (start_time, end_time, course_id)
   VALUES ($1, $2, $3);
-            `,
-          [start_time, end_time, courseId],
-        );
+          `,
+            [start_time, end_time, courseId],
+          );
+        }
+        start_time.setDate(start_time.getDate() + repeat_interval);
+        end_time.setDate(end_time.getDate() + repeat_interval);
       }
-      // Erhöhe das Startdatum um 'repeat_interval' Tage
-      start_time.setDate(start_time.getDate() + repeat_interval);
-      end_time.setDate(end_time.getDate() + repeat_interval);
+    } catch (e) {
+      if (e instanceof Error) console.error(`Error in Sync of appointment ${row.short_name}: `, e.message);
+      else console.error("Unknown error: ", e);
     }
   }
-  console.log("Appointments synced.");
-}
 
-export default async function syncAppointmentsRoute(_req: Request, res: Response) {
-  try {
-    await syncLocations();
-    await syncAppointments();
-    res.json({ message: "Daten erfolgreich geladen." });
-  } catch (err: unknown) {
-    if (err instanceof Error) {
-      console.error("Error executing query", err.message);
-    } else {
-      console.error("Error executing query", err);
-    }
-    res.status(500).json({ message: "Server error", error: err });
+  // Entferne veraltete Kurse und Termine
+  const currentAppointmentsIds = splanAppointments.map((row) => row.appointment_id);
+  const currentPhysicalHappeningIds = splanAppointments.map((row) => row.physical_happening_id);
+
+  let deletedAppointmentsResult;
+  if (currentAppointmentsIds.length === 0) {
+    deletedAppointmentsResult = await app_db.query(`DELETE FROM appointments;`);
+  } else {
+    deletedAppointmentsResult = await app_db.query(`
+DELETE FROM appointments
+WHERE course_id IN (SELECT id FROM courses WHERE appointment_id NOT IN (${currentAppointmentsIds.join(",")}) AND physical_happening_id NOT IN (${currentPhysicalHappeningIds.join(",")}))
+RETURNING course_id;
+`);
   }
+  const deletedCourseIds = new Set(deletedAppointmentsResult.rows.map((row) => row.course_id));
+
+  if (deletedCourseIds.size > 0) {
+    const deletedCoursesResult = await app_db.query(`
+DELETE FROM courses WHERE id IN (${Array.from(deletedCourseIds).join(",")})
+RETURNING id;
+`);
+    deleted += deletedCoursesResult.rowCount || 0;
+  }
+
+  console.log(
+    `${count} Appointments synced in ${Date.now() - start_time}ms. New: ${created}, Updated: ${updated}, Deleted: ${deleted}`,
+  );
 }
 
 export async function syncLocations(): Promise<void> {
   console.log("Syncing locations...");
+  let count = 0,
+    updated = 0,
+    created = 0,
+    deleted = 0;
+  const start_time = Date.now();
 
-  // Clear the Tables
-  await app_db.query(`
-  DO $$
-  BEGIN
-      EXECUTE 'truncate table locations cascade';
-  END $$;
-  `);
+  // Hole die aktuellen Daten aus der SPLAN-DB
+  const res = await splan_db.query(
+    "SELECT id, version, name, parent_location_id, archived FROM splan.location ORDER BY id;",
+  );
+  const splanLocations = res.rows;
+  count = splanLocations.length;
 
-  // Hole die Daten aus der SPLAN-DB
-  const res = await splan_db.query("SELECT id,version, name, parent_location_id, archived FROM splan.location;");
+  // Hole die aktuellen Daten aus der app_db
+  const currentLocationsResult = await app_db.query(
+    "SELECT id, version, name, parent_location_id, archived FROM locations;",
+  );
+  const currentLocations = currentLocationsResult.rows as Location[];
 
-  // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
-  for (const row of res.rows) {
-    await app_db.query(
-      `
-    INSERT INTO locations (id, version, name, parent_location_id, archived)
-    VALUES ($1, $2, $3, $4, $5);
-    `,
-      [row.id, row.version, row.name, row.parent_location_id, row.archived],
-    );
+  const currentLocationsMap = new Map(currentLocations.map((loc) => [loc.id, loc]));
+
+  // Iteriere über die SPLAN-DB Daten und aktualisiere oder füge neue Locations ein
+  for (const loc of splanLocations) {
+    const locId = Number(loc.id);
+    const existingLocation = currentLocationsMap.get(locId);
+    if (existingLocation) {
+      if (existingLocation.version !== loc.version || existingLocation.archived !== loc.archived) {
+        updated++;
+        // Aktualisiere die Location
+        await app_db.query(
+          `
+          UPDATE locations
+          SET version = COALESCE($1, version),
+              name = COALESCE($2, name),
+              parent_location_id = COALESCE($3, parent_location_id),
+              archived = COALESCE($4, archived)
+          WHERE id = $5;
+          `,
+          [loc.version, loc.name, loc.parent_location_id, loc.archived, loc.id],
+        );
+      }
+      currentLocationsMap.delete(locId);
+    } else {
+      created++;
+      // Füge die neue Location ein
+      await app_db.query(
+        `
+        INSERT INTO locations (id, version, name, parent_location_id, archived)
+        VALUES ($1, $2, $3, $4, $5);
+        `,
+        [loc.id, loc.version, loc.name, loc.parent_location_id, loc.archived],
+      );
+    }
   }
-  console.log("Locations synced.");
+
+  deleted = currentLocationsMap.size;
+  // Lösche die verbleibenden Locations, die nicht mehr in der SPLAN-DB sind
+  for (const loc of currentLocationsMap.values()) {
+    await app_db.query("DELETE FROM locations WHERE id = $1;", [loc.id]);
+  }
+
+  console.log(
+    `${count} Locations synced in ${Date.now() - start_time}ms. New: ${created}, Updated: ${updated}, Deleted: ${deleted}`,
+  );
 }

@@ -41,7 +41,7 @@ export default async function init() {
     await initDefaults();
 
     await syncLocations();
-    await syncAppointments();
+    syncAppointments();
   } catch (err: unknown) {
     if (err instanceof Error) {
       console.error("Fehler beim initialisieren der Datenbanken: ", err.message);
