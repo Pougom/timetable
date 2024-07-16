@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import LoadingPage from "../../pages/LoadingPage";
 import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
+import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   paddingLeft: "10px",
