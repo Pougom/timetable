@@ -1,14 +1,15 @@
-import { Alert, Box, Button, Grid, TextField } from "@mui/material";
+import { Box, Button, Grid, TextField } from "@mui/material";
 import axios from "axios";
 import { useState } from "react";
-import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
+import { useMessage } from "../../../context/MessageProvider";
+import { checkEmail, checkPassword, checkUsername } from "../../../utils/validation";
 
 export default function CreateUserForm() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [isError, setIsError] = useState(false);
+
+  const { showMessage } = useMessage();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -20,19 +21,17 @@ export default function CreateUserForm() {
         password,
       });
 
-      setIsError(false);
-      setMessage(response.data.message);
+      showMessage(response.data.message, "success");
       setUsername("");
       setPassword("");
       setEmail("");
       window.location.reload();
     } catch (error: unknown) {
-      setIsError(true);
       if (axios.isAxiosError(error)) {
         console.error(error.response?.data.message || error.message);
-        setMessage("Error creating user: " + error.response?.data.message || error.message);
+        showMessage("Error creating user: " + error.response?.data.message || error.message, "error");
       } else {
-        setMessage("Unknown Error at creating user.");
+        showMessage("Unknown Error at creating user.", "error");
         console.error("Unknown Error at creating user:", error);
       }
     }
@@ -90,7 +89,6 @@ export default function CreateUserForm() {
       <Button type="submit" fullWidth variant="contained" color="primary" sx={{ mt: 3, mb: 2 }}>
         Create
       </Button>
-      {message && <Alert severity={isError ? "error" : "success"}>{message}</Alert>}
     </Box>
   );
 }

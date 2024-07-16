@@ -3,10 +3,12 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthProvider";
+import { useMessage } from "../../context/MessageProvider";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
   const { refreshAuthStatus } = useAuth();
+  const { showMessage } = useMessage();
 
   async function handleLogout() {
     try {
@@ -18,7 +20,7 @@ export default function LogoutButton() {
       }
     } catch (error) {
       console.error("Logout error:", error);
-      alert("Logout error!");
+      showMessage("Logout error!", "error");
     }
     sessionStorage.clear();
     localStorage.clear();

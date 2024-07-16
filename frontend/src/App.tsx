@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AuthProvider from "./context/AuthProvider";
 import DarkModeProvider from "./context/DarkModeProvider";
 import MediaProvider from "./context/MediaProvider";
+import MessageProvider from "./context/MessageProvider";
 import ProtectedRoute from "./context/ProtectedRoute";
 import SettingsProvider from "./context/SettingsProvider";
 import ErrorPage from "./pages/ErrorPage";
@@ -15,7 +16,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Allgemein from "./pages/settings/Allgemein/Allgemein";
 import Media from "./pages/settings/Media/Media";
 import Layout from "./pages/settings/SettingsLayout";
-import Users from "./pages/settings/Users";
+import Users from "./pages/settings/Users/Users";
 
 const router = createBrowserRouter([
   {
@@ -78,7 +79,9 @@ export default function App() {
       <AuthProvider>
         <SettingsProvider>
           <MediaProvider>
-            <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+            <MessageProvider>
+              <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+            </MessageProvider>
           </MediaProvider>
         </SettingsProvider>
       </AuthProvider>

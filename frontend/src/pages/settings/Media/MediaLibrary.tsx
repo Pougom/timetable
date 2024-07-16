@@ -2,6 +2,7 @@ import { Box, Button, FormControl, InputLabel, NativeSelect } from "@mui/materia
 import axios, { AxiosError } from "axios";
 import { ChangeEvent, useEffect, useState } from "react";
 import { useMedia } from "../../../context/MediaProvider";
+import { useMessage } from "../../../context/MessageProvider";
 import Media from "../../../types/Media";
 import LoadingPage from "../../LoadingPage";
 import MediaEditForm from "./MediaEditForm";
@@ -12,6 +13,7 @@ export default function MediaLibrary() {
   const [selectedMedia, setSelectedMedia] = useState<Media | undefined>(undefined);
 
   const { mediaList, getMedia, refreshMediaList, loadMediaFile } = useMedia();
+  const { showMessage } = useMessage();
 
   useEffect(() => {
     if (selectedMediaId !== -1 && selectedMediaId !== selectedMedia?.id) {
@@ -34,13 +36,13 @@ export default function MediaLibrary() {
       await axios.delete(`/api/media/${media.id}`);
       await refreshMediaList();
       setSelectedMediaId(-1);
-      alert(`Media ${media.name} deleted successfully`);
+      showMessage(`Media ${media.name} deleted successfully`, "success");
     } catch (error) {
       console.error("Error deleting media:", error);
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError;
         const data = axiosError.response?.data as { message?: string };
-        alert(data?.message || "Error deleting media");
+        showMessage(data?.message || "Error deleting media", "error");
       }
     }
   }
