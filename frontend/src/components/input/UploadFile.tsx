@@ -51,7 +51,11 @@ export default function UploadFile({
         {/* Verwendung des neuen onChange-Handlers */}
         <VisuallyHiddenInput type="file" onChange={handleFileChange} />
       </Button>
-      <div className="block">{fileName && <span>Ausgewählte Datei: {fileName}</span>}</div>
+      {fileName && (
+        <div className="m-0 block p-0">
+          <span>Ausgewählte Datei: {fileName}</span>
+        </div>
+      )}
     </>
   );
 }
