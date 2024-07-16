@@ -14,13 +14,16 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
     color: theme.palette.common.white,
-    fontSize: 16, // Schriftgröße für Header-Zellen anpassen (z.B. 16px)
-    fontWeight: "bold", // Fettdruck hinzufügen
-    padding: 17, // Zusätzlicher Innenabstand für Header-Zellen
+    fontSize: 20, // Größere Schriftgröße für Header
+    lineHeight: "24px", // Line-Height für Header-Zellen
+    textAlign: "left", // Horizontale Ausrichtung
+    padding: "8px 12px", // Padding anpassen, um die größere Schriftgröße auszugleichen
   },
   [`&.${tableCellClasses.body}`]: {
-    fontSize: 16, // Schriftgröße für Körper-Zellen anpassen (z.B. 14px)
-    padding: 8, // Zusätzlicher Innenabstand für Körper-Zellen
+    fontSize: 16, // Kleinere Schriftgröße für Body
+    lineHeight: "20px", // Line-Height für Body-Zellen
+    textAlign: "left", // Horizontale Ausrichtung
+    padding: "8px 10px", // Konsistentes Padding für Body-Zellen
   },
 }));
 
@@ -31,7 +34,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:last-child td, &:last-child th": {
     border: 0,
   },
-  height: 60, // Anpassung der Zeilenhöhe hier (z.B. 60 Pixel)
+  height: 30, // Anpassung der Zeilenhöhe hier
 }));
 
 // Polling interval in milliseconds for newer data
