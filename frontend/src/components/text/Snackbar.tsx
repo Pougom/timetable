@@ -22,7 +22,13 @@ export function SlideSnackbar({
   ...props
 }: SlideSnackbarProps) {
   return (
-    <Snackbar TransitionComponent={SlideTransition} autoHideDuration={autoHideDuration} onClose={onClose} {...props}>
+    <Snackbar
+      TransitionComponent={SlideTransition}
+      autoHideDuration={autoHideDuration}
+      onClose={onClose}
+      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      {...props}
+    >
       <Alert severity={severity} onClose={onClose} variant="filled" sx={{ width: "100%" }}>
         {message}
       </Alert>

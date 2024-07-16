@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AuthProvider from "./context/AuthProvider";
 import DarkModeProvider from "./context/DarkModeProvider";
 import MediaProvider from "./context/MediaProvider";
+import MessageProvider from "./context/MessageProvider";
 import ProtectedRoute from "./context/ProtectedRoute";
 import SettingsProvider from "./context/SettingsProvider";
 import ErrorPage from "./pages/ErrorPage";
@@ -78,7 +79,9 @@ export default function App() {
       <AuthProvider>
         <SettingsProvider>
           <MediaProvider>
-            <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+            <MessageProvider>
+              <RouterProvider router={router} fallbackElement={<LoadingPage />} />
+            </MessageProvider>
           </MediaProvider>
         </SettingsProvider>
       </AuthProvider>
