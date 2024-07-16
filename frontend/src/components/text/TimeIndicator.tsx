@@ -1,5 +1,3 @@
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 
 export default function TimeIndicator() {
@@ -16,14 +14,8 @@ export default function TimeIndicator() {
   }, []);
 
   return (
-    <Box display="flex" justifyContent="center" alignItems="center">
-      <Typography
-        sx={{
-          fontSize: "2rem", // Schriftgröße anpassen
-        }}
-      >
-        {currentTime.toLocaleTimeString()} - {currentTime.toLocaleDateString()}
-      </Typography>
-    </Box>
+    <>
+      {currentTime.toLocaleTimeString()} - {currentTime.toLocaleDateString()}
+    </>
   );
 }
