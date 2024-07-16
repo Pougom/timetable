@@ -49,7 +49,7 @@ export default function UploadMediaForm() {
       return {
         name: "",
         displayOption: "fullscreen",
-        duration: 10,
+        duration: '10',
         useGlobalDuration: false,
       };
     } catch (error) {

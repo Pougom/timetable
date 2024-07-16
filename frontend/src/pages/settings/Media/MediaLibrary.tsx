@@ -19,6 +19,11 @@ export default function MediaLibrary() {
     }
   }, [selectedMediaId, selectedMedia]);
 
+  function resetSelectedMedia() {
+    setSelectedMediaId(-1);
+    setSelectedMedia(undefined);
+  }
+
   async function handleDelete() {
     if (selectedMediaId === -1) return;
 
@@ -84,7 +89,7 @@ export default function MediaLibrary() {
 
       {selectedMedia ? (
         selectedMedia?.file ? (
-          <MediaEditForm media={selectedMedia} />
+          <MediaEditForm media={selectedMedia} resetSelectedMedia={resetSelectedMedia} />
         ) : (
           <LoadingPage />
         )
