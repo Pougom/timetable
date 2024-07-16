@@ -1,14 +1,12 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
-
 import { Paper, Table, TableBody, TableContainer, TableHead, TableRow } from "@mui/material";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import { styled } from "@mui/material/styles";
-
+import axios from "axios";
+import { useEffect, useState } from "react";
+import LoadingPage from "../../pages/LoadingPage";
 import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
-
-import LoadingPage from "../../pages/LoadingPage";
+import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
