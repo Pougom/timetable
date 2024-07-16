@@ -200,7 +200,13 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
               />
               {media?.file?.type.startsWith("video") ? (
                 <FormControlLabel
-                  control={<Checkbox checked={uploadFormData.useVideoLength} onChange={handleVideoLengthCheckbox} />}
+                  control={
+                    <Checkbox
+                      disabled={uploadFormData.useGlobalDuration}
+                      checked={uploadFormData.useVideoLength}
+                      onChange={handleVideoLengthCheckbox}
+                    />
+                  }
                   label="Use Video Length"
                 />
               ) : (
