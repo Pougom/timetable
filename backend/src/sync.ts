@@ -92,97 +92,102 @@ ORDER BY a.start_date, start_time;
 
   // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
   for (const row of splanAppointments) {
-    const existingCourseResult = await app_db.query(
-      `
+    try {
+      const existingCourseResult = await app_db.query(
+        `
 SELECT id, appointment_version, physical_happening_version FROM courses WHERE appointment_id = $1 AND physical_happening_id = $2;
       `,
-      [row.appointment_id, row.physical_happening_id],
-    );
+        [row.appointment_id, row.physical_happening_id],
+      );
 
-    let courseId;
+      let courseId;
 
-    if (
-      existingCourseResult.rowCount &&
-      existingCourseResult.rowCount > 0 &&
-      existingCourseResult.rows[0].appointment_version !== row.appointment_version &&
-      existingCourseResult.rows[0].physical_happening_version !== row.physical_happening_version
-    ) {
-      updated++;
+      if (
+        existingCourseResult.rowCount &&
+        existingCourseResult.rowCount > 0 &&
+        existingCourseResult.rows[0].appointment_version !== row.appointment_version &&
+        existingCourseResult.rows[0].physical_happening_version !== row.physical_happening_version
+      ) {
+        updated++;
 
-      courseId = existingCourseResult.rows[0].id;
-      await app_db.query(
-        `
+        courseId = existingCourseResult.rows[0].id;
+        await app_db.query(
+          `
 UPDATE courses SET short_name = $1, name = $2, lecturer = $3, teaching_semester = $4, room = $5, location_id = $6, extended_info = $7, appointment_version = $8, physical_happening_version = $9
 WHERE id = $10;
         `,
-        [
-          row.short_name,
-          row.name,
-          row.lecture,
-          row.teaching_semester,
-          row.room,
-          row.default_location_id,
-          row.extended_info,
-          row.appointment_version,
-          row.physical_happening_version,
-          courseId,
-        ],
-      );
-      await app_db.query(`DELETE FROM appointments WHERE course_id = $1;`, [courseId]);
-    } else if (existingCourseResult.rowCount === 0) {
-      created++;
+          [
+            row.short_name,
+            row.name,
+            row.lecture,
+            row.teaching_semester,
+            row.room,
+            row.default_location_id,
+            row.extended_info,
+            row.appointment_version,
+            row.physical_happening_version,
+            courseId,
+          ],
+        );
+        await app_db.query(`DELETE FROM appointments WHERE course_id = $1;`, [courseId]);
+      } else if (existingCourseResult.rowCount === 0) {
+        created++;
 
-      const insertCourseResult = await app_db.query(
-        `
+        const insertCourseResult = await app_db.query(
+          `
 INSERT INTO courses (short_name, name, lecturer, teaching_semester, room, location_id, extended_info,
                      appointment_id, appointment_version, physical_happening_id, physical_happening_version)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 RETURNING id;
         `,
-        [
-          row.short_name,
-          row.name,
-          row.lecture,
-          row.teaching_semester,
-          row.room,
-          row.default_location_id,
-          row.extended_info,
-          row.appointment_id,
-          row.appointment_version,
-          row.physical_happening_id,
-          row.physical_happening_version,
-        ],
-      );
+          [
+            row.short_name,
+            row.name,
+            row.lecture,
+            row.teaching_semester,
+            row.room,
+            row.default_location_id,
+            row.extended_info,
+            row.appointment_id,
+            row.appointment_version,
+            row.physical_happening_id,
+            row.physical_happening_version,
+          ],
+        );
 
-      if (insertCourseResult.rowCount === 0) {
-        throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+        if (insertCourseResult.rowCount === 0) {
+          throw new Error(`Error inserting course ${row.short_name} - ${row.name} into courses table.`);
+        }
+        courseId = insertCourseResult.rows[0].id;
+      } else {
+        continue;
       }
-      courseId = insertCourseResult.rows[0].id;
-    } else {
-      continue;
-    }
 
-    let { start_time, end_time, repeats, exceptions } = row;
+      let { start_time, end_time, repeats, exceptions } = row;
 
-    // repeat_unit beachten
-    const repeat_interval = row.repeat_unit === 2 ? 14 : 7;
-    start_time = new Date(row.start_date.getTime() + start_time.getTime());
-    end_time = new Date(row.end_date.getTime() + end_time.getTime());
+      // repeat_unit beachten
+      const repeat_interval = row.repeat_unit === 2 ? 14 : 7;
+      start_time = new Date(row.start_date.getTime() + start_time.getTime());
+      end_time = new Date(row.end_date.getTime() + end_time.getTime());
 
-    const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
+      const auslassungenSet = exceptions ? new Set(exceptions.split(";").map(Number)) : new Set();
 
-    for (let i = 0; i <= repeats; i++) {
-      if (!auslassungenSet.has(i)) {
-        await app_db.query(
-          `
+      for (let i = 0; i <= repeats; i++) {
+        if (!auslassungenSet.has(i)) {
+          await app_db.query(
+            `
 INSERT INTO appointments (start_time, end_time, course_id)
   VALUES ($1, $2, $3);
           `,
-          [start_time, end_time, courseId],
-        );
+            [start_time, end_time, courseId],
+          );
+        }
+        start_time.setDate(start_time.getDate() + repeat_interval);
+        end_time.setDate(end_time.getDate() + repeat_interval);
       }
-      start_time.setDate(start_time.getDate() + repeat_interval);
-      end_time.setDate(end_time.getDate() + repeat_interval);
+    } catch (e) {
+      if (e instanceof Error) console.error(`Error in Sync of appointment ${row.short_name}: `, e.message);
+      else console.error("Unknown error: ", e);
     }
   }
 
