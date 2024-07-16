@@ -48,16 +48,20 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
   }, [selectedMediaId]);
 
   useEffect(() => {
-    console.debug(`${displayOption} - Starting interval for media selection`);
-
+    const selectedMedia = getMedia(selectedMediaId);
+    const duration = selectedMedia?.duration ? Number(selectedMedia?.duration) * 1000 : Number(getSetting('global_media_duration')?.value);
+  
+    console.debug(`${displayOption} - Starting interval for media selection with duration: ${duration}ms`);
+  
     const interval = setInterval(() => {
-      if (selectedMediaId >= 0 && mediaList.length && getMedia(selectedMediaId)?.duration) {
+      if (selectedMediaId >= 0 && mediaList.length && selectedMedia?.duration) {
         selectNext();
       }
-    }, (getMedia(selectedMediaId) && getMedia(selectedMediaId)?.duration) ? Number(getMedia(selectedMediaId)?.duration) * 1000 :  Number(getSetting('global_media_duration')?.value)) // Default to 1 second if undefined
-
+    }, duration);
+  
     return () => clearInterval(interval);
-  }, [mediaList, displayOption]);
+  }, [selectedMediaId, mediaList, displayOption, getMedia(selectedMediaId)?.duration]);
+  
 
   useEffect(() => {
     if (initializing && mediaList.length > 0) {

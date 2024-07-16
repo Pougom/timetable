@@ -80,14 +80,12 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
   function changeUploadFormData() {
     setUploadFormData((prevUploadFormData) => {
       let newDuration: string = prevUploadFormData.duration;
-      if (media?.file?.type.startsWith('video') && prevUploadFormData.useGlobalDuration) {
-        console.log('vidoooo');
+      if (media?.file?.type.startsWith('video') && !prevUploadFormData.useGlobalDuration) {
         // Verwende das Promise mit then() und catch()
         getVideoDuration(media.file).then((duration: number) => {
-          console.log('nach Promise');
           setUploadFormData(currentData => ({
             ...currentData,
-            duration: duration.toString(),
+            duration: Math.floor(duration).toString(),
             useGlobalDuration: !currentData.useGlobalDuration
           }));
         }).catch(error => {
