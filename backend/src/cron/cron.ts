@@ -3,6 +3,7 @@ import cron from "node-cron";
 import { queryNewStatus } from "../routes/status.js";
 import { app_db, checkDBConnection, splan_db } from "../services/db.js";
 import { checkMailConnection } from "../services/mailer.js";
+import { syncAppointments, syncLocations } from "../sync.js";
 
 const router = express.Router();
 
@@ -14,6 +15,19 @@ async function runHealthTestJob() {
     queryNewStatus("mail", checkMailConnection());
   } catch (err) {
     console.error("Fehler beim Ausführen des HealthTest-Jobs:", err);
+  }
+}
+
+async function runSyncSplan() {
+  try {
+    await syncLocations();
+    await syncAppointments();
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error("Fehler beim Synchronisieren der Daten:", err.message);
+    } else {
+      console.error("Fehler beim Synchronisieren der Daten:", err);
+    }
   }
 }
 
@@ -31,6 +45,10 @@ async function runHealthTestJob() {
 */
 cron.schedule("*/10 * * * *", () => {
   runHealthTestJob();
+});
+
+cron.schedule("0 * * * *", () => {
+  runSyncSplan();
 });
 
 console.log("Cron-Job ist eingerichtet");

@@ -3,8 +3,8 @@ CREATE TABLE IF NOT EXISTS locations
     id                 SERIAL PRIMARY KEY,
     version            integer      NOT NULL,
     name               varchar(255) NOT NULL,
-    parent_location_id integer REFERENCES locations (id),
-    archived           BOOLEAN      NOT NULL DEFAULT TRUE
+    parent_location_id integer REFERENCES locations (id) ON DELETE CASCADE,
+    archived           BOOLEAN      NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS courses
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS courses
     lecturer                   VARCHAR(255)[],
     teaching_semester          VARCHAR(25)[] NOT NULL,
     room                       VARCHAR(32),
-    location_id                INTEGER REFERENCES locations (id),
+    location_id                INTEGER REFERENCES locations (id) ON DELETE CASCADE,
     extended_info              VARCHAR(100),
     appointment_id             BIGINT        NOT NULL,
     appointment_version        INTEGER       NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS appointments
     id         SERIAL PRIMARY KEY,
     start_time TIMESTAMP without time zone NOT NULL,
     end_time   TIMESTAMP without time zone NOT NULL,
-    course_id  integer                     NOT NULL REFERENCES courses (id)
+    course_id  integer                     NOT NULL REFERENCES courses (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS users
