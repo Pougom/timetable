@@ -48,22 +48,25 @@ CREATE TABLE IF NOT EXISTS sessions
     PRIMARY KEY (sid)
 );
 
+-- CREATE OR UPDATE TABLE media
 CREATE TABLE IF NOT EXISTS media
 (
-    id             SERIAL PRIMARY KEY,
-    name           VARCHAR(100) NOT NULL UNIQUE,
-    file_name      TEXT         NOT NULL,
-    file_type      TEXT         NOT NULL,
-    file_data      BYTEA        NOT NULL,
-    display_option VARCHAR(10)  NOT NULL,
-    created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id                  SERIAL PRIMARY KEY,
+    name                VARCHAR(100) NOT NULL UNIQUE,
+    file_name           TEXT         NOT NULL,
+    file_type           TEXT         NOT NULL,
+    file_data           BYTEA        NOT NULL,
+    use_global_duration BOOLEAN      NOT NULL DEFAULT FALSE,
+    duration            INTEGER      NOT NULL,
+    display_option      VARCHAR(10)  NOT NULL,
+    created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 DO
 $$
     BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'setting_types') THEN
-            CREATE TYPE setting_types AS ENUM ('string', 'integer', 'boolean', 'timestamp');
+            CREATE TYPE setting_types AS ENUM ('text', 'number');
         END IF;
     END
 $$;
@@ -72,7 +75,7 @@ CREATE TABLE IF NOT EXISTS settings
 (
     key         varchar(64) PRIMARY KEY,
     value       varchar(255)  NOT NULL,
-    type        setting_types NOT NULL DEFAULT 'string',
+    type        setting_types NOT NULL DEFAULT 'text',
     description varchar(255)
 );
 

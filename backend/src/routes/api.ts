@@ -5,7 +5,7 @@ import authRoutes from "./auth.js";
 import courseRoutes from "./course.js";
 import locationRoutes from "./location.js";
 import mediaRoutes from "./media.js";
-import settingRoutes from "./setting.js";
+import settingsRoutes from "./settings.js";
 import statusRoutes from "./status.js";
 import usersRoutes from "./users.js";
 
@@ -19,7 +19,7 @@ router.use("/user", usersRoutes);
 router.use("/course", courseRoutes);
 router.use("/media", mediaRoutes);
 router.use("/status", statusRoutes);
-router.use("/setting", settingRoutes);
+router.use("/settings", settingsRoutes);
 router.use("/location", locationRoutes);
 
 /**

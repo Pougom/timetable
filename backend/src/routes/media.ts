@@ -13,12 +13,14 @@ interface MulterRequest extends Request {
   body: {
     displayOption: string;
     mediaName: string;
+    duration: number;
+    useGlobalDuration: boolean;
   };
 }
 
 router.post("/", authMiddleware, upload.single("file"), async (req: MulterRequest, res: Response) => {
   try {
-    const { displayOption, mediaName } = req.body;
+    const { displayOption, mediaName, duration, useGlobalDuration } = req.body;
     const file = req.file;
     if (!file) {
       return res.status(400).json({ message: "No file uploaded" });
@@ -27,7 +29,7 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
     const fileName = file.originalname;
     const fileType = file.mimetype;
 
-    if (!displayOption || !fileBuffer || !fileName || !fileType) {
+    if (!displayOption || !mediaName || !fileBuffer || !fileName || !fileType || !useGlobalDuration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
     if (checkName(mediaName)) {
@@ -36,11 +38,11 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 
     await app_db.query(
       `
-        INSERT INTO media (name, file_name, file_type, file_data, display_option) 
-        VALUES ($1, $2, $3, $4, $5)`,
-      [mediaName, fileName, fileType, fileBuffer, displayOption],
+        INSERT INTO media (name, file_name, file_type, file_data, duration, use_global_duration, display_option) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [mediaName, fileName, fileType, fileBuffer, duration, useGlobalDuration, displayOption],
     );
-    res.status(200).send("File uploaded successfully");
+    res.status(200).json({ message: "File uploaded successfully" });
   } catch (err: any) {
     if (err.code === "23505") {
       return res.status(403).json({ message: "Media Name already exists" });
@@ -54,7 +56,11 @@ router.post("/", authMiddleware, upload.single("file"), async (req: MulterReques
 router.get("/", async (_req: Request, res: Response) => {
   try {
     const result = await app_db.query(
-      "SELECT id, name, file_name, file_type, display_option, created_at FROM media ORDER BY id ASC",
+      `
+SELECT id, name,file_name, file_type, use_global_duration, duration, display_option, created_at
+FROM media m
+ORDER BY m.id ASC;
+      `,
     );
     res.json(result.rows);
   } catch (err) {
@@ -74,8 +80,15 @@ router.get("/:id", async (req: Request, res: Response) => {
   }
 
   try {
-    const query = "SELECT * FROM media WHERE id = $1";
-    const result = await app_db.query(query, [mediaId]);
+    const result = await app_db.query(
+      `
+SELECT *
+FROM media m
+WHERE m.id = $1
+ORDER BY m.id ASC;
+    `,
+      [mediaId],
+    );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ message: "Media not found" });
@@ -97,7 +110,6 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     return res.status(401).json({ message: "Please provide an ID." });
   }
   const mediaId = parseInt(req.params.id, 10);
-
   if (isNaN(mediaId)) {
     return res.status(400).json({ message: "Invalid media ID" });
   }
@@ -113,6 +125,56 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error deleting media:", error);
     res.status(500).json({ message: "Error deleting media" });
+  }
+});
+
+router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
+  if (!req.params.id) {
+    return res.status(401).json({ message: "Please provide an ID." });
+  }
+  const mediaId = parseInt(req.params.id, 10);
+  if (isNaN(mediaId)) {
+    return res.status(400).json({ message: "Invalid media ID" });
+  }
+
+  const { display_option, name, duration, use_global_duration } = req.body;
+
+  if ((display_option && use_global_duration && name) === undefined) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+  if (name && checkName(name)) {
+    return res.status(400).json({ message: `Invalid media name: ${checkName(name)}` });
+  }
+
+  const client = await app_db.connect();
+  try {
+    await client.query("BEGIN");
+
+    const updates = [];
+    if (display_option !== undefined)
+      updates.push(client.query("UPDATE media SET display_option = $1 WHERE id = $2", [display_option, mediaId]));
+    if (name !== undefined) updates.push(client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]));
+    if (duration !== undefined)
+      updates.push(client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]));
+    if (use_global_duration !== undefined)
+      updates.push(
+        client.query("UPDATE media SET use_global_duration = $1 WHERE id = $2", [use_global_duration, mediaId]),
+      );
+
+    await Promise.all(updates);
+    await client.query("COMMIT");
+    res.status(200).json({ message: "File edit successfully" });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    if (err instanceof Error) {
+      console.error(`Error updating media (${err.name}):`, err.message);
+      res.status(500).json({ message: err.message });
+    } else {
+      console.error("Unknown Error:", err);
+      res.status(500).json({ message: "Unknown error." });
+    }
+  } finally {
+    client.release();
   }
 });
 

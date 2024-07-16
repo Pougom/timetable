@@ -77,8 +77,8 @@ export default function Timetable() {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <div className="w-full text-center">
-          <MediaLoader displayOption="fullscreen" />
           <h1 className="p-5">keine weiteren Termine</h1>
+          <MediaLoader displayOption="fullscreen" />
         </div>
       </div>
     );
