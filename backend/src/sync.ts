@@ -3,6 +3,11 @@ import Location from "./types/Location.js";
 
 export async function syncAppointments(): Promise<void> {
   console.log("Syncing appointments...");
+  let count = 0,
+    updated = 0,
+    created = 0,
+    deleted = 0;
+  const start_time = Date.now();
 
   // Hole die Daten aus der SPLAN-DB
   const res = await splan_db.query(`
@@ -83,10 +88,7 @@ ORDER BY a.start_date, start_time;
   `);
 
   const splanAppointments = res.rows;
-
-  let updated = 0,
-    created = 0,
-    deleted = 0;
+  count = splanAppointments.length;
 
   // Iteriere über die Ergebnisse und schreibe sie in die SWT-DB
   for (const row of splanAppointments) {
@@ -208,19 +210,25 @@ RETURNING id;
     deleted += deletedCoursesResult.rowCount || 0;
   }
 
-  console.log(`Appointments synced. New courses: ${created}, Updated courses: ${updated}, Deleted courses: ${deleted}`);
+  console.log(
+    `${count} Appointments synced in ${Date.now() - start_time}ms. New: ${created}, Updated: ${updated}, Deleted: ${deleted}`,
+  );
 }
 
 export async function syncLocations(): Promise<void> {
   console.log("Syncing locations...");
-
-  let updated = 0,
+  let count = 0,
+    updated = 0,
     created = 0,
     deleted = 0;
+  const start_time = Date.now();
 
   // Hole die aktuellen Daten aus der SPLAN-DB
-  const res = await splan_db.query("SELECT id, version, name, parent_location_id, archived FROM splan.location;");
+  const res = await splan_db.query(
+    "SELECT id, version, name, parent_location_id, archived FROM splan.location ORDER BY id;",
+  );
   const splanLocations = res.rows;
+  count = splanLocations.length;
 
   // Hole die aktuellen Daten aus der app_db
   const currentLocationsResult = await app_db.query(
@@ -270,5 +278,7 @@ export async function syncLocations(): Promise<void> {
     await app_db.query("DELETE FROM locations WHERE id = $1;", [loc.id]);
   }
 
-  console.log(`Locations synced. New: ${created}, Updated: ${updated}, Deleted: ${deleted}`);
+  console.log(
+    `${count} Locations synced in ${Date.now() - start_time}ms. New: ${created}, Updated: ${updated}, Deleted: ${deleted}`,
+  );
 }

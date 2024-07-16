@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS locations
     version            integer      NOT NULL,
     name               varchar(255) NOT NULL,
     parent_location_id integer REFERENCES locations (id) ON DELETE CASCADE,
-    archived           BOOLEAN      NOT NULL DEFAULT TRUE
+    archived           BOOLEAN      NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS courses
