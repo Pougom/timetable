@@ -3,24 +3,24 @@ CREATE TABLE IF NOT EXISTS locations
     id                 SERIAL PRIMARY KEY,
     version            integer      NOT NULL,
     name               varchar(255) NOT NULL,
-    parent_location_id integer REFERENCES locations (id),
+    parent_location_id integer REFERENCES locations (id) ON DELETE CASCADE,
     archived           BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE IF NOT EXISTS courses
 (
     id                         SERIAL PRIMARY KEY,
-    short_name                 VARCHAR(25)    NOT NULL,
-    name                       VARCHAR(100) NOT NULL,
+    short_name                 VARCHAR(25)   NOT NULL,
+    name                       VARCHAR(100)  NOT NULL,
     lecturer                   VARCHAR(255)[],
-    teaching_semester          VARCHAR(25)[]  NOT NULL,
+    teaching_semester          VARCHAR(25)[] NOT NULL,
     room                       VARCHAR(32),
-    location_id                INTEGER        REFERENCES locations (id),
+    location_id                INTEGER REFERENCES locations (id) ON DELETE CASCADE,
     extended_info              VARCHAR(100),
-    appointment_id             BIGINT       NOT NULL,
-    appointment_version        INTEGER      NOT NULL,
-    physical_happening_id      BIGINT       NOT NULL,
-    physical_happening_version INTEGER      NOT NULL
+    appointment_id             BIGINT        NOT NULL,
+    appointment_version        INTEGER       NOT NULL,
+    physical_happening_id      BIGINT        NOT NULL,
+    physical_happening_version INTEGER       NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS appointments
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS appointments
     id         SERIAL PRIMARY KEY,
     start_time TIMESTAMP without time zone NOT NULL,
     end_time   TIMESTAMP without time zone NOT NULL,
-    course_id  integer                     NOT NULL REFERENCES courses (id)
+    course_id  integer                     NOT NULL REFERENCES courses (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS users
@@ -76,19 +76,21 @@ CREATE TABLE IF NOT EXISTS settings
     description varchar(255)
 );
 
-CREATE TABLE IF NOT EXISTS service_status (
-    id SERIAL PRIMARY KEY,
-    type VARCHAR(50) NOT NULL,
-    latency INTEGER NOT NULL,
-    is_running BOOLEAN NOT NULL,
-    error TEXT,
+CREATE TABLE IF NOT EXISTS service_status
+(
+    id           SERIAL PRIMARY KEY,
+    type         VARCHAR(50) NOT NULL,
+    latency      INTEGER     NOT NULL,
+    is_running   BOOLEAN     NOT NULL,
+    error        TEXT,
     last_checked TIMESTAMPTZ NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_service_status_type ON service_status(type);
-CREATE INDEX IF NOT EXISTS idx_service_status_last_checked ON service_status(last_checked);
+CREATE INDEX IF NOT EXISTS idx_service_status_type ON service_status (type);
+CREATE INDEX IF NOT EXISTS idx_service_status_last_checked ON service_status (last_checked);
 
 --- Delete old entries from service_status table
-CREATE OR REPLACE FUNCTION delete_old_entries() RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION delete_old_entries() RETURNS TRIGGER AS
+$$
 BEGIN
     DELETE FROM service_status WHERE last_checked < NOW() - INTERVAL '1 week';
     RETURN NULL;
@@ -96,8 +98,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE TRIGGER delete_old_entries_trigger
-AFTER INSERT ON service_status
-FOR EACH STATEMENT
+    AFTER INSERT
+    ON service_status
+    FOR EACH STATEMENT
 EXECUTE FUNCTION delete_old_entries();
-
-
