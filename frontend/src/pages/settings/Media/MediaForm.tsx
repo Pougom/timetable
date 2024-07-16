@@ -24,7 +24,7 @@ export interface MediaFormData {
   name: string;
   displayOption: string;
   duration: string;
-  useGlobalDuration: boolean;
+  useCustomDuration: boolean;
   useVideoLength: boolean;
 }
 
@@ -46,7 +46,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
     file: media?.file,
     name: media?.name || "",
     displayOption: media?.display_option || "fullscreen",
-    useGlobalDuration: media?.use_global_duration || false,
+    useCustomDuration: !media?.use_global_duration || false,
     useVideoLength: false,
     duration: media?.duration.toString() || getSetting("global_media_duration")?.value || "10",
   });
@@ -81,9 +81,11 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
   }
 
   function handleVideoLengthCheckbox() {
-    if (media?.file?.type.startsWith("video") && !uploadFormData.useVideoLength) {
-      // Verwende das Promise mit then() und catch()
-      getVideoDuration(media.file)
+    if (
+      (media?.file?.type.startsWith("video") || uploadFormData.file?.type.startsWith("video")) &&
+      !uploadFormData.useVideoLength
+    ) {
+      getVideoDuration(media?.file ? media.file : uploadFormData.file || new File([], "empty"))
         .then((duration: number) => {
           setUploadFormData((currentData) => ({
             ...currentData,
@@ -95,7 +97,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
           console.error("Error getting video duration:", error);
         });
     } else {
-      if (!uploadFormData.useGlobalDuration) {
+      if (uploadFormData.useCustomDuration) {
         setUploadFormData((currentData) => ({
           ...currentData,
           useVideoLength: !uploadFormData.useVideoLength,
@@ -110,17 +112,18 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
     }
   }
 
-  function handleGlobalDurationCheckbox() {
-    if (!uploadFormData.useGlobalDuration && !uploadFormData.useVideoLength) {
+  function handleCustomDurationCheckbox() {
+    if (uploadFormData.useCustomDuration) {
       setUploadFormData((currentData) => ({
         ...currentData,
         duration: getSetting("global_media_duration")?.value || "10",
-        useGlobalDuration: !uploadFormData.useGlobalDuration,
+        useCustomDuration: !uploadFormData.useCustomDuration,
+        useVideoLength: false,
       }));
     } else {
       setUploadFormData((currentData) => ({
         ...currentData,
-        useGlobalDuration: !uploadFormData.useGlobalDuration,
+        useCustomDuration: !uploadFormData.useCustomDuration,
       }));
     }
   }
@@ -194,7 +197,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
             <div className="flex space-x-2">
               <FormControlLabel
                 control={
-                  <Checkbox checked={!uploadFormData.useGlobalDuration} onChange={handleGlobalDurationCheckbox} />
+                  <Checkbox checked={uploadFormData.useCustomDuration} onChange={handleCustomDurationCheckbox} />
                 }
                 label="Custom Duration"
               />
@@ -202,7 +205,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
                 <FormControlLabel
                   control={
                     <Checkbox
-                      disabled={uploadFormData.useGlobalDuration}
+                      disabled={!uploadFormData.useCustomDuration}
                       checked={uploadFormData.useVideoLength}
                       onChange={handleVideoLengthCheckbox}
                     />
@@ -221,7 +224,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
                 value={uploadFormData.duration}
                 fullWidth
                 onChange={handleDurationChange}
-                disabled={uploadFormData.useGlobalDuration}
+                disabled={!uploadFormData.useCustomDuration}
               />
             </div>
           </Grid>
