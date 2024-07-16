@@ -11,9 +11,9 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useMessage } from "../../context/MessageProvider";
-import User from "../../types/User";
-import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
+import { useMessage } from "../../../context/MessageProvider";
+import User from "../../../types/User";
+import { checkEmail, checkPassword, checkUsername } from "../../../utils/validation";
 import DeleteUserButton from "./DeleteUserButton";
 
 export default function EditUserForm({ user }: { user: User }) {

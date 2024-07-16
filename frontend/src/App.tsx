@@ -16,7 +16,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Allgemein from "./pages/settings/Allgemein/Allgemein";
 import Media from "./pages/settings/Media/Media";
 import Layout from "./pages/settings/SettingsLayout";
-import Users from "./pages/settings/Users";
+import Users from "./pages/settings/Users/Users";
 
 const router = createBrowserRouter([
   {

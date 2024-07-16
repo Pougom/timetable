@@ -1,9 +1,9 @@
 import { Box, Button, Grid, TextField } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useAuth } from "../../context/AuthProvider";
-import { useMessage } from "../../context/MessageProvider";
-import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
+import { useAuth } from "../../../context/AuthProvider";
+import { useMessage } from "../../../context/MessageProvider";
+import { checkEmail, checkPassword, checkUsername } from "../../../utils/validation";
 
 export default function UpdateOwnData() {
   const [email, setEmail] = useState("");

@@ -1,11 +1,11 @@
 import { Divider, Grid } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import CreateUserForm from "../../components/users/CreateUserForm";
-import EditOwnUserForm from "../../components/users/EditOwnUserForm";
-import EditUserForm from "../../components/users/EditUserForm";
-import { useAuth } from "../../context/AuthProvider";
-import User from "../../types/User";
+import { useAuth } from "../../../context/AuthProvider";
+import User from "../../../types/User";
+import CreateUserForm from "./CreateUserForm";
+import EditOwnUserForm from "./EditOwnUserForm";
+import EditUserForm from "./EditUserForm";
 
 export default function Users() {
   const [users, setUsers] = useState<User[]>([]);

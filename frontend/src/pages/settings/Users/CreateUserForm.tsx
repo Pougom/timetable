@@ -1,8 +1,8 @@
 import { Box, Button, Grid, TextField } from "@mui/material";
 import axios from "axios";
 import { useState } from "react";
-import { useMessage } from "../../context/MessageProvider";
-import { checkEmail, checkPassword, checkUsername } from "../../utils/validation";
+import { useMessage } from "../../../context/MessageProvider";
+import { checkEmail, checkPassword, checkUsername } from "../../../utils/validation";
 
 export default function CreateUserForm() {
   const [email, setEmail] = useState("");
