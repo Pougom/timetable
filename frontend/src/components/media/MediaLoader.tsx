@@ -6,7 +6,6 @@ import Media from "../../types/Media";
 import MediaPreview from "./MediaPreview";
 
 export default function MediaLoader({ displayOption }: { displayOption: string }) {
-
   const [selectedMediaId, setSelectedMediaId] = useState<number>(-1);
   const [initializing, setInitializing] = useState(true);
 
@@ -49,19 +48,21 @@ export default function MediaLoader({ displayOption }: { displayOption: string }
 
   useEffect(() => {
     const selectedMedia = getMedia(selectedMediaId);
-    const duration = selectedMedia?.duration ? Number(selectedMedia?.duration) * 1000 : Number(getSetting('global_media_duration')?.value);
-  
+    const duration =
+      selectedMedia?.use_global_duration === true
+        ? Number(getSetting("global_media_duration")?.value) * 1000
+        : Number(selectedMedia?.duration) * 1000;
+
     console.debug(`${displayOption} - Starting interval for media selection with duration: ${duration}ms`);
-  
+
     const interval = setInterval(() => {
       if (selectedMediaId >= 0 && mediaList.length && selectedMedia?.duration) {
         selectNext();
       }
     }, duration);
-  
+
     return () => clearInterval(interval);
   }, [selectedMediaId, mediaList, displayOption, getMedia(selectedMediaId)?.duration]);
-  
 
   useEffect(() => {
     if (initializing && mediaList.length > 0) {
