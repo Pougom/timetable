@@ -198,7 +198,7 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
                 }
                 label="Custom Duration"
               />
-              {media?.file?.type.startsWith("video") ? (
+              {media?.file?.type.startsWith("video") || uploadFormData.file?.type?.startsWith("video") ? (
                 <FormControlLabel
                   control={
                     <Checkbox
