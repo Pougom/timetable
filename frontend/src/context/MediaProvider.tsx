@@ -50,16 +50,13 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
 
     try {
       const newMediaList = await fetchMediaList();
-      let changed = false;
       const oldMediaMap = new Map(mediaList.map((media) => [media.id, media]));
       const updatedMediaList: Media[] = [];
 
       for (const newMedia of newMediaList) {
         const oldMedia = oldMediaMap.get(newMedia.id);
-        if (!oldMedia) {
-          changed = true;
-        } else {
-          if (!newMedia.file && oldMedia.file) {
+        if (oldMedia !== undefined) {
+          if (oldMedia.file) {
             newMedia.file = oldMedia.file;
           }
           oldMediaMap.delete(newMedia.id);
@@ -67,9 +64,7 @@ export default function MediaProvider({ children }: { children: ReactNode }) {
         updatedMediaList.push(newMedia);
       }
 
-      if (changed || oldMediaMap.size > 0) {
-        dispatch({ type: "SET", payload: updatedMediaList });
-      }
+      dispatch({ type: "SET", payload: updatedMediaList });
     } catch (error) {
       console.error("Error fetching media list:", error);
     }

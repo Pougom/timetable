@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import multer from "multer";
 import { authMiddleware } from "../auth.js";
 import { app_db } from "../services/db.js";
+import Media from "../types/Media.js";
 import { checkName } from "../utils/validation.js";
 
 const router = express.Router();
@@ -94,7 +95,7 @@ ORDER BY m.id ASC;
       return res.status(404).json({ message: "Media not found" });
     }
 
-    const media = result.rows[0];
+    const media = result.rows[0] as Media;
     res.setHeader("content-type", media.file_type);
     res.setHeader("content-disposition", `attachment; filename=${media.file_name}`);
     res.setHeader("file-name", media.file_name);
@@ -150,13 +151,20 @@ router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
   try {
     await client.query("BEGIN");
 
+    const result = await client.query("SELECT * FROM media WHERE id = $1", [mediaId]);
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ message: "Media not found" });
+    }
+    const media = result.rows[0] as Media;
+
     const updates = [];
-    if (display_option !== undefined)
+    if (display_option !== media.display_option)
       updates.push(client.query("UPDATE media SET display_option = $1 WHERE id = $2", [display_option, mediaId]));
-    if (name !== undefined) updates.push(client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]));
-    if (duration !== undefined)
+    if (name !== media.name) updates.push(client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]));
+    if (duration !== media.duration)
       updates.push(client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]));
-    if (use_global_duration !== undefined)
+    if (use_global_duration !== media.use_global_duration)
       updates.push(
         client.query("UPDATE media SET use_global_duration = $1 WHERE id = $2", [use_global_duration, mediaId]),
       );

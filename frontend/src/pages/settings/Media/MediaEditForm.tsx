@@ -16,8 +16,8 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
         {
           name: e.name,
           display_option: e.displayOption,
-          duration: e.duration,
-          use_global_duration: e.useGlobalDuration,
+          duration: e.duration.toString(),
+          use_global_duration: e.useGlobalDuration.toString(),
         },
         {
           headers: {
@@ -27,7 +27,7 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
       );
       showMessage("Media updated successfully!", "success");
 
-      refreshMediaList();
+      await refreshMediaList();
       resetSelectedMedia();
       return {
         name: "",
