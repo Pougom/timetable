@@ -24,7 +24,6 @@ export interface MediaFormData {
   displayOption: string;
   duration: string;
   useGlobalDuration: boolean;
-  useVideoLength: boolean;
 }
 
 export interface MediaFormProps {
@@ -46,7 +45,6 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
     name: media?.name || "",
     displayOption: media?.display_option || "fullscreen",
     useGlobalDuration: media?.use_global_duration || false,
-    useVideoLength: false,
     duration: media?.duration.toString() || getSetting("global_media_duration")?.value || "10",
   });
   const [mediaDimensions, setMediaDimensions] = useState({ width: 0, height: 0 });
@@ -79,32 +77,22 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
     });
   }
 
-  function handleVideoLengthCheckbox() {
+  function handleUseVideoLength() {
     if ((media?.file || uploadFormData.file)?.type.startsWith("video")) {
-      if (!uploadFormData.useVideoLength) {
-        getVideoDuration(media?.file ? media.file : uploadFormData.file || new File([], "empty"))
-          .then((duration: number) => {
-            setUploadFormData((currentData) => ({
-              ...currentData,
-              duration: Math.floor(duration).toString(),
-              useVideoLength: !uploadFormData.useVideoLength,
-            }));
-          })
-          .catch((error) => {
-            console.error("Error getting video duration:", error);
-          });
-      } else {
-        setUploadFormData((currentData) => ({
-          ...currentData,
-          duration: getSetting("global_media_duration")?.value || "10",
-          useVideoLength: !uploadFormData.useVideoLength,
-        }));
-      }
+      getVideoDuration(media?.file ? media.file : uploadFormData.file || new File([], "empty"))
+        .then((duration: number) => {
+          setUploadFormData((currentData) => ({
+            ...currentData,
+            duration: Math.floor(duration).toString(),
+          }));
+        })
+        .catch((error) => {
+          console.error("Error getting video duration:", error);
+        });
     } else {
       setUploadFormData((currentData) => ({
         ...currentData,
         duration: getSetting("global_media_duration")?.value || "10",
-        useVideoLength: false,
       }));
     }
   }
@@ -195,22 +183,24 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
         />
         <Grid container columnSpacing={3}>
           <Grid item xs={6}>
-            <FormControlLabel
-              control={<Checkbox checked={uploadFormData.useGlobalDuration} onChange={handleGlobalDurationCheckbox} />}
-              label="Globale Anzeigedauer"
-            />
-            {(media?.file || uploadFormData.file)?.type.startsWith("video") && (
+            <div className="md:flex">
               <FormControlLabel
                 control={
-                  <Checkbox
-                    disabled={uploadFormData.useGlobalDuration}
-                    checked={uploadFormData.useVideoLength}
-                    onChange={handleVideoLengthCheckbox}
-                  />
+                  <Checkbox checked={uploadFormData.useGlobalDuration} onChange={handleGlobalDurationCheckbox} />
                 }
-                label="Use Video Length"
+                label="Globale Anzeigedauer"
               />
-            )}
+              {(media?.file || uploadFormData.file)?.type.startsWith("video") && (
+                <Button
+                  id="useVideoLength"
+                  disabled={uploadFormData.useGlobalDuration}
+                  onClick={handleUseVideoLength}
+                  variant="outlined"
+                >
+                  Video Länge verwenden
+                </Button>
+              )}
+            </div>
           </Grid>
           <Grid item xs={6}>
             <TextField

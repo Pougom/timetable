@@ -31,7 +31,6 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
         displayOption: "fullscreen",
         duration: "10",
         useGlobalDuration: false,
-        useVideoLength: false,
       };
     } catch (error) {
       console.error("Error updating media:", error);

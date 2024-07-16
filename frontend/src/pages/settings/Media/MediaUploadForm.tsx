@@ -51,7 +51,6 @@ export default function UploadMediaForm() {
         displayOption: "fullscreen",
         duration: "10",
         useGlobalDuration: false,
-        useVideoLength: false,
       };
     } catch (error) {
       console.error("Error uploading file:", error);
