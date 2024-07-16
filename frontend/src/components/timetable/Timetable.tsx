@@ -1,23 +1,30 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
-
 import { Paper, Table, TableBody, TableContainer, TableHead, TableRow } from "@mui/material";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import { styled } from "@mui/material/styles";
-
+import axios from "axios";
+import { useEffect, useState } from "react";
+import LoadingPage from "../../pages/LoadingPage";
 import TimetableData from "../../types/TimetableData";
 import { formatTime } from "../../utils/time";
-
-import LoadingPage from "../../pages/LoadingPage";
 import MediaLoader from "../media/MediaLoader";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
+  paddingLeft: "10px",
+  paddingRight: "10px",
+  paddingTop: "6px",
+  paddingBottom: "6px",
+
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
     color: theme.palette.common.white,
+    fontWeight: "bold",
+    textAlign: "left", // Horizontale Ausrichtung
+
+    paddingTop: "16px",
+    paddingBottom: "16px",
   },
   [`&.${tableCellClasses.body}`]: {
-    fontSize: 14,
+    textAlign: "left", // Horizontale Ausrichtung
   },
 }));
 
@@ -25,7 +32,6 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
   },
-  // hide last border
   "&:last-child td, &:last-child th": {
     border: 0,
   },
@@ -91,12 +97,12 @@ export default function Timetable() {
       <Table stickyHeader sx={{ minWidth: 700 }} aria-label="customized table">
         <TableHead>
           <TableRow>
-            <StyledTableCell>Aktiv</StyledTableCell>
-            <StyledTableCell>Beginn</StyledTableCell>
+            <StyledTableCell sx={{ maxWidth: "fit-content", whiteSpace: "nowrap" }}>Aktiv</StyledTableCell>
+            <StyledTableCell sx={{ maxWidth: "max-content", whiteSpace: "nowrap" }}>Beginn</StyledTableCell>
             <StyledTableCell>Veranstaltung</StyledTableCell>
             <StyledTableCell>Dozent</StyledTableCell>
-            <StyledTableCell>Semester</StyledTableCell>
-            <StyledTableCell>Raum</StyledTableCell>
+            <StyledTableCell sx={{ maxWidth: "min-content", whiteSpace: "nowrap" }}>Sem</StyledTableCell>
+            <StyledTableCell sx={{ maxWidth: "fit-content", whiteSpace: "nowrap" }}>Raum</StyledTableCell>
             <StyledTableCell>Bemerkung</StyledTableCell>
           </TableRow>
         </TableHead>
@@ -117,6 +123,7 @@ export default function Timetable() {
                   <StyledTableRow key={index}>
                     <StyledTableCell
                       style={{ backgroundColor: isActive ? "red" : startsSoon ? "orange" : "transparent" }}
+                      sx={{ whiteSpace: "nowrap" }}
                     >
                       {isActive
                         ? "Läuft"
@@ -124,11 +131,13 @@ export default function Timetable() {
                           ? new Date(row.start_time.getTime() - now.getTime()).getMinutes() + "min"
                           : ""}
                     </StyledTableCell>
-                    <StyledTableCell> {formatTime(row.start_time)} </StyledTableCell>
+                    <StyledTableCell sx={{ whiteSpace: "nowrap" }}>{formatTime(row.start_time)}</StyledTableCell>
                     <StyledTableCell> {row.name} </StyledTableCell>
                     <StyledTableCell> {arrayToString(row.lecturer)}</StyledTableCell>
-                    <StyledTableCell> {arrayToString(row.teaching_semester)} </StyledTableCell>
-                    <StyledTableCell> {row.room} </StyledTableCell>
+                    <StyledTableCell sx={{ whiteSpace: "nowrap" }}>
+                      {arrayToString(row.teaching_semester)}
+                    </StyledTableCell>
+                    <StyledTableCell sx={{ whiteSpace: "nowrap" }}>{row.room}</StyledTableCell>
                     <StyledTableCell> {row.extended_info} </StyledTableCell>
                   </StyledTableRow>
                 );
