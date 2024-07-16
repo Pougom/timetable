@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   ButtonProps,
   Checkbox,
@@ -175,7 +174,16 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
   return (
     <div className="flex w-full flex-col space-y-10">
       <form onSubmit={handleSubmit} className="flex flex-col justify-center space-y-5">
-        {media === undefined && <UploadFile onChange={handleFileChange}>Upload Media</UploadFile>}
+        {media === undefined && (
+          <>
+            <UploadFile onChange={handleFileChange}>Upload Media</UploadFile>{" "}
+            {uploadFormData.file?.name && (
+              <p>
+                Ausgewählt: <span className="font-mono">{uploadFormData.file?.name}</span>
+              </p>
+            )}
+          </>
+        )}
         <TextField
           id="standard-basic"
           variant="standard"
@@ -187,62 +195,58 @@ export default function MediaForm({ media, buttonProps, onSubmit, progress }: Me
         />
         <Grid container columnSpacing={3}>
           <Grid item xs={6}>
-            <div className="flex space-x-2">
+            <FormControlLabel
+              control={<Checkbox checked={uploadFormData.useGlobalDuration} onChange={handleGlobalDurationCheckbox} />}
+              label="Globale Anzeigedauer"
+            />
+            {(media?.file || uploadFormData.file)?.type.startsWith("video") && (
               <FormControlLabel
                 control={
-                  <Checkbox checked={uploadFormData.useGlobalDuration} onChange={handleGlobalDurationCheckbox} />
+                  <Checkbox
+                    disabled={uploadFormData.useGlobalDuration}
+                    checked={uploadFormData.useVideoLength}
+                    onChange={handleVideoLengthCheckbox}
+                  />
                 }
-                label="Globale Anzeigedauer"
+                label="Use Video Length"
               />
-              {(media?.file || uploadFormData.file)?.type.startsWith("video") && (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      disabled={uploadFormData.useGlobalDuration}
-                      checked={uploadFormData.useVideoLength}
-                      onChange={handleVideoLengthCheckbox}
-                    />
-                  }
-                  label="Use Video Length"
-                />
-              )}
-              <TextField
-                id="standard-basic"
-                variant="standard"
-                label="Anzeigedauer in Sekunden"
-                type="number"
-                name="mediaDuration"
-                value={uploadFormData.duration}
-                fullWidth
-                onChange={handleDurationChange}
-                disabled={uploadFormData.useGlobalDuration}
-              />
-            </div>
+            )}
           </Grid>
           <Grid item xs={6}>
-            <Box>
-              <FormControl fullWidth>
-                <InputLabel variant="standard" htmlFor="displayOption">
-                  Anzeige Option
-                </InputLabel>
-                <NativeSelect
-                  inputProps={{
-                    name: "displayOption",
-                    id: "displayOption",
-                  }}
-                  value={uploadFormData.displayOption}
-                  onChange={handleSelectChange}
-                >
-                  {Object.values(displayOptions).map((option: DisplayOption) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </FormControl>
-            </Box>
+            <TextField
+              id="standard-basic"
+              variant="standard"
+              label="Anzeigedauer (in Sek)"
+              type="number"
+              name="mediaDuration"
+              value={uploadFormData.duration}
+              fullWidth
+              onChange={handleDurationChange}
+              disabled={uploadFormData.useGlobalDuration}
+            />
           </Grid>
         </Grid>
+
+        <FormControl fullWidth>
+          <InputLabel variant="standard" htmlFor="displayOption">
+            Anzeige Option
+          </InputLabel>
+          <NativeSelect
+            fullWidth
+            inputProps={{
+              name: "displayOption",
+              id: "displayOption",
+            }}
+            value={uploadFormData.displayOption}
+            onChange={handleSelectChange}
+          >
+            {Object.values(displayOptions).map((option: DisplayOption) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormControl>
 
         {loading && progress && <LinearProgress variant="determinate" value={progress} />}
         <Button type="submit" variant="contained" disabled={loading} {...buttonProps} />
