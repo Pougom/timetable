@@ -4,7 +4,7 @@ import { useMedia } from "../../../context/MediaProvider";
 import Media from "../../../types/Media";
 import MediaForm, { MediaFormData } from "./MediaForm";
 
-export default function MediaEditForm({ media, resetSelectedMedia }: { media: Media, resetSelectedMedia: () => void }) {
+export default function MediaEditForm({ media, resetSelectedMedia }: { media: Media; resetSelectedMedia: () => void }) {
   const { refreshMediaList } = useMedia();
 
   async function handleSubmit(e: MediaFormData): Promise<void | MediaFormData> {
@@ -29,8 +29,9 @@ export default function MediaEditForm({ media, resetSelectedMedia }: { media: Me
       return {
         name: "",
         displayOption: "fullscreen",
-        duration: '10',
+        duration: "10",
         useGlobalDuration: false,
+        useVideoLength: false,
       };
     } catch (error) {
       console.error("Error updating media:", error);

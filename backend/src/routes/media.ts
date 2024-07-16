@@ -137,47 +137,44 @@ router.patch("/:id", authMiddleware, async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Invalid media ID" });
   }
 
+  const { display_option, name, duration, use_global_duration } = req.body;
+
+  if ((display_option && use_global_duration && name) === undefined) {
+    return res.status(400).json({ message: "Missing required fields" });
+  }
+  if (name && checkName(name)) {
+    return res.status(400).json({ message: `Invalid media name: ${checkName(name)}` });
+  }
+
+  const client = await app_db.connect();
   try {
-    const { display_option, name, duration, use_global_duration } = req.body;
+    await client.query("BEGIN");
 
-    if (!display_option && !use_global_duration && !name) {
-      return res.status(400).json({ message: "Missing required fields" });
-    }
-    if (name && checkName(name)) {
-      return res.status(400).json({ message: `Invalid media name: ${checkName(name)}` });
-    }
+    const updates = [];
+    if (display_option !== undefined)
+      updates.push(client.query("UPDATE media SET display_option = $1 WHERE id = $2", [display_option, mediaId]));
+    if (name !== undefined) updates.push(client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]));
+    if (duration !== undefined)
+      updates.push(client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]));
+    if (use_global_duration !== undefined)
+      updates.push(
+        client.query("UPDATE media SET use_global_duration = $1 WHERE id = $2", [use_global_duration, mediaId]),
+      );
 
-    const client = await app_db.connect();
-    try {
-      await client.query("BEGIN");
-
-      if (display_option) {
-        await client.query("UPDATE media SET display_option = $1 WHERE id = $2", [display_option, mediaId]);
-      }
-      if (name) {
-        await client.query("UPDATE media SET name = $1 WHERE id = $2", [name, mediaId]);
-      }
-      if (duration) {
-        await client.query("UPDATE media SET duration = $1 WHERE id = $2", [duration, mediaId]);
-      }
-      if (use_global_duration) {
-        await client.query("UPDATE media SET use_global_duration = $1 WHERE id = $2", [use_global_duration, mediaId]);
-      }
-      await client.query("COMMIT");
-    } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
-    } finally {
-      client.release();
-    }
+    await Promise.all(updates);
+    await client.query("COMMIT");
     res.status(200).json({ message: "File edit successfully" });
-  } catch (err: any) {
-    if (err.code === "23505") {
-      return res.status(403).json({ message: "Media Name already exists" });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    if (err instanceof Error) {
+      console.error(`Error updating media (${err.name}):`, err.message);
+      res.status(500).json({ message: err.message });
     } else {
-      console.error("Error edit Media:", err);
-      res.status(500).json({ message: "Unknown Server error" });
+      console.error("Unknown Error:", err);
+      res.status(500).json({ message: "Unknown error." });
     }
+  } finally {
+    client.release();
   }
 });
 
