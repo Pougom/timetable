@@ -76,20 +76,12 @@ cache:
       --push
       .
 
-"Build & Push Dev Image":
+"Build & Push Image":
   <<: *non-release
   extends: .build_image
   variables:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/dev
     IMAGE_TAG: ${CI_COMMIT_SHORT_SHA}
-
-"Build & Push Release Image":
-  extends: .build_image
-  rules:
-    - if: $CI_COMMIT_TAG
-  variables:
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}
-    IMAGE_TAG: ${CI_COMMIT_TAG}
 
 #
 # TESTS
@@ -99,7 +91,7 @@ cache:
 container_scanning:
   <<: *non-release
   stage: test
-  needs: ["Build & Push Dev Image"]
+  needs: ["Build & Push Image"]
   tags:
     - docker
   variables:
@@ -147,7 +139,7 @@ secret_detection:
   services:
     - name: $CI_DOCKER_DIND_IMAGE
       alias: docker
-  needs: ["Build & Push Dev Image"]
+  needs: ["Build & Push Image"]
   before_script:
     # Copy env file
     - cp .devcontainer/.env.local.example .devcontainer/.env.local
@@ -175,6 +167,26 @@ secret_detection:
       - frontend/cypress/videos/**/*.mp4
       - frontend/cypress/screenshots/**/*.png
     expire_in: 1 day
+
+#
+# Release Stage
+#
+"Tag & Release":
+  stage: release
+  image: $CI_DOCKER_CLI_IMAGE
+  services:
+    - name: $CI_DOCKER_DIND_IMAGE
+      alias: docker
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker pull ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA}
+    - docker tag ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+    - docker tag ${CI_REGISTRY_IMAGE}/dev:${CI_COMMIT_SHORT_SHA} ${CI_REGISTRY_IMAGE}:latest
+    - docker push ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}
+    - docker push ${CI_REGISTRY_IMAGE}:latest
+  rules:
+    - if: $CI_COMMIT_TAG
 
 #
 # Deploy Stage
@@ -214,7 +226,7 @@ secret_detection:
 
 .deploy-staging-template:
   extends: .deploy-template
-  needs: ["Build & Push Release Image"]
+  needs: ["Tag & Release"]
   environment:
     name: staging
     deployment_tier: staging
@@ -230,7 +242,7 @@ secret_detection:
 "Deploy Dev Image To Staging":
   <<: *non-release
   extends: .deploy-staging-template
-  needs: ["Build & Push Dev Image"]
+  needs: ["Build & Push Image"]
   variables:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/dev
     IMAGE_TAG: $CI_COMMIT_SHORT_SHA
@@ -241,7 +253,6 @@ secret_detection:
 
 "Deploy To Staging":
   extends: .deploy-staging-template
-  needs: ["Build & Push Release Image"]
   variables:
     IMAGE_NAME: $CI_REGISTRY_IMAGE
     IMAGE_TAG: $CI_COMMIT_TAG
@@ -251,7 +262,7 @@ secret_detection:
 
 "Deploy To Production":
   extends: .deploy-template
-  needs: ["Build & Push Release Image"]
+  needs: ["Tag & Release"]
   environment:
     name: production
     deployment_tier: production
