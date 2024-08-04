@@ -1,0 +1,12 @@
+services:
+  adminer:
+    image: adminer:latest
+    container_name: adminer
+    restart: unless-stopped
+    networks:
+      - default
+      - caddy_default
+
+networks:
+  caddy_default:
+    external: true
