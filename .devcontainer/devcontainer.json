@@ -17,7 +17,9 @@
         "bradlc.vscode-tailwindcss",
         "antfu.vite",
         "esbenp.prettier-vscode",
-        "million.million-lint@0.1.11"
+        "million.million-lint@0.1.11",
+        "hediet.vscode-drawio",
+        "ms-ceintl.vscode-language-pack-de"
       ],
       "settings": {
         // General settings
