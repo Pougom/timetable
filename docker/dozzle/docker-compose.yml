@@ -1,0 +1,15 @@
+services:
+  dozzle:
+    container_name: dozzle
+    image: amir20/dozzle:latest
+    environment:
+      - DOZZLE_BASE=/logs
+    #  - DOZZLE_LEVEL=debug
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - caddy_default
+
+networks:
+  caddy_default:
+    external: true
