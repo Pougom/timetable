@@ -12,7 +12,10 @@ Zu `frontend`
 
 `frontend/cypress`
 
-- End to End tests mit cypress können mit **Befehl einfügen zzgl. Dateipfad bei dem das ausgeführt werden muss** ???
+- End to End tests mit cypress können mit 
+cd frontend
+npx cypress install
+npx cypress open
 
 `frontend/public`
 
@@ -63,10 +66,10 @@ Zu `frontend`
 
 - Konfiguration der Werbung mit Pixel und Name
 
-**Bitte Provider prüfen** ???
+
 `frontend/src/context/AuthProvider`
 
-- Verwaltet den Authentifizierungsstatus und Nutzerdaten, und zeigt eine Lade-Seite an, bis der Authentifizierungsstatus bestimmt ist.
+- Verwaltet den Authentifizierungsstatus und Nutzerdaten, und zeigt eine Lade-Seite an, bis der Authentifizierungsstatus bestimmt ist. 
 
 `frontend/src/context/DarkModeProvider`
 
