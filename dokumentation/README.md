@@ -234,7 +234,7 @@ Zu `frontend`
 
 `frontend/src/context/MessageProvider`
 
-- Bezieht sich auf nicht genutzte Snackbar Komponente
+- Bietet eine funktion an um eine Message anzueigen zu lassen
 
 `frontend/src/context/ProtectedRoute`
 

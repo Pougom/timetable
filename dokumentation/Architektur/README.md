@@ -142,7 +142,7 @@ Eine Schritt-für-Schritt-Anleitung zur Installation und Konfiguration der Softw
 ### Voraussetzungen
 
 - **Hardware:** PC für das Backend, Raspberry Pi für die Anzeige
-- **Software:** Node.js, PostgreSQL, Docker
+- **Software:** Docker
 
 ### Backend-Installation
 
