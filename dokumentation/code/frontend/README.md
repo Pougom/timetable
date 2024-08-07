@@ -16,6 +16,7 @@ Zu `frontend`
 cd frontend
 npx cypress install
 npx cypress open
+npx cypress run
 
 `frontend/public`
 
