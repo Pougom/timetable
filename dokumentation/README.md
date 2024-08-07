@@ -1,218 +1,307 @@
-# Dokumentation zur Software zur Anzeige der Kurse und Prüfungen einer Hochschule
+## Inhaltsverzeichnis
 
-**Ihr Name**
+1. [Zu `.devcontainer`](#zu-devcontainer)
 
-**August 6, 2024**
+   - [env.local.example](#envlocalexample)
+   - [app.env](#appenv)
+   - [devcontainer.json](#devcontainerjson)
+   - [docker-compose.yml](#docker-composeyml)
+   - [SPLAN_DB](#splan_db)
 
-## Inhalt
+2. [Zu `.vscode`](#zu-vscode)
 
-- [Dokumentation zur Software zur Anzeige der Kurse und Prüfungen einer Hochschule](#dokumentation-zur-software-zur-anzeige-der-kurse-und-prüfungen-einer-hochschule)
-  - [Inhalt](#inhalt)
-  - [Einleitung](#einleitung)
-  - [Systemübersicht](#systemübersicht)
-    - [Architekturdiagramm](#architekturdiagramm)
-      - [Betriebssystem: Photon](#betriebssystem-photon)
-    - [Reverse-Proxy Server Caddy](#reverse-proxy-server-caddy)
-      - [Applikationsserver NodeJS](#applikationsserver-nodejs)
-      - [Interne Datenbank: AppDB](#interne-datenbank-appdb)
-    - [Externe Datenbank: StarPlanDB](#externe-datenbank-starplandb)
-  - [Backend-Komponenten](#backend-komponenten)
-    - [Technologien und Frameworks](#technologien-und-frameworks)
-    - [Datenbank-Integration](#datenbank-integration)
-    - [API-Endpunkte](#api-endpunkte)
-  - [Frontend-Komponenten](#frontend-komponenten)
-    - [Benutzeroberfläche](#benutzeroberfläche)
-    - [Anzeige auf dem übergroßen Bildschirm](#anzeige-auf-dem-übergroßen-bildschirm)
-    - [Verwendung von MUI](#verwendung-von-mui)
-  - [Setup und Installation](#setup-und-installation)
-    - [Voraussetzungen](#voraussetzungen)
-    - [Backend-Installation](#backend-installation)
-    - [Frontend-Installation](#frontend-installation)
-    - [Raspberry Pi Konfiguration](#raspberry-pi-konfiguration)
-      - [Auto Login](#auto-login)
-      - [Kiosk-Mode + Aufrufen Webseite](#kiosk-mode--aufrufen-webseite)
-      - [Ports](#ports)
-  - [Settings](#settings)
-    - [Allgemeine Einstellungen](#allgemeine-einstellungen)
-    - [User Settings](#user-settings)
-  - [Werbemedien-Integration](#werbemedien-integration)
-    - [Anzeigen Hochladen und Bearbeiten](#anzeigen-hochladen-und-bearbeiten)
-      - [Globale Standardwerte](#globale-standardwerte)
-      - [Medien Hochladen / bearbeiten](#medien-hochladen--bearbeiten)
-  - [Deployment und Betrieb](#deployment-und-betrieb)
-  - [Wartung und Support](#wartung-und-support)
-  - [Anhang](#anhang)
+   - [Extensions](#extensions)
+   - [Port 9229](#port-9229)
+   - [Debug Infos](#debug-infos)
+
+3. [Zu `backend`](#zu-backend)
+
+   - [db](#db)
+   - [test](#test)
+   - [backend/**tests**](#backend__tests__)
+   - [backend/cron](#backendcron)
+   - [backend/routes](#backendroutes)
+
+4. [Zu `services`](#zu-services)
+
+   - [services/db](#servicesdb)
+   - [service/mailer](#servicemailer)
+   - [service/user](#serviceuser)
+
+5. [Zu `types`](#zu-types)
+
+6. [Zu `utils/validation`](#zuutilsvalidation)
+
+7. [Zu `app`](#zu-app)
+
+8. [Zu `auth`](#zu-auth)
+
+9. [Zu `init`](#zu-init)
+
+10. [Zu `server`](#zu-server)
+
+11. [Zu `sync`](#zu-sync)
+
+12. [Zu `frontend`](#zu-frontend)
+
+    - [frontend/cypress](#frontendcypress)
+    - [frontend/public](#frontendpublic)
+    - [frontend/src/components](#frontendsrccomponents)
+      - [button/LogoutButton](#buttonlogoutbutton)
+      - [form/SettingsKeyForm](#formsettingskeyform)
+      - [input/PasswordInput](#inputpasswordinput)
+      - [input/UploadFile](#inputuploadfile)
+      - [media/MediaLoader](#mediamedialoader)
+      - [media/MediaPreview](#mediamediapreview)
+      - [text/Snackbar](#textsnackbar)
+      - [text/TimeIndicator](#texttimeindicator)
+      - [timetable/TimeTable](#timetabletimetable)
+    - [frontend/src/config/displayOptions](#frontendsrcconfigdisplayoptions)
+    - [frontend/src/context](#frontendsrccontext)
+      - [AuthProvider](#authprovider)
+      - [DarkModeProvider](#darkmodeprovider)
+      - [MediaProvider](#mediaprovider)
+      - [MessageProvider](#messageprovider)
+      - [ProtectedRoute](#protectedroute)
+      - [SettingsProvider](#settingsprovider)
+    - [frontend/src/pages/settings](#frontendsrcpagessettings)
+      - [Allgemein](#allgemein)
+      - [Media](#media)
+      - [Users](#users)
+    - [frontend/src/services](#frontendsrcservices)
+    - [frontend/src/types](#frontendsrctypes)
+    - [utils](#utils)
+    - [App.tsx](#apptsx)
+    - [index.css](#indexcss)
+    - [main.tsx](#maintsx)
+
+13. [Anhang](#anhang)
     - [Datenbankschema](#datenbankschema)
-    - [API-Dokumentation](#api-dokumentation)
-    - [Technische Details](#technische-details)
 
-## Einleitung
+---
 
-Diese Dokumentation beschreibt die Softwarelösung zur Anzeige von Kursen und Prüfungen einer Hochschule auf einem übergroßen Bildschirm. Diese Lösung umfasst ein Backend zur Verwaltung der Daten, eine Anzeige auf einem großen Display und die Möglichkeit, Werbemedien zu integrieren. Ziel ist es, den Studierenden und Mitarbeitern einen schnellen Überblick über aktuelle Informationen zu bieten.
+Zu `.devcontainer`
 
-## Systemübersicht
+- Die Datei `env.local.example` muss kopiert, eingefügt und in `env.local` umbenannt werden. Dazu muss der korrekte `SMTP_USER` und das zugehörige Passwort angegeben werden. Die `.gitignore`-Datei wird aus Sicherheitsgründen nicht in das Repository gepusht.
+- Die `app.env` enthält alle Daten zur internen `APP_DB` und der im Dockercontainer liegenden `SPLAN_DB`, sowie dem `SMTP Server`.
+- Die `devcontainer.json` enthält die zu übergebenden Werte, die bei einem Build / Rebuild an Docker übergeben werden.
+- Die `docker-compose.yml` dient als Basisdatei für die Generierung der Container.
+- Die `SPLAN_DB` wird im Init erzeugt, um mit den Beispieldaten arbeiten zu können.
 
-Die Software besteht aus mehreren Komponenten, die zusammenarbeiten, um eine reibungslose Anzeige und Verwaltung der Inhalte zu gewährleisten.
+Zu `.vscode`
 
-### Architekturdiagramm
+- Es wurden Extensions global eingebunden.
+- Port 9229 für Node
+- Debug Infos
 
-**Abbildung 1: Architekturdiagramm**
-![Architektur](/uploads/6454c23bd406840b86755c14b49f4e42/Architektur.png)
+Zu `backend`
 
-#### Betriebssystem: Photon
+- In `db` werden die Tabellen der APP_DB festgelegt und befüllt. Termine, Standorte, Medien, aber auch Einstellungen und Benutzer werden dort gespeichert.
+- Die `test` ist nun überflüssig und wurde zuvor verwendet, um den Code des Frontends zu testen.
 
-Photon ist ein minimalistisches Container-Host-Linux (von VMware) und bietet ein sicherheitsgehärtetes Gesamtsystem. Es betreibt das Hosting der containerisierten Anwendungen in der virtualisierten Umgebung.
+`backend/__tests__`
 
-### Reverse-Proxy Server Caddy
+- Backend Testing mit Jest
+- Die Tests lassen sich mit `npm test` in der Konsole ausführen
 
-Caddy ist ein Reverse-Proxy-Server, der HTTPS Zertifikate automatisch verwaltet.
+`backend/cron`
 
-- Reverse Proxy zum Frontend
-- Automatische Zertifikats-Verwaltung (Let’s Encrypt)
+- HealthTests der APP_DB, SPLAN_DB und des Mailservers werden alle 10 Minuten ausgeführt
+- Die SPLAN_DB wird stündlich aktualisiert
 
-#### Applikationsserver NodeJS
+`backend/routes`
 
-- **Node.js:** Serverseitige JavaScript-Laufzeitumgebung
-- **Express:** Minimalistisches Web-Framework für Node.js
+- `/api` ist die Hauptroute, die auf alle anderen Routen verweist, die logisch getrennt fungieren
+- `/auth` prüft die Korrektheit des users
+- `/course` zieht sich die tagesaktuellen Kurse (aus APP_DB)
+- `/location` zieht sich die Standorte (aus APP_DB)
+- `/media` CRUD von Medien
+- `/settings` CRUD von Medieneinstellungen
+- `/status` zum Statusmonitoring auf der Hauptseite nach dem Login
+- `/users` CRUD von User
 
-NodeJS dient als Applikationsserver für das Backend und liefert auch die Frontend-Pages aus.
+`services`
+`services/db`
 
-#### Interne Datenbank: AppDB
+- Enthält pool Daten der Datenbankverbindung, die im gesamten Backend verwendet werden
+- Prüft, ob Daten in Datenbank enthalten sind
+- Prüft Datenbankverbindung, welche in der Route `/status` und `cron` verwendet werden
 
-Läuft auf PostgreSQL und ist ein objektrelationales DBMS. Sie wird genutzt für das Persistieren der Anwendungsdaten, hält eine Kopie der SPLAN-DB und speichert Bilder, Videos, Einstellungen, Benutzer und Standorte.
+`service/mailer`
 
-### Externe Datenbank: StarPlanDB
+- erzeugt eine Verbindung zum Mailserver, um Passwort zurücksetzten zu können und den Status abzufragen
 
-Eine PostgreSQL-Datenbank.
+`service/ user`
 
-## Backend-Komponenten
+- gibt den Nutzer zurück und kann prüfen, ob es sich bei dem Nutzer, um einen Admin handelt
+- die `isAdmin` Funktion wird genutzt, damit nur der Admin Nutzer verwalten kann und er ein besseres Monitoring der Statusseite bekommt.
 
-Das Backend ist das Herzstück der Software und umfasst die Verwaltung der Kurs- und Prüfungsinformationen sowie die Integration mit der PostgreSQL-Datenbank.
+`types`
 
-### Technologien und Frameworks
+- Zur Typendeklaration unterteilt wie api Routen
 
-- **Programmiersprache:** TypeScript
-- **Frameworks:** Node.js, Express.js
-- **Datenbank:** PostgreSQL
-- **Containerisierung:** Docker
+`utils/validation`
 
-### Datenbank-Integration
+- zur Validierung von Email, Nutzernamen und Passwort.
 
-Das Backend liest Daten von einer externen PostgreSQL-Datenbank und speichert diese in einer eigenen PostgreSQL-Datenbank zur Anzeige.
+`app`
 
-### API-Endpunkte
+- Zentrale App mit express.js und die Konfigurations-Einstellung wie Port auf dem gehört wird, Routen, Limit für JSON uplaod, die zugelassen HTTP Verben usw. für experss.js.
 
-Eine detaillierte Beschreibung der API-Endpunkte, einschließlich Methoden, Pfaden und Beispielen, wird bereitgestellt.
+`auth`
 
-## Frontend-Komponenten
+- Implementiert Authentifizierungsfunktionen, einschließlich Middleware zur Überprüfung der Benutzersitzung, Funktionen für Login und Logout sowie das Zurücksetzen von Passwörtern.
 
-Das Frontend besteht aus der Benutzeroberfläche für die Anzeige und Verwaltung der Kurs- und Prüfungsinformationen.
+`init`
 
-### Benutzeroberfläche
+- Definiert asynchrone Initialisierungsfunktion, die Verbindungen zu app_db und splan_db herstellt, Tabellen und Standarddaten initialisiert, und Daten wie Termine und Standorte synchronisiert, wobei Fehler bei jeder Operation behandelt und geloggt werden.
 
-Die Benutzeroberfläche ist responsiv und passt sich verschiedenen Bildschirmgrößen an. Sie wurde mit React und MUI entwickelt.
+`server`
 
-### Anzeige auf dem übergroßen Bildschirm
+- Erledigt setup Aufgaben und startet Express Server.
 
-Die Anzeige erfolgt über einen Raspberry Pi, der mit dem übergroßen Display verbunden ist und die Daten in Echtzeit darstellt.
+`sync`
 
-### Verwendung von MUI
+- Der Code definiert Funktionen zur Synchronisation von Terminen und Standorten zwischen app_db und splan_db.
 
-Die Material-UI (MUI) Bibliothek wird verwendet, um eine ansprechende und konsistente Benutzeroberfläche zu gewährleisten.
+Zu `frontend`
 
-## Setup und Installation
+`frontend/cypress`
 
-Eine Schritt-für-Schritt-Anleitung zur Installation und Konfiguration der Software.
+- End to End tests mit cypress können mit **Befehl einfügen zzgl. Dateipfad bei dem das ausgeführt werden muss** ???
 
-### Voraussetzungen
+`frontend/public`
 
-- **Hardware:** PC für das Backend, Raspberry Pi für die Anzeige
-- **Software:** Node.js, PostgreSQL, Docker
+- favicon für Logo des Tabs
+- Whs Logo für Dark und White Mode
 
-### Backend-Installation
+`frontend/src/components/button/LogoutButton`
 
-Anweisungen zur Installation und Konfiguration des Backend-Servers. Da Docker verwendet wird, wird auch die Erstellung und Nutzung von Docker-Containern beschrieben.
+- Button für Logout
 
-1. Installieren Sie Docker.
-2. Erstellen Sie ein Dockerfile für das Backend.
-3. Bauen Sie das Docker-Image: `docker build -t backend-image .`
-4. Starten Sie den Container: `docker run -d -p 3000:3000 --name backend-container backend-image`
+`frontend/src/components/form/SettingsKeyForm`
 
-### Frontend-Installation
+- Komponente mit Textfeld und Button, welche genutzt wird, um im Medientab das Vollbildintervall und die Globale Medien Anzeigedauer festzulegen.
 
-Anweisungen zur Installation und Konfiguration des Frontends. Auch hier wird Docker verwendet.
+`frontend/src/components/input/PasswordInput`
 
-1. Erstellen Sie ein Dockerfile für das Frontend.
-2. Bauen Sie das Docker-Image: `docker build -t frontend-image .`
-3. Starten Sie den Container: `docker run -d -p 3001:3001 --name frontend-container frontend-image`
+- Komponente, die im Login Screen verwendet wird und als Passwortfeld genutzt wird, welche das Passwort auch anzeigen kann
 
-### Raspberry Pi Konfiguration
+`frontend/src/components/input/UploadFile`
 
-Anweisungen zur Einrichtung und Konfiguration des Raspberry Pi für die Anzeige.
+- Komponente, die im Mediatab angezeigt wird, falls kein Element bei dem Dropdown der Medienauswahl ausgewählt wurde. Es handelt sich um den Uploadbutton, der eben deaktiviert ist, sobald ein Medium ausgewählt wurde.
 
-- **Hostname:** foyer-anzeige
-- **User:** pi
-- **Password:** Test1234!
+`frontend/src/components/media/MediaLoader`
 
-#### Auto Login
+- Sind keine Kurse vorhanden, sorgt der Medialoader dafür, dass durchgehend Vollbildwerbung, statt des Stundenplans angezeigt wird.
+- Generell wird es auch dazu verwendet, um im gesamten Bildschirm responsive Werbung rechts an der Seite für Breitbildmonitore und unten für schmalere Monitore / Handys anzuzeigen.
+- Format rechts: 1:2
+- Format unten: 6:1 / 3:1
 
-Über die Konsole erreicht man mit `sudo raspi-config` die Konfigurations-GUI. Unter "System Options > Boot / Auto Login" kann die Option "Desktop Autologin: Desktop GUI" gewählt werden. Dadurch bootet der Pi automatisch unter dem Standard-User auf den Desktop des Betriebssystems.
+`frontend/src/components/media/MediaPreview`
 
-#### Kiosk-Mode + Aufrufen Webseite
+- Sobald man bei dem Mediatab ein Element aus dem Dropdown auswählt, gibt es unter den Einstellungsmöglichkeiten eine Preview des ausgewählten Elements.
 
-Zum automatischen Wechseln von der Standardansicht in den Kioskmodus nutzen wir Wayfire. Dazu muss man lediglich die `wayfire.ini` anpassen. Um auf sie zuzugreifen, gibt man `sudo nano .config/wayfire.ini` in die Konsole ein. Am unteren Ende kann man nun Code für den Autostart und die gewünschte Webseite hinzufügen:
+`frontend/src/components/text/Snackbar`
 
-ini
-[autostart]
-panel = wfrespawn wf-panel-pi
-background = wfrespawn pcmanfm --desktop --profile LXDE-pi
-xdg-autostart = lxsession-xdg-autostart
-chromium = chromium-browser https://anzeige2.swt.w-hs.de/ --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platform=wayland --enable-features=OverlayScrollbar --start-maximized
-screensaver = false
-dpms = false
+- "Snackbar" bezeichnet ein UI-Element, das eine kurze und informative Nachricht anzeigt. Es wird verwendet, um Benutzern Feedback zu geben, z. B. wenn eine Aktion erfolgreich abgeschlossen wurde, eine Warnung angezeigt werden muss oder um eine kurze Bestätigung zu liefern.
 
-#### Ports
+`frontend/src/components/text/TimeIndicator`
 
-Die Ports und Anschlüsse des Raspberry sind weiterhin offen. Auch wenn das Tutorial empfiehlt, diese zu schließen, wurde sich dafür entschieden, mögliches Debuggen via Funk-Tastatur zu betreiben, da auf dem Pi keine sensiblen Daten gespeichert werden.
+- Das aktuelle Datum und die aktuelle Zeit, welche in der Hauptansicht verwendet wird.
 
-## Settings
+`frontend/src/components/timetable/TimeTable`
 
-Nachdem man sich als User oder Admin angemeldet hat, kommt man auf die Settings-Seite. Dort kann man zwischen den Seiten: Allgemeine Einstellungen, User Einstellungen und Media Settings wählen. Die Media Settings werden im Abschnitt Media-Settings erläutert.
+- Die Tabelle des Stundenplans wird hier erzeugt.
+- Falls keine Termine an dem Tag vorhanden sind, wird die Vollbildanzeige dauerhaft gespielt
 
-### Allgemeine Einstellungen
+`frontend/src/config/displayOptions`
 
-Unter den allgemeinen Einstellungen kann man den Standort einstellen, den man haben möchte. Hier kann man zwischen Bocholt, Gelsenkirchen und Recklinghausen wählen. Des Weiteren kann man hier die Untertitel für den Ticker-Text eingeben, löschen oder ändern. Je nachdem ob man als User oder Admin eingeloggt ist, hat man auf der allgemeinen Einstellungen-Seite eine erweiterte oder verkürzte Ansicht des Service-Status.
+- Konfiguration der Werbung mit Pixel und Name
 
-### User Settings
+**Bitte Provider prüfen** ???
+`frontend/src/context/AuthProvider`
 
-In den User Settings kann man einen User anlegen, indem man einen Benutzernamen, eine E-Mail-Adresse und ein Passwort vergibt. Als Admin kann man die Daten auch verändern, zum Beispiel das Passwort oder die E-Mail-Adresse. Des Weiteren kann man User auch löschen.
+- Verwaltet den Authentifizierungsstatus und Nutzerdaten, und zeigt eine Lade-Seite an, bis der Authentifizierungsstatus bestimmt ist.
 
-## Werbemedien-Integration
+`frontend/src/context/DarkModeProvider`
 
-### Anzeigen Hochladen und Bearbeiten
+- Unterstützung von DarkMode
 
-Um die auf der Webseite angezeigten Medien zu verwalten und bearbeiten, muss man sich zuerst unter [Login](https://
+`frontend/src/context/MediaProvider`
 
-anzeige2.swt.w-hs.de/login) einloggen. Nach dem Login landet man auf der Settings-Seite. Am linken Rand kann man nun via dem Bild-Symbol zur Media-Seite wechseln: [Media-Page](https://anzeige2.swt.w-hs.de/settings/media)
-![SeetingsToMedia](/uploads/cfa3c0b92c68eef99398811851df03a5/SeetingsToMedia.png)
-**Abbildung 2: Link zur Media-Page in rot**
+- Verwaltung und Aktualisierung einer Medienliste, ermöglicht das Laden spezifischer Mediendateien und nutzt Reducer und Effekte zur Zustandsverwaltung.
 
-#### Globale Standardwerte
+`frontend/src/context/MessageProvider`
 
-- **Vollbild-Intervall:** Wenn es keine weiteren Termine mehr gibt, wird anstatt des Timetables eine Vollbild-Werbung angezeigt. Hier kann man die Länge in Sekunden angeben, die diese angezeigt werden soll.
-- **Globale Medien-Anzeigedauer:** Werbung am rechten und unteren Rand wechselt durch die hinterlegten Bilder in diesem Intervall, wenn nicht anders eingestellt.
+- Bezieht sich auf nicht genutzte Snackbar Komponente
 
-#### Medien Hochladen / bearbeiten
+`frontend/src/context/ProtectedRoute`
 
-Hier kann man ein Medium auswählen und dann den Namen bearbeiten, das Bild löschen, wählen ob es die globale Anzeigedauer oder eine andere nutzen soll, wählen ob es als rechte, untere oder Vollbildwerbung angezeigt wird und sich eine Vorschau ansehen.
+- Der Code definiert eine Komponente ProtectedRoute in React, die überprüft, ob ein Benutzer authentifiziert ist und, falls nicht, ihn zur Anmeldeseite umleitet.
 
-## Deployment und Betrieb
+`frontend/src/context/SettingsProvider`
 
-Best Practices für das Deployment und den Betrieb der Softwarelösung. Hier wird auch die Nutzung von Docker-Desktop für die Verwaltung der Container beschrieben.
+- Erstellt Kontext-API, um Anwendungseinstellungen zu verwalten, zu aktualisieren und bei Bedarf neu zu laden, wobei während des Ladeprozesses eine Ladeanzeige angezeigt wird.
 
-## Wartung und Support
+`frontend/src/pages/settings/Allgemein`
 
-Informationen zur Wartung der Software und wie man Support erhält.
+- Status Monitoring von Backend, SPLAN_DB, APP_DB und Mailserver
+- `Allgemein` bindet `ServiceStatus`, also die jeweiligen Tabellen der Statusanzeige ein, genauso wie die `Location`
+- `Location` speichert den Standard Standort, der verwendet werden soll
+- `ServiceStatus`, also die Monitoring-Anzeige, wird jede 5 Sekunden aktualisiert und erzeugt die einzelnen Tabellen des Monitorings mit der `StatusTableRow`
+- `StatusTableRow` löst die Statusdaten in einer Tabelle auf
+
+`frontend/src/pages/settings/Media`
+
+- `Media` ist die Anzeigeseite, sobald auf den Medientab geklickt wird. Dort werden alle Elemente eingebunden.
+- `MediaForm` wird als übergreifendes Element für den Upload neuer Elemente, also der `MediaUploadForm` und editieren von bereits hochgeladenen Elementen, also der `MediaEditForm` verwendet. Es kann festgelegt werden, dass die Anzeigedauer die Globale festgelegte Dauer ist.
+  Falls es sich um ein Video handelt, wird die Option hinzugefügt, die Videolänge als Anzeigedauer zu verwenden.
+  Man kann, falls nicht die Globale Anzeigedauer verwendet wird, die Anzeigedauer selbst bestimmen und die Darstellungsoption auswählen (Rechts, Unten, Vollbild).
+  Sobald ein Element ausgewählt wurde, wird die `MediaPreview` angezeigt, die eine Vorschau auf das Element gibt, welches zum Editieren, bzw. zum Upload ausgewählt wurde.
+- `MediaEditForm` macht es möglich, falls ein Medium über Dropdown (`MediaLibrary`) ausgewählt wurde, dieses zu bearbeiten. Dazu erzeugt es die nötigen Elemente direkt auf der Mediatab Seite und zieht sich die Daten aus der Datenbank und aktualisiert sie dort wieder.
+- `MediaLibrary` beinhaltet das Dropdown-Element zur Auswahl der hochgeladenen Medien, falls kein Element ausgewählt wurde (Standard), wird die `UploadMediaForm` angezeigt. Falls ein Medium ausgewählt wurde, wird die `MediaEditForm` angezeigt. Der entfernen Button, wird nur aktiviert, falls ein schon hochgeladenes Element ausgewählt wurde.
+- `MediaUploadForm` wird aufgerufen, sobald kein Element im Dropdown ausgewählt wurde (Standard). Es beinhaltet den Button, um ein Element auszuwählen. Der Filename wird angezeigt, falls ein Element ausgewählt wurde. Die restlichen Einstellungen sind wie in `MediaForm` beschrieben.
+
+`frontend/src/pages/settings/Users`
+
+- `CreateUserForm` Sie ermöglicht einem Admin das Anlegen von neuen Usern.
+- `DeleteUserButton` Als Admin kann man andere User löschen.
+- `EditOwnUserForm` Wenn man nur ein User ist, kann man sein eigenes Passwort aktualisieren.
+- `EditUserForm` Rechtevergabe zum Admin von Usern, soweit man selbst ein Admin ist.
+- `Users` Holt sich die Datensätze von User/Admin und sortiert sie. Dann
+  werden die Formulare erzeugt und zurückgegeben. Nutz `frontend/src/services/user`.
+
+`frontend/src/services`
+
+- `auth` Autorisierung über das Backend.
+- `media` Holt die Medialiste aus der Datenbank.
+- `ServiceStatus` Prüfen des Backend-Status, Mail-Server Status und den Status der beiden Datenbanken SplanDB und AppDB.
+- `settings` Beinhaltet die Funktionen für das Update und das Abrufen eines Settings (key). Und Abrufen aller Settings.
+- `user` Beinhaltet die Abfrage der User aus dem Backend.
+
+`frontend/src/types`
+
+- Typendeklarationen, die im Frontend verwendet wurden.
+
+`utils`
+
+- `time` sorgt für die korrekte Zeitdarstellung
+- `validation` validiert Usernamen, Passwort und Email-Addresse
+
+`App.tsx`
+
+- bindet alle Frontendelemente ein
+
+`index.css`
+
+- allgemeines styling Frontendübergreifend
+
+`main.tsx`
+
+- bindet `App.tsx` ein
+
+Was noch zu sagen ist, dass an einer Möglichkeit gearbeitet wurde, dass der Standort des Frontends und der Tag, der angezeigt werden soll, customizable sind. Siehe Merge Request `19-unterstutzung-mehrerer-standorte-tage-2`.
 
 ## Anhang
 
@@ -290,11 +379,3 @@ Detaillierte Beschreibung des Datenbankschemas. Für die Anwendung sind die Rela
   - `lastchecked`: Der Zeitpunkt der letzten Überprüfung
   - `Indexidxservicestatustype`: Ein Index für die Spalte `type`
   - `Indexidxservicestatuslastchecked`: Ein Index für die Spalte `lastchecked`
-
-### API-Dokumentation
-
-Vollständige API-Dokumentation mit Beispielen.
-
-### Technische Details
-
-Zusätzliche technische Informationen und Spezifikationen.
