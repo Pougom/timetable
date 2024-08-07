@@ -120,6 +120,83 @@ Beispiel sql Query
   
 - As lecture => Das Ergebnis der inneren Abfrage wird als 'lecture' aliasiert und kann in der äußeren Abfrage weiterverwendet werden.
 
+## Anhang
+
+### Datenbankschema
+
+Detaillierte Beschreibung des Datenbankschemas. Für die Anwendung sind die Relationen `locations`, `courses`, `appointments`, `users`, `sessions`, `media`, `settings` und `service-status` erstellt worden.
+
+- **Tabelle `locations`:**
+
+  - `id`: Eine eindeutige Kennung für jeden Standort (automatisch generiert)
+  - `version`: Eine Versionsnummer für den Standort
+  - `name`: Der Name des Standorts
+  - `parentlocationid`: Ein optionaler Verweis auf einen übergeordneten Standort (selbstreferenzielle Beziehung)
+  - `archived`: Ein boolescher Wert, der angibt, ob der Standort archiviert ist
+
+- **Tabelle `courses`:**
+
+  - `id`: Eine eindeutige Kennung für jeden Kurs (automatisch generiert)
+  - `shortname`: Ein kurzer Name des Kurses
+  - `name`: Der vollständige Name des Kurses
+  - `lecturer`: Ein Array von Dozenten
+  - `teachingsemester`: Ein Array von Semestern, in denen der Kurs unterrichtet wird
+  - `room`: Der Raum, in dem der Kurs stattfindet
+  - `locationid`: Ein Verweis auf die `locations`-Tabelle, der den Standort des Kurses angibt
+  - `extendedinfo`: Zusätzliche Informationen zum Kurs
+  - `appointmentid`, `appointmentversion`, `physicalhappeningid`, `physicalhappeningversion`: Weitere Felder für spezifische Termin- und Ereignis-IDs und -Versionen
+
+- **Tabelle `appointments`:**
+
+  - `id`: Eine eindeutige Kennung für jeden Termin (automatisch generiert)
+  - `starttime`: Der Beginn des Termins
+  - `endtime`: Das Ende des Termins
+  - `courseid`: Ein Verweis auf die `courses`-Tabelle, der den zugehörigen Kurs angibt
+
+- **Tabelle `users`:**
+
+  - `id`: Eine eindeutige Kennung für jeden Benutzer (automatisch generiert)
+  - `email`: Die E-Mail-Adresse des Benutzers (eindeutig)
+  - `username`: Der Benutzername (eindeutig)
+  - `password`: Das Passwort des Benutzers
+  - `isAdmin`: Ein boolescher Wert, der angibt, ob der Benutzer ein Administrator ist
+
+- **Tabelle `sessions`:**
+
+  - `sid`: Die Sitzungs-ID
+  - `sess`: Die Sitzungsdaten im JSON-Format
+  - `expire`: Das Ablaufdatum und die Ablaufzeit der Sitzung
+
+- **Tabelle `media`:**
+
+  - `id`: Eine eindeutige Kennung für jedes Medium (automatisch generiert)
+  - `shortname`: Ein kurzer Name des Mediums
+  - `name`: Der Name des Mediums (eindeutig)
+  - `filename`: Der Dateiname des Mediums
+  - `filetype`: Der Dateityp des Mediums
+  - `filedata`: Die Datei als Byte-Array
+  - `useglobalduration`: Ein boolescher Wert, der angibt, ob eine globale Dauer verwendet wird
+  - `duration`: Die Dauer des Mediums
+  - `displayoption`: Die Anzeigeoption des Mediums
+  - `createdat`: Das Erstellungsdatum des Mediums (standardmäßig auf die aktuelle Zeit gesetzt)
+
+- **Tabelle `settings`:**
+
+  - `key`: Der Schlüssel der Einstellung (eindeutig)
+  - `value`: Der Wert der Einstellung
+  - `type`: Der Typ der Einstellung (standardmäßig text)
+  - `description`: Eine Beschreibung der Einstellung
+
+- **Tabelle `service-status`:**
+  - `id`: Eine eindeutige Kennung für jeden Dienststatus (automatisch generiert)
+  - `type`: Der Typ des Dienstes
+  - `latency`: Die Latenz des Dienstes
+  - `isrunning`: Ein boolescher Wert, der angibt, ob der Dienst läuft
+  - `error`: Fehlermeldungen, falls vorhanden
+  - `lastchecked`: Der Zeitpunkt der letzten Überprüfung
+  - `Indexidxservicestatustype`: Ein Index für die Spalte `type`
+  - `Indexidxservicestatuslastchecked`: Ein Index für die Spalte `lastchecked`
+
 
 
 
