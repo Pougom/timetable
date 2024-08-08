@@ -1,13 +1,13 @@
-`App.tsx`
+# Dokumentation
 
-- bindet alle Frontendelemente ein
+Diese Dokumentation besteht aus drei teilen eine Darstellung der Architektur um, die Application zu hosten und entwickeln.
 
-`index.css`
+> [Architektur](architektur/README.md)
 
-- allgemeines styling Frontendübergreifend
+Dann eine Erklärung der Bestandteile und Logik des Codes.
 
-`main.tsx`
+> [Code](code/README.md)
 
-- bindet `App.tsx` ein
+Und eine Vorstellung der Entwicklungsinfrastruktur durch GitLab.
 
-Was noch zu sagen ist, dass an einer Möglichkeit gearbeitet wurde, dass der Standort des Frontends und der Tag, der angezeigt werden soll, customizable sind. Siehe Merge Request `19-unterstutzung-mehrerer-standorte-tage-2`.
+> [GitLab](gitlab/README.md)

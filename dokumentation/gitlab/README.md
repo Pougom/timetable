@@ -12,9 +12,7 @@ Wir benutzten den Gitlab-runner in einem Container.
 Der Container muss **privileged** sein und den **docker.sock** gemounted haben.
 
 ```yml
-# docker-compose.yml
-
-version: '3.8'
+version: "3.8"
 
 services:
   runner:
@@ -22,22 +20,23 @@ services:
     container_name: gitlab-server
     restart: unless-stopped
     volumes:
-     - config:/etc/gitlab-runner
-     - /var/run/docker.sock:/var/run/docker.sock
+      - config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
     privileged: true
 
 volumes:
   config:
-
 ```
 
-1. Wenn der Container gestartet ist muss sich mit einem Docker **execute** in die Shell des Container verbunden werden. 
-2. Aus dieser Shell wird der Container dann mit *gitlab-runner register* 
-  1. Dabei werden Gitlab Server URL und name des Runner gewählt 
-  2. wird der executer auf **docker** gesetzt
-  3. wird das image auf **docker:edge-git** gesetzt
-3. Die **config.toml** muss danach nochmal richtig angepasst werden.
-   Wichtig ist dabei der *executer*, *privileged* und das *keine Volumes* definiert sind.
+Die aktuelle Konfiguration ist unter `docker/gitlab-runner` zu finden.
+
+1. Wenn der Container gestartet ist muss sich mit einem Docker **execute** in die Shell des Container verbunden werden.
+2. Aus dieser Shell wird der Container dann mit _gitlab-runner register_
+3. Dabei werden Gitlab Server URL und name des Runner gewählt
+4. wird der executer auf **docker** gesetzt
+5. wird das image auf **docker:edge-git** gesetzt
+6. Die **config.toml** muss danach nochmal richtig angepasst werden.
+   Wichtig ist dabei der _executer_, _privileged_ und das _keine Volumes_ definiert sind.
 
 ```toml
 # config.toml
